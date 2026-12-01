@@ -49,7 +49,7 @@ Tap pe card / bifa din tabel = bifat manual; ținut apăsat = editorul de cantit
 ## Coduri EAN
 În „Locații produse” → „Coduri EAN” (vizibil celor care văd Test picking): import Excel/CSV cu SKU, EAN, Nume/Denumire (CSV citit ca text UTF-8,
 `&amp;` → &), căutare, ștergere, „Descarcă codurile”. Date: `zi/ean` {tip:'ean', items:{<ean>:{s,d,src:'imp'|'scan',t,n}|null}}.
-Baza inițială: tabelul de 534 de coduri trimis de utilizator (importat din aplicație, nu e în repo).
+Baza inițială: tabelul de 534 de coduri trimis de utilizator (importat din aplicație, nu e în repo); denumirea se salvează întreagă (re-importul actualizează denumirile).
 
 ## Inventar ambalaje
 Înlocuiește Excelul „Consumabile_2026.xlsx” (35 de produse și 9 inventare, 30.04–11.11.2026, importate o dată din `src/ambalaje.json`,

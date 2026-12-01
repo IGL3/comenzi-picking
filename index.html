@@ -1549,7 +1549,7 @@ $('tpDlg').addEventListener('click',e=>{
   const b=e.target.closest('button[data-dlg]');if(!b||!tDlg)return;const d=tDlg;
   if(b.dataset.dlg==='da'&&d.kind==='multi'){tpCloseDlg();tpPick(d.data);return}
   if(b.dataset.dlg==='nu'){tpCloseDlg();if(d.kind==='multi')tpSay(`Nu am bifat comanda ${d.data.nr}.`,'','Scanează din nou după ce pui toate bucățile.');else tpSay('Codul a fost ignorat.','');return}
-  if(b.dataset.dlg==='sku'&&d.kind==='unk'){const s=b.dataset.s,l=d.data.b.lines.find(x=>x.sku===s);tpCloseDlg();eanPut(d.data.code,{s,d:String(l&&l.prod||'').slice(0,120),src:'scan'});tpScan(d.data.code)}
+  if(b.dataset.dlg==='sku'&&d.kind==='unk'){const s=b.dataset.s,l=d.data.b.lines.find(x=>x.sku===s);tpCloseDlg();eanPut(d.data.code,{s,d:String(l&&l.prod||''),src:'scan'});tpScan(d.data.code)}
 });
 function tpQty(l,card){
   const k=tKey(l),q=tpq(l);
@@ -1666,7 +1666,7 @@ $('eanFile').onchange=async e=>{
     for(const r of R){
       const s=clean(r[cs]);let ev=r[ce];if(typeof ev==='number')ev=Math.round(ev).toString();ev=String(ev||'').replace(/\D/g,'');
       if(!s&&!ev)continue;if(!s||!/^(\d{8}|\d{12,14})$/.test(ev)){bad++;continue}
-      const d=String(cn!=null&&cn>=0?r[cn]:'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().slice(0,120);
+      const d=String(cn!=null&&cn>=0?r[cn]:'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
       const old=eanDb[ev];if(!old)nou++;else if(old.s!==s||(d&&old.d!==d))upd++;else{same++;continue}
       items[ev]={s,d,src:'imp',t:Date.now(),n:me()};
     }
