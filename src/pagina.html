@@ -143,6 +143,20 @@ td.q.lock{cursor:default}
 .scanbar{position:sticky;top:0;z-index:20;background:#1A1C21;padding:8px 0 10px;margin:0 0 6px}
 @media(max-width:860px){.scanbar{top:var(--mbh,61px)}}
 .homeart{border-radius:18px;overflow:hidden;background:#1A1C21}
+.hmenu{display:none}
+/* Acasă pe desktop: fără fundal, meniul din stânga ascuns sub butonul cu 3 linii, sigla și cercurile pe mijlocul ecranului */
+@media(min-width:861px){
+  body.homed .shell{grid-template-columns:minmax(0,1fr)}
+  body.homed .side{position:fixed;top:0;left:0;bottom:0;width:280px;z-index:45;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  body.homed .side.open{transform:none}
+  body.homed .mback.open{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.45)}
+  body.homed main.band{padding:0}body.homed #topband{padding:0!important}body.homed main .wrap{max-width:none}body.homed #partBar{display:none}
+  body.homed .homeart{height:var(--vh100,100vh);border-radius:0;background:transparent}
+  body.homed .homeart svg{width:100%;height:100%;max-height:none}
+  body.homed .hmenu{display:grid;place-items:center;position:fixed;top:18px;left:18px;z-index:40;width:52px;height:48px;padding:0;background:transparent;border:1px solid #3a3d45;border-radius:12px;color:#ECE6DA;cursor:pointer}
+  body.homed .hmenu:hover{border-color:#00D8F2;color:#00D8F2}
+  body.homed .hmenu svg{width:26px;height:26px}
+}
 .homeart svg{display:block;width:100%;height:auto;max-height:calc(var(--vh100,100vh) - 56px)}
 .homeart .lbl{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
 .hn{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
@@ -405,6 +419,7 @@ tr.short td{background:#f4d9d4!important}
 
   <section id="p-home" class="hidden">
     <h2 class="ptitle" hidden>Acasă</h2>
+    <button class="hmenu" id="hMenu" aria-label="Deschide meniul cu taburi" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="homeart" id="homeArt"></div>
   </section>
 
@@ -1438,7 +1453,7 @@ function menu(o){const was=$('side').classList.contains('open');$('side').classL
   if(o&&!was){menuY=window.scrollY;Object.assign(document.body.style,{position:'fixed',top:-menuY+'px',left:'0',right:'0',overflow:'hidden'})}
   else if(!o&&was){Object.assign(document.body.style,{position:'',top:'',left:'',right:'',overflow:''});window.scrollTo(0,menuY)}}
 syncTitle();
-$('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
+$('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('hMenu').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare'],['amb','Ambalare'],['fbe','FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse']];
 let isAdmin=true;
@@ -1455,7 +1470,7 @@ function applyAccess(list){
   $('eanBox').classList.toggle('hidden',!isAdmin); // lista de coduri EAN: doar administratorii (în Setări)
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
-function show(t){if(!canSee(t))t='dash';if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
+function show(t){if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{show(x);if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
@@ -1554,19 +1569,19 @@ function renderHome(){
    <filter id="hglow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
    <filter id="hsh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
    <filter id="hlogo" x="-40%" y="-40%" width="180%" height="180%"><feFlood flood-color="#ECE6DA"/><feComposite in2="SourceAlpha" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation="4" result="b"/><feFlood flood-color="#00D8F2" flood-opacity=".35"/><feComposite in2="b" operator="in" result="cb"/><feMerge><feMergeNode in="cb"/><feMergeNode in="c"/></feMerge></filter>
-  </defs><rect width="${W}" height="${H}" fill="url(#hbg)"/>`;
+  </defs>${PH?`<rect width="${W}" height="${H}" fill="url(#hbg)"/>`:''}`;
   // rafturi estompate, podea în perspectivă, puncte
   const rack=(x0,y0,w,h,lv,cols,op)=>{let g=`<g opacity="${op}" stroke="#ECE6DA" fill="none" stroke-width="2">`;const lw=w/cols;
     for(let c=0;c<=cols;c++)g+=`<path d="M${x0+c*lw} ${y0}V${y0+h}"/>`;for(let l=0;l<=lv;l++)g+=`<path d="M${x0} ${y0+l*h/lv}H${x0+w}" stroke-width="3"/>`;
     let sd=Math.round(x0*7+y0*3);const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
     for(let l=1;l<=lv;l++){const yb=y0+l*h/lv;for(let c=0;c<cols;c++){let x=x0+c*lw+8;const e=x0+(c+1)*lw-6;while(x<e-20){const bw=22+rn()*34,bh=18+rn()*(h/lv-34);if(x+bw>e)break;if(rn()<.85)g+=`<rect x="${x}" y="${yb-bh-2}" width="${bw}" height="${bh}" rx="2"/>`;x+=bw+5}}}
     return g+'</g>'};
-  o+=PH?rack(-20,40,150,400,4,2,.07)+rack(260,40,150,400,4,2,.07):rack(-30,90,330,520,5,3,.07)+rack(1300,90,330,520,5,3,.07)+rack(150,190,190,380,4,2,.04)+rack(1260,190,190,380,4,2,.04);
+  if(PH){o+=rack(-20,40,150,400,4,2,.07)+rack(260,40,150,400,4,2,.07);
   {const VX=W/2,HZ=PH?470:600;let f=`<g mask="url(#hfm)" stroke="#00D8F2" stroke-width="1" opacity=".13" fill="none">`;
    for(let i=-14;i<=14;i++)f+=`<path d="M${VX+i*(PH?8:22)} ${HZ}L${VX+i*(PH?60:150)} ${H}"/>`;
-   for(let k=0;k<12;k++){const t=k/11;f+=`<path d="M0 ${HZ+Math.pow(t,1.9)*(H-HZ)}H${W}" opacity="${.3+.7*t}"/>`}o+=f+'</g>'}
+   for(let k=0;k<12;k++){const t=k/11;f+=`<path d="M0 ${HZ+Math.pow(t,1.9)*(H-HZ)}H${W}" opacity="${.3+.7*t}"/>`}o+=f+'</g>'}}
   o+=`<ellipse cx="${C.x}" cy="${C.y}" rx="${PH?230:520}" ry="${PH?200:360}" fill="url(#hamb)"/>`;
-  {let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<(PH?30:70);i++)o+=`<circle cx="${(rn()*W).toFixed(1)}" cy="${(rn()*H*.9).toFixed(1)}" r="${(rn()*1.3+.4).toFixed(2)}" fill="${rn()<.5?'#00D8F2':'#ECE6DA'}" opacity="${(.15+rn()*.35).toFixed(2)}"/>`}
+  if(PH){let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<30;i++)o+=`<circle cx="${(rn()*W).toFixed(1)}" cy="${(rn()*H*.9).toFixed(1)}" r="${(rn()*1.3+.4).toFixed(2)}" fill="${rn()<.5?'#00D8F2':'#ECE6DA'}" opacity="${(.15+rn()*.35).toFixed(2)}"/>`}
   const icon=(k,x,y,sc,col)=>`<g transform="translate(${x-32*sc} ${y-32*sc}) scale(${sc})" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${HOME_T[k][1]}</g>`;
   const node=(k,inner)=>`<g class="hn" data-go="${k}" role="link" tabindex="0" aria-label="${esc(HOME_T[k][0])}">${inner}</g>`;
   if(!PH){
@@ -1574,7 +1589,7 @@ function renderHome(){
     const n=keys.length,rest=keys.filter(k=>k!=='dash'),nl=Math.ceil(rest.length/2),pos={};
     let p0=0;if(keys.includes('dash'))pos.dash=p0++;
     rest.slice(0,nl).forEach((k,i)=>pos[k]=(n-1-i+n)%n);rest.slice(nl).forEach((k,i)=>pos[k]=p0+i);
-    o+=`<ellipse cx="800" cy="500" rx="520" ry="372" fill="none" stroke="#00D8F2" stroke-width="1.2" stroke-dasharray="2 10" opacity=".35"/><ellipse cx="800" cy="500" rx="300" ry="300" fill="none" stroke="#ECE6DA" stroke-width="1" opacity=".08"/>`;
+    o+=`<ellipse cx="800" cy="500" rx="520" ry="372" fill="none" stroke="#00D8F2" stroke-width="1.2" stroke-dasharray="2 10" opacity=".35"/>`;
     // sigla
     o+=`<circle cx="800" cy="500" r="${C.r+12}" fill="#1A1C21" stroke="#00D8F2" stroke-width="2.5" filter="url(#hglow)"/>
       <circle cx="800" cy="500" r="${C.r+24}" fill="none" stroke="#ECE6DA" stroke-width="1.5" stroke-dasharray="3 9" opacity=".35"><animateTransform attributeName="transform" type="rotate" from="0 800 500" to="360 800 500" dur="40s" repeatCount="indefinite"/></circle>
