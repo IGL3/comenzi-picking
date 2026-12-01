@@ -144,6 +144,13 @@ td.q.lock{cursor:default}
 @media(max-width:860px){.scanbar{top:var(--mbh,61px)}}
 .homeart{border-radius:18px;overflow:hidden;background:#1A1C21}
 .hmenu{display:none}
+/* Acasă pe telefon: desenul umple ecranul sub bara de sus, fără derulare */
+@media(max-width:860px){
+  body.homed main.band{padding:0}body.homed #topband{padding:0!important}body.homed #partBar{display:none}
+  body.homed .shell,body.homed .content{min-height:0}
+  body.homed .homeart{height:calc(var(--vh100,100vh) - var(--mbh,61px));border-radius:0;background:transparent}
+  body.homed .homeart svg{width:100%;height:100%;max-height:none}
+}
 /* Acasă pe desktop: fără fundal, meniul din stânga ascuns sub butonul cu 3 linii, sigla și cercurile pe mijlocul ecranului */
 @media(min-width:861px){
   body.homed .shell{grid-template-columns:minmax(0,1fr)}
@@ -1558,9 +1565,19 @@ function renderHome(){
   const box=$('homeArt');if(!box)return;
   const keys=['dash','verif','pick','fact','amb','fbe','inv','ret','loc'].filter(k=>canSee(k));
   const PH=(box.clientWidth||document.documentElement.clientWidth)<700;
-  const others=keys.filter(k=>k!=='dash'),M=16,G=12,TW=(390-2*M-G)/2,TH=86,rows=Math.ceil(others.length/2);
-  const W=PH?390:1600,H=PH?Math.max(560,392+rows*(TH+G)+40):1000;
-  const C=PH?{x:195,y:146,r:92}:{x:800,y:500,r:172};
+  const others=keys.filter(k=>k!=='dash'),M=16,G=10,TW=(390-2*M-G)/2,rows=Math.ceil(others.length/2);
+  // telefon: desenul ia exact înălțimea ecranului (sub bara de sus), iar sigla și cardurile se micșorează ca să încapă totul fără derulare
+  const bw=box.clientWidth,bh=box.clientHeight;
+  const W=PH?390:1600,H=PH?(bw&&bh>200?Math.round(390*bh/bw):760):1000;
+  let C={x:800,y:500,r:172},TH=86,DH=76,dy=0,Y0=0;
+  if(PH){const P1=10,P2=10,hasD=keys.includes('dash'),gD=hasD?G:0,nD=hasD?.88:0,gr=Math.max(0,rows-1)*G;
+    let r=Math.min(92,Math.max(40,H*.15));
+    TH=(H-(P1+2*(r+36)+14+gD+gr+P2))/(rows+nD);
+    if(TH<66){TH=66;r=Math.max(26,(H-(P1+14+gD+gr+P2)-TH*(rows+nD))/2-36)} // pe ecrane mici micșorăm întâi sigla, ca taburile să rămână ușor de apăsat
+    TH=Math.min(86,TH);DH=hasD?Math.round(TH*.88):0;
+    const total=P1+2*(r+36)+14+DH+gD+rows*TH+gr+P2,off=Math.max(0,(H-total)/2);
+    C={x:195,y:Math.round(off+P1+r+36),r:Math.round(r)};dy=C.y+C.r+36+14;Y0=dy+DH+gD;
+  }
   let o=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="navigation" aria-label="Secțiunile aplicației"><defs>
    <radialGradient id="hbg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#262a31"/><stop offset=".6" stop-color="#1A1C21"/><stop offset="1" stop-color="#141519"/></radialGradient>
    <radialGradient id="hamb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#00D8F2" stop-opacity=".08"/><stop offset="1" stop-color="#00D8F2" stop-opacity="0"/></radialGradient>
@@ -1616,16 +1633,18 @@ function renderHome(){
       <circle cx="195" cy="${C.y}" r="${C.r+24}" fill="none" stroke="#ECE6DA" stroke-width="1.5" stroke-dasharray="3 9" opacity=".35"/>
       <circle cx="195" cy="${C.y}" r="${C.r+36}" fill="none" stroke="#00D8F2" stroke-width="1" stroke-dasharray="40 14 4 14" opacity=".5"/>
 `;
-    const Y0=392,dy=Y0-92,badge=(k,cx,cy,r,sc)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1A1C21"/>${icon(k,cx,cy,sc,'#00D8F2')}`;
-    const card=(x,y,w,h,inner)=>`<rect x="${x}" y="${y+3}" width="${w}" height="${h}" rx="16" fill="#000" opacity=".3"/><rect class="hr" x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" rx="17"/><rect class="hc" x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/>${inner}`;
-    const last=Y0+(rows-1)*(TH+G)+TH/2;
-    o+=`<path d="M195 ${C.y+C.r+30}V${dy}" stroke="#00D8F2" stroke-width="1.4" opacity=".6"/><circle cx="195" cy="${dy}" r="3" fill="#00D8F2"/>
-      <path d="M195 ${C.y+C.r+30}V${dy}" stroke="#00D8F2" stroke-width="2" stroke-dasharray="2 40" opacity=".9"><animate attributeName="stroke-dashoffset" from="0" to="-84" dur="2.2s" repeatCount="indefinite"/></path>
-      ${rows?`<path d="M195 ${dy+76}V${last}" stroke="#00D8F2" stroke-width="1.2" opacity=".45" stroke-dasharray="3 5"/>`:''}`;
-    if(keys.includes('dash'))o+=node('dash',card(M,dy,390-2*M,76,badge('dash',M+42,dy+38,24,.62)+`<text class="lbl ht" x="${M+82}" y="${dy+46}" font-size="24" fill="#1A1C21">Dashboard</text><path d="M${390-M-34} ${dy+30}l8 8-8 8" fill="none" stroke="#1A1C21" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`));
-    others.forEach((k,i)=>{const c=i%2,r=Math.floor(i/2),x=M+c*(TW+G),y=Y0+r*(TH+G),nm=HOME_T[k][0],w=nm.split(' '),two=w.length>1&&nm.length>9,tx=x+70;
-      const lbl=two?`<text class="lbl ht" data-max="${TW-80}" x="${tx}" y="${y+40}" font-size="18" fill="#1A1C21">${esc(w[0])}</text><text class="lbl ht" data-max="${TW-80}" x="${tx}" y="${y+61}" font-size="18" fill="#1A1C21">${esc(w.slice(1).join(' '))}</text>`:`<text class="lbl ht" data-max="${TW-80}" x="${tx}" y="${y+50}" font-size="19" fill="#1A1C21">${esc(nm)}</text>`;
-      o+=`<circle cx="195" cy="${y+TH/2}" r="2.6" fill="#00D8F2"/>`+node(k,card(x,y,TW,TH,badge(k,x+38,y+TH/2,22,.56)+lbl))});
+    const k=TH/86,kd=DH/76||1,kf=Math.min(1,k*1.15),kdf=Math.min(1,kd*1.12);
+    const badge=(kk,cx,cy,rr,sc)=>`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="#1A1C21"/>${icon(kk,cx,cy,sc,'#00D8F2')}`;
+    const card=(x,y,w,h,inner)=>`<rect x="${x}" y="${y+3}" width="${w}" height="${h}" rx="${16*k}" fill="#000" opacity=".3"/><rect class="hr" x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" rx="${16*k+1}"/><rect class="hc" x="${x}" y="${y}" width="${w}" height="${h}" rx="${16*k}"/>${inner}`;
+    const last=Y0+(rows-1)*(TH+G)+TH/2,top=DH?dy:Y0;
+    o+=`<path d="M195 ${C.y+C.r+30}V${top}" stroke="#00D8F2" stroke-width="1.4" opacity=".6"/><circle cx="195" cy="${top}" r="3" fill="#00D8F2"/>
+      <path d="M195 ${C.y+C.r+30}V${top}" stroke="#00D8F2" stroke-width="2" stroke-dasharray="2 40" opacity=".9"><animate attributeName="stroke-dashoffset" from="0" to="-84" dur="2.2s" repeatCount="indefinite"/></path>
+      ${rows?`<path d="M195 ${top+DH}V${last}" stroke="#00D8F2" stroke-width="1.2" opacity=".45" stroke-dasharray="3 5"/>`:''}`;
+    if(DH){const cy=dy+DH/2;o+=node('dash',card(M,dy,390-2*M,DH,badge('dash',M+42*kd,cy,24*kd,.62*kd)+`<text class="lbl ht" data-max="${390-2*M-90*kd-40}" x="${M+82*kd}" y="${cy+8*kdf}" font-size="${24*kdf}" fill="#1A1C21">Dashboard</text><path d="M${390-M-34} ${cy-8*kd}l${8*kd} ${8*kd}-${8*kd} ${8*kd}" fill="none" stroke="#1A1C21" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`))}
+    others.forEach((kk,i)=>{const c=i%2,row=Math.floor(i/2),x=M+c*(TW+G),y=Y0+row*(TH+G),cy=y+TH/2,nm=HOME_T[kk][0],w=nm.split(' '),two=w.length>1&&nm.length>9,tx=x+70*k,mx=Math.round(TW-70*k-10);
+      const lbl=two?`<text class="lbl ht" data-max="${mx}" x="${tx}" y="${cy-3*kf}" font-size="${18*kf}" fill="#1A1C21">${esc(w[0])}</text><text class="lbl ht" data-max="${mx}" x="${tx}" y="${cy+18*kf}" font-size="${18*kf}" fill="#1A1C21">${esc(w.slice(1).join(' '))}</text>`
+        :`<text class="lbl ht" data-max="${mx}" x="${tx}" y="${cy+7*kf}" font-size="${19*kf}" fill="#1A1C21">${esc(nm)}</text>`;
+      o+=`<circle cx="195" cy="${cy}" r="2.6" fill="#00D8F2"/>`+node(kk,card(x,y,TW,TH,badge(kk,x+38*k,cy,22*k,.56*k)+lbl))});
   }
   box.innerHTML=o+'</svg>';box.dataset.ph=String(PH);
   // dacă fontul condensat nu s-a încărcat (sau numele e lung), strângem textul ca să încapă în card/sub cerc
@@ -1758,7 +1777,7 @@ $('eanBody').addEventListener('click',async e=>{const b=e.target.closest('button
   if(store)try{await merge(store.col('zi').doc('ean'),{items:{[c]:null}})}catch(err){say($('eanMsg'),'Nu s-a șters: '+(err.message||err.code),'err')}});
 $('eanDl').onclick=()=>{const all=Object.entries(eanDb).filter(([,v])=>v).sort((a,b)=>String(a[1].s).localeCompare(String(b[1].s)));if(!all.length)return;
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet([['SKU','EAN','Nume','Sursă'],...all.map(([e,v])=>[v.s,e,v.d||'',v.src==='scan'?'învățat la scanare':'import'])],[12,16,80,18]),'EAN');save(`coduri_ean_${stamp()}.xlsx`,xbuf(wb))};
-window.addEventListener('resize',()=>{const b=$('homeArt');if(!$('p-home').classList.contains('hidden')&&String(b.clientWidth<700)!==b.dataset.ph)renderHome()});
+{let T=0;window.addEventListener('resize',()=>{clearTimeout(T);T=setTimeout(()=>{if(!$('p-home').classList.contains('hidden'))renderHome()},120)})}
 {let wasPhone=isPhone();window.addEventListener('resize',()=>{if(isPhone()!==wasPhone){wasPhone=isPhone();renderVerif();renderFact();renderPick();renderAmb();renderRet();renderAmbInv()}})}
 $('aBody').addEventListener('click',e=>{if(e.target.closest('button,a,input'))return;const c=e.target.closest('.pcard[data-amb]');if(c){const n=c.dataset.amb;tick('a',n,!prog.a[n])}});
 $('aBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-amb]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('a',c.dataset.amb,!prog.a[c.dataset.amb])}});
