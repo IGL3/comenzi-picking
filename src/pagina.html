@@ -142,14 +142,12 @@ td.q.lock{cursor:default}
 /* Test picking: scanare cu terminalul (bara de scanare rămâne sus, sub bara de telefon) */
 .scanbar{position:sticky;top:0;z-index:20;background:#1A1C21;padding:8px 0 10px;margin:0 0 6px}
 @media(max-width:860px){.scanbar{top:var(--mbh,61px)}}
-.scanrow{display:flex;gap:8px;align-items:center}
-.scanrow input{flex:1;min-width:0;font-size:20px;min-height:48px;font-variant-numeric:tabular-nums}
-.scanrow button{min-height:48px}#tpKb.on{background:#00D8F2;border-color:#00D8F2;color:#1A1C21}
-.scanmsg{margin-top:8px;border-radius:10px;padding:10px 14px;font-size:19px;font-weight:700;line-height:1.3;background:#2b2e35;color:#ECE6DA;border:2px solid #3a3d45}
+.scanbar{position:sticky}.scanhide{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
+.scanmsg{border-radius:10px;padding:10px 14px;font-size:19px;font-weight:700;line-height:1.3;background:#2b2e35;color:#ECE6DA;border:2px solid #3a3d45}
 .scanmsg.ok{background:#dcebdc;color:#1d5c2a;border-color:#3e9a52}
 .scanmsg.err{background:#f4d9d4;color:#8a1a12;border-color:#c0261c}
 .scanmsg small{display:block;font-size:15px;font-weight:600;margin-top:3px;opacity:.9}
-@media(max-width:700px){.scanbar{padding:6px 0 8px}.scanrow input{font-size:18px;min-height:44px}.scanrow button{min-height:44px;padding:0 12px}.scanmsg{font-size:17px;padding:7px 11px;margin-top:6px}.scanmsg small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:700px){.scanbar{padding:6px 0 8px}.scanmsg{font-size:17px;padding:7px 11px}.scanmsg small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .tp-ean{font-size:14px;color:#615d55;font-variant-numeric:tabular-nums;margin-top:4px}td.tp-ean{margin:0;white-space:nowrap}
 .tpdlg{position:fixed;inset:0;z-index:70;background:rgba(10,10,12,.8);display:flex;overflow-y:auto;padding:14px}.tpdlg.hidden{display:none}
 .tpbox{background:#ECE6DA;color:#1A1C21;border-radius:16px;padding:20px 18px;width:min(100%,460px);margin:auto;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
@@ -440,7 +438,7 @@ tr.short td{background:#f4d9d4!important}
     <p class="note" style="margin:0 0 12px">Aici testăm scanarea. Bifele de aici sunt separate: nu apar la Picking, nu ajung la Facturare și nu schimbă cifrele din Dashboard. Deschide un calup și scanează produsele; la 2+ bucăți confirmi că le-ai pus pe toate.</p>
     <div class="bar"><span class="grow" id="tpInfo"></span><button class="ghost sm" id="tpEan">Coduri EAN</button></div>
     <div class="scanbar hidden" id="tpBar">
-      <div class="scanrow"><input id="tpScan" placeholder="Scanează produsul…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" aria-label="Cod scanat"><button class="ghost" id="tpKb" title="Scrie codul de mână (deschide tastatura)" aria-label="Scrie codul de mână">⌨</button><button id="tpGo">OK</button></div>
+      <input id="tpScan" class="scanhide" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" tabindex="-1" aria-hidden="true">
       <div class="scanmsg" id="tpMsg">Scanează primul produs.</div>
     </div>
     <div id="tpBody"></div>
@@ -1650,12 +1648,10 @@ function renderTp(){
   tb.addEventListener('keydown',e=>{if(e.defaultPrevented)return;const c=e.target.closest&&e.target.closest('.pcard[data-ttick]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog(c.dataset.ttick)}});
 }
 { // câmpul de scanare: DataWedge trimite codul ca tastare (+ Enter); fără Enter, un cod complet se ia singur după o pauză scurtă
-  const sc=$('tpScan');let T=0;const auto=()=>sc.getAttribute('inputmode')==='none';
+  const sc=$('tpScan');let T=0;const auto=()=>true; // câmp ascuns: codul vine doar de la scaner
   const go=()=>{clearTimeout(T);const v=sc.value;sc.value='';tpScan(v)};
   sc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}});
   sc.addEventListener('input',()=>{clearTimeout(T);const v=sc.value.trim();if(auto()&&/^(\d{8}|\d{12,14})$/.test(v))T=setTimeout(()=>{if(sc.value.trim()===v)go()},450)});
-  $('tpGo').onclick=()=>{go();tpFocus()};
-  $('tpKb').onclick=()=>{const on=auto();sc.setAttribute('inputmode',on?'numeric':'none');$('tpKb').classList.toggle('on',on);sc.blur();setTimeout(()=>sc.focus(),40)};
   // scanare când nu e niciun câmp activ (scaner USB pe calculator sau focus pierdut): adunăm tastele rapide
   let buf='',last=0,BT=0;
   document.addEventListener('keydown',e=>{
