@@ -138,6 +138,31 @@ td.q.lock{cursor:default}
 .pc-who{font-size:13px;color:#615d55;margin-top:6px}
 /* Lista comenzi și Facturare pe telefon: câte un card pe comandă */
 .pcard.mp{border-left:7px solid #FFC21A}.pcard.mp.done{border-left-color:#FFC21A}.pcard.mp.short{border-left-color:#FFC21A}
+/* Test picking: scanare cu terminalul (bara de scanare rămâne sus, sub bara de telefon) */
+.scanbar{position:sticky;top:0;z-index:20;background:#1A1C21;padding:8px 0 10px;margin:0 0 6px}
+@media(max-width:860px){.scanbar{top:var(--mbh,61px)}}
+.scanrow{display:flex;gap:8px;align-items:center}
+.scanrow input{flex:1;min-width:0;font-size:20px;min-height:48px;font-variant-numeric:tabular-nums}
+.scanrow button{min-height:48px}#tpKb.on{background:#00D8F2;border-color:#00D8F2;color:#1A1C21}
+.scanmsg{margin-top:8px;border-radius:10px;padding:10px 14px;font-size:19px;font-weight:700;line-height:1.3;background:#2b2e35;color:#ECE6DA;border:2px solid #3a3d45}
+.scanmsg.ok{background:#dcebdc;color:#1d5c2a;border-color:#3e9a52}
+.scanmsg.err{background:#f4d9d4;color:#8a1a12;border-color:#c0261c}
+.scanmsg small{display:block;font-size:15px;font-weight:600;margin-top:3px;opacity:.9}
+@media(max-width:700px){.scanbar{padding:6px 0 8px}.scanrow input{font-size:18px;min-height:44px}.scanrow button{min-height:44px;padding:0 12px}.scanmsg{font-size:17px;padding:7px 11px;margin-top:6px}.scanmsg small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.tp-ean{font-size:14px;color:#615d55;font-variant-numeric:tabular-nums;margin-top:4px}td.tp-ean{margin:0;white-space:nowrap}
+.tpdlg{position:fixed;inset:0;z-index:70;background:rgba(10,10,12,.8);display:grid;place-items:center;padding:14px}
+.tpbox{background:#ECE6DA;color:#1A1C21;border-radius:16px;padding:20px 18px;width:min(100%,460px);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.tpbox h3{margin:0 0 10px}.tpwarn,.tpbad{display:inline-block;padding:4px 14px;border-radius:999px;font:800 26px/1.1 "Barlow Condensed",sans-serif}
+.tpwarn{background:#FFC21A;color:#1A1C21}.tpbad{background:#c0261c;color:#fff}
+.tpbig{font:800 54px/1 "Barlow Condensed",sans-serif;margin:8px 0 2px}
+.tpsku{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.tpname{font-size:17px;font-weight:600;line-height:1.35;margin-top:6px}
+.tpsub{font-size:16px;color:#4a4a52;margin-top:8px;font-weight:600}.tpcode{font-size:26px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;margin:6px 0}
+.tpq{font-size:21px;font-weight:800;margin:16px 0 0}
+.tpbtns{display:flex;gap:12px;margin-top:14px}.tpbtns button{flex:1;min-height:66px;font-size:26px;font-weight:800;border-radius:12px}
+.tpbox button.tpyes{background:#3e9a52;border-color:#3e9a52;color:#fff}
+.tpbox button.tpnoB{background:#fff;border-color:#1A1C21;color:#1A1C21}
+.tplist{display:grid;gap:8px;margin-top:12px;text-align:left}
+.tpbox .tplist button{text-align:left;font-size:15px;font-weight:500;min-height:48px;padding:8px 12px;background:#fff;color:#1A1C21;border:2px solid #cfc6b5;line-height:1.3}
 .oc-canal{margin-left:auto;font-size:14px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#5a5a62}
 .oc-id{display:block;font-size:16px;margin-top:6px;word-break:break-all}
 .oc-meta{font-size:15px;color:#4a4a52;margin-top:3px;line-height:1.35}.oc-meta b{font-weight:700;color:#1A1C21}
@@ -338,6 +363,7 @@ tr.short td{background:#f4d9d4!important}
   <button role="tab" id="t-dash" aria-selected="false">Dashboard<span class="cnt" id="c-dash"></span></button>
   <button role="tab" id="t-verif" aria-selected="true">Lista comenzi<span class="cnt" id="c-verif"></span></button>
   <button role="tab" id="t-pick" aria-selected="false">Picking<span class="cnt" id="c-pick"></span></button>
+  <button role="tab" id="t-tp" aria-selected="false">Test picking<span class="cnt" id="c-tp">scanare cu terminalul</span></button>
   <button role="tab" id="t-fact" aria-selected="false">Facturare<span class="cnt" id="c-fact"></span></button>
   <button role="tab" id="t-amb" aria-selected="false">Ambalare<span class="cnt" id="c-amb"></span></button>
   <button role="tab" id="t-fbe" aria-selected="false">FBE<span class="cnt" id="c-fbe"></span></button>
@@ -395,6 +421,18 @@ tr.short td{background:#f4d9d4!important}
     </div>
     <p class="note" style="margin:0 0 12px">Produsele din fiecare calup sunt ordonate după rând și alveolă (ultimele coloane). Dacă lipsește un produs, ține apăsat pe cantitate (pe telefon, oriunde pe chenar) ca s-o micșorezi: rândul se bifează singur și se face roșu.</p>
     <div id="pBody"></div>
+  </section>
+
+  <section id="p-tp" class="hidden">
+    <h2 class="ptitle">Test picking<span class="pday"></span></h2>
+    <p class="note" style="margin:0 0 12px">Aici testăm scanarea. Bifele de aici sunt separate: nu apar la Picking, nu ajung la Facturare și nu schimbă cifrele din Dashboard. Deschide un calup și scanează produsele; la 2+ bucăți confirmi că le-ai pus pe toate.</p>
+    <div class="bar"><span class="grow" id="tpInfo"></span><button class="ghost sm" id="tpEan">Coduri EAN</button></div>
+    <div class="scanbar hidden" id="tpBar">
+      <div class="scanrow"><input id="tpScan" placeholder="Scanează produsul…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" aria-label="Cod scanat"><button class="ghost" id="tpKb" title="Scrie codul de mână (deschide tastatura)" aria-label="Scrie codul de mână">⌨</button><button id="tpGo">OK</button></div>
+      <div class="scanmsg" id="tpMsg">Scanează primul produs.</div>
+    </div>
+    <div id="tpBody"></div>
+    <div class="tpdlg hidden" id="tpDlg" role="dialog" aria-modal="true"><div class="tpbox" id="tpBox"></div></div>
   </section>
 
   <section id="p-fact" class="hidden">
@@ -455,6 +493,19 @@ tr.short td{background:#f4d9d4!important}
       <button class="ghost sm dl" id="dlL">Descarcă toate locațiile</button>
     </div>
     <div id="locBody"></div>
+    <div id="eanBox" style="margin-top:28px">
+      <h3 style="font:800 26px/1.1 'Barlow Condensed',sans-serif;color:#ECE6DA;margin:0 0 8px">Coduri EAN</h3>
+      <p class="note" style="margin:0 0 10px">Leagă codul de bare de pe produs de SKU, pentru scanarea din Test picking. Importă un Excel sau CSV cu coloanele SKU, EAN și Nume (sau Denumire). Codurile noi se adaugă, cele schimbate se actualizează, nu se șterge nimic.</p>
+      <div class="bar">
+        <input id="eq" placeholder="Caută EAN, SKU sau denumire…" class="grow" style="max-width:300px">
+        <span class="grow" id="eanInfo"></span>
+        <button class="ghost sm" id="eanImp">Importă EAN (Excel/CSV)</button>
+        <input type="file" id="eanFile" accept=".xlsx,.xls,.csv" class="hidden">
+        <button class="ghost sm dl" id="eanDl">Descarcă codurile</button>
+      </div>
+      <div class="msg" id="eanMsg"></div>
+      <div id="eanBody"></div>
+    </div>
   </section>
 
   <section id="p-fbe" class="hidden">
@@ -540,6 +591,9 @@ let prog={v:{},p:{},q:{},s:{},f:{},a:{},x:{}};         // bife: v[nr] = verifica
 let store=null;               // {kind:'claude'|'fb', col(name)}
 let dl=null,pending=null,bifeOff=null,openB=null,editQ=null,editV=0,pressT=null;
 const P0=()=>({v:{},p:{},q:{},s:{},f:{},a:{},x:{}});
+// Test picking: bife separate (bife/<listId>.tpp = cules, .tpq = cantitate mai mică); eanDb = baza de coduri EAN (zi/ean)
+let tprog={p:{},q:{}},openT=null,tEditQ=null,tEditV=0,tQMax=0,tDlg=null,tLast=null,tLastT=0,tScroll=false,tClr=null;
+let eanDb=(()=>{try{return JSON.parse(ls.get('ean_db')||'{}')||{}}catch(e){return {}}})();
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const pdate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
@@ -562,7 +616,7 @@ function readBook(file){return file.arrayBuffer().then(b=>{const wb=XLSX.read(b,
 function parse(rows){
   const h=(rows[0]||[]).map(norm);
   const at=(n,o=0)=>{let k=-1;for(let i=0;i<h.length;i++)if(h[i]===n&&++k===o)return i;return -1};
-  const C={id:at('id comanda'),canal:at('canal'),prod:at('nume',0),sku:at('sku'),qty:at('cantitate'),client:at('nume',1),firma:at('nume companie'),cf:at('cod fiscal'),deleg:at('nume',2),tel:at('telefon')};
+  const C={id:at('id comanda'),canal:at('canal'),prod:at('nume',0),sku:at('sku'),ean:at('ean'),qty:at('cantitate'),client:at('nume',1),firma:at('nume companie'),cf:at('cod fiscal'),deleg:at('nume',2),tel:at('telefon')};
   const lipsa=['id','sku','qty'].filter(k=>C[k]<0);
   if(lipsa.length)throw new Error('Nu găsesc coloanele: '+lipsa.map(k=>({id:'ID comandă',sku:'SKU',qty:'Cantitate'}[k])).join(', '));
   const g=(r,k)=>C[k]<0?'':clean(r[C[k]]);
@@ -572,9 +626,9 @@ function parse(rows){
     let o=map.get(id);
     if(!o){o={nr:out.length+1,id,canal:g(r,'canal'),cf:g(r,'cf'),client:g(r,'client'),tel:g(r,'tel'),firma:g(r,'firma'),deleg:g(r,'deleg'),lines:[]};map.set(id,o);out.push(o)}
     for(const k of ['cf','tel','firma','deleg','client'])if(!o[k])o[k]=g(r,k);
-    const sku=g(r,'sku'),qty=Number(String(g(r,'qty')).replace(',','.'))||0,prod=g(r,'prod');
+    const sku=g(r,'sku'),qty=Number(String(g(r,'qty')).replace(',','.'))||0,prod=g(r,'prod'),ean=g(r,'ean').replace(/\D/g,'');
     const ex=o.lines.find(l=>l.sku===sku);
-    if(ex)ex.qty+=qty;else o.lines.push({sku,qty,prod});
+    if(ex)ex.qty+=qty;else o.lines.push(/^(\d{8}|\d{12,14})$/.test(ean)?{sku,qty,prod,ean}:{sku,qty,prod});
   }
   out.sort((a,b)=>a.canal.localeCompare(b.canal,'ro',{sensitivity:'base'})||a.nr-b.nr);
   out.forEach((o,i)=>o.nr=i+1);
@@ -640,8 +694,8 @@ function saveLocalDay(){if(store)return;if(orders.length)localDays[curDay]={orde
 function applyDay(m,list){
   const changed=(meta?.listId||null)!==(m?.listId||null);
   meta=m||null;orders=list||[];
-  if(changed){if(bifeOff){bifeOff();bifeOff=null}prog=P0();
-    if(store&&m)bifeOff=store.col('bife').doc(m.listId).onSnapshot(b=>{const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{}};renderAll()},()=>{})}
+  if(changed){if(bifeOff){bifeOff();bifeOff=null}prog=P0();tprog={p:{},q:{}};tEditQ=null;
+    if(store&&m)bifeOff=store.col('bife').doc(m.listId).onSnapshot(b=>{const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{}};tprog={p:x.tpp||{},q:x.tpq||{}};renderAll()},()=>{})}
   if(m?.bsize&&document.activeElement!==$('bsize'))$('bsize').value=m.bsize;
   renderAll();
 }
@@ -971,7 +1025,7 @@ function renderLoc(){
   $('locInfo').textContent=`${base.size} locații din fișierul inițial · ${extra.size} adăugate sau modificate`;
   $('locBody').innerHTML=list.length?`<table class="stack"><thead><tr><th>SKU</th><th>Locație</th><th>Sursă</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.s)}</b></td><td>${tag(x)}</td><td>${x.added?(base.has(x.s)?'modificată':'adăugată')+(x.n?' de '+esc(x.n):''):'fișierul inițial'}</td><td style="white-space:nowrap"><button class="ghost sm edl" data-sku="${esc(x.s)}">Modifică</button>${x.added?` <button class="ghost sm dell" data-sku="${esc(x.s)}">Șterge</button>`:''}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${q?'Niciun SKU găsit.':'Încă nu s-au adăugat locații. Cele noi apar aici.'}</div>`;
 }
-function renderAll(){setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc()}
+function renderAll(){setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderTp();renderEan()}
 
 /* ---------- bife ---------- */
 async function setProg(upd){
@@ -1331,10 +1385,11 @@ $('delBox').onclick=e=>{const b=e.target.closest('button[data-del]');if(b)doDel(
 $('replAdd').onclick=()=>{if(pending)append(pending.list,pending.name)};
 $('part').onchange=()=>{renderStats();renderVerif();renderPick()};
 $('replNo').onclick=()=>{pending=null;$('repl').classList.add('hidden')};
-const tabs=['dash','verif','pick','fact','amb','fbe','inv','ret','loc','setari'];
+const tabs=['dash','verif','pick','tp','fact','amb','fbe','inv','ret','loc','setari'];
 // cu meniul deschis pe telefon, pagina din spate e blocată (altfel derularea trece în fundal, mai ales pe iPhone)
 /* bara de sus de pe telefon copiază titlul secțiunii deschise (și se actualizează când se schimbă data) */
-function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');$('mTitle').innerHTML=t?t.innerHTML:''}
+function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');$('mTitle').innerHTML=t?t.innerHTML:'';setMbh()}
+function setMbh(){try{document.documentElement.style.setProperty('--mbh',($('mbar').offsetHeight||61)+'px')}catch(e){}}window.addEventListener('resize',setMbh);
 {const mo=new MutationObserver(syncTitle);document.querySelectorAll('main .ptitle').forEach(t=>mo.observe(t,{childList:true,subtree:true,characterData:true}))}
 let menuY=0;
 function menu(o){const was=$('side').classList.contains('open');$('side').classList.toggle('open',o);$('mback').classList.toggle('open',o);$('menuBtn').setAttribute('aria-expanded',o);
@@ -1343,21 +1398,23 @@ function menu(o){const was=$('side').classList.contains('open');$('side').classL
 syncTitle();
 $('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare'],['amb','Ambalare'],['fbe','FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse']];
+const ACC=[['verif','Lista comenzi'],['pick','Picking'],['tp','Test picking'],['fact','Facturare'],['amb','Ambalare'],['fbe','FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse']];
 let isAdmin=true;
 var allowed=null; // (var + function: folosite și de invSub, care rulează mai sus în fișier) null = toate; altfel Set cu secțiunile permise (Dashboard și Setări sunt mereu permise)
 // Inventar are acces separat pe subsecțiuni (invp = produse, inva = ambalaje); vechea cheie „inv” = amândouă
-function canSee(t){return t==='dash'||t==='setari'||!allowed||allowed.has(t)||((t==='invp'||t==='inva')&&allowed.has('inv'))||(t==='inv'&&(allowed.has('invp')||allowed.has('inva')))}
+function canSee(t){if(t==='tp')return isAdmin||!!(allowed&&allowed.has('tp')); // Test picking: doar administratorii sau cine îl primește explicit
+  return t==='dash'||t==='setari'||!allowed||allowed.has(t)||((t==='invp'||t==='inva')&&allowed.has('inv'))||(t==='inv'&&(allowed.has('invp')||allowed.has('inva')))}
 function applyAccess(list){
   allowed=list?new Set(list):null;
   for(const t of tabs)$('t-'+t).classList.toggle('hidden',!canSee(t));
   $('st-prod').classList.toggle('hidden',!canSee('invp'));$('st-amb').classList.toggle('hidden',!canSee('inva'));
   $('st-prod').parentElement.classList.toggle('hidden',!(canSee('invp')&&canSee('inva'))); // cu o singură subsecțiune, butoanele nu mai au rost
   invSub(ls.get('inv_sub')==='amb'?'amb':'prod');
+  $('eanBox').classList.toggle('hidden',!canSee('tp'));
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
 function show(t){if(!canSee(t))t='dash';placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
-for(const x of tabs)$('t-'+x).onclick=()=>{show(x);if(x==='inv')ambScrollEnd()};
+for(const x of tabs)$('t-'+x).onclick=()=>{show(x);if(x==='inv')ambScrollEnd();if(x==='tp')setTimeout(tpFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 if(location.hash==='#dashboard'){show('dash');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}else if(tabs.includes(ls.get('sectiune')))show(ls.get('sectiune'));
 // click pe siglă = Dashboard + reîncărcarea paginii (ca un refresh); Ctrl/rotița deschid în tab nou
@@ -1425,7 +1482,203 @@ $('pBody').addEventListener('click',e=>{
   tick('p',k,!prog.p[k]);
 },true);
 $('pBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-tick]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('p',c.dataset.tick,!prog.p[c.dataset.tick])}});
-{let wasPhone=isPhone();window.addEventListener('resize',()=>{if(isPhone()!==wasPhone){wasPhone=isPhone();renderVerif();renderFact();renderPick();renderAmb();renderRet();renderAmbInv()}})}
+/* ---------- Test picking: scanare cu terminalele Zebra, separat de Picking (bifele în bife/<listId>.tpp/.tpq, nu ajung la Facturare) ---------- */
+function tKey(l){return l.nr+'_'+l.sku}
+function tpq(l){const x=tprog.q[tKey(l)];return x&&x.q!=null?x.q:l.qty}
+function tIs(l){return !!tprog.p[tKey(l)]}
+function tpVisible(){return !$('p-tp').classList.contains('hidden')}
+async function tpSet(upd){
+  for(const g in upd)tprog={...tprog,[g]:{...tprog[g],...upd[g]}};renderTp();
+  if(!store||!meta)return;
+  const w={};if(upd.p)w.tpp=upd.p;if(upd.q)w.tpq=upd.q;
+  try{await merge(store.col('bife').doc(meta.listId),w)}catch(e){tpSay('Nu s-a salvat: '+(e.message||e.code),'err')}
+}
+function tpSay(t,cls,sub){const m=$('tpMsg');m.className='scanmsg'+(cls?' '+cls:'');m.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'')}
+let tpAudio=null;
+function tpBeep(ok){
+  try{const C=window.AudioContext||window.webkitAudioContext;if(C){tpAudio=tpAudio||new C();const o=tpAudio.createOscillator(),g=tpAudio.createGain();o.type='square';o.frequency.value=ok?1400:220;g.gain.value=.06;o.connect(g);g.connect(tpAudio.destination);o.start();o.stop(tpAudio.currentTime+(ok?.12:.5))}}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(ok?60:[220,90,220])}catch(e){}
+}
+function tpFocus(){if(!tpVisible()||tDlg||!openT)return;const a=document.activeElement;if(a&&a!==$('tpScan')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;try{$('tpScan').focus({preventScroll:true})}catch(e){}}
+function tpResolve(c,b){ // cod scanat -> SKU: EAN din calup, baza EAN, EAN din listele zilei, apoi SKU scris direct
+  const C=[c];if(/^\d{12}$/.test(c))C.push('0'+c);if(/^0\d{12}$/.test(c))C.push(c.slice(1));
+  if(b)for(const l of b.lines)if(l.ean&&C.includes(l.ean))return l.sku;
+  for(const x of C){const e=eanDb[x];if(e&&e.s)return e.s}
+  for(const o of orders)for(const l of o.lines)if(l.ean&&C.includes(l.ean))return l.sku;
+  for(const o of orders)for(const l of o.lines)if(l.sku===c)return l.sku;
+  return null;
+}
+function tpScan(raw){
+  const code=String(raw||'').replace(/\s+/g,'');if(!code||tDlg)return;
+  const b=orders.length?batches().find(x=>bkey(x)===openT):null;
+  if(!b){tpSay('Deschide întâi un calup.','err');tpBeep(false);return}
+  const sku=tpResolve(code,b);
+  if(!sku){tpUnknown(code,b);return}
+  const ls=b.lines.filter(l=>l.sku===sku),nm=(ls[0]&&ls[0].prod)||(eanDb[code]&&eanDb[code].d)||'';
+  if(!ls.length){tpSay(`${sku} nu e în calupul ${b.idx}.`,'err',nm);tpBeep(false);return}
+  const l=ls.find(x=>!tIs(x)); // prima linie neculeasă, în ordinea rândului și alveolei
+  if(!l){tpSay(`${sku} e deja cules în calup.`,'err',`${ls.length>1?'Comenzile':'Comanda'} ${ls.map(x=>x.nr).join(', ')} · ${nm}`);tpBeep(false);return}
+  if(l.qty>=2){tpMulti(l);return}
+  tpPick(l);
+}
+function tpPick(l){
+  tLast=tKey(l);tLastT=Date.now();tScroll=true;
+  tpSet({p:{[tKey(l)]:{n:me(),t:Date.now(),sc:1}}});
+  tpSay(`✓ Comanda ${l.nr}: ${l.qty} × ${l.sku}`,'ok',l.prod);tpBeep(true);
+}
+function tpOpenDlg(kind,data,html){tDlg={kind,data};$('tpBox').innerHTML=html;$('tpDlg').classList.remove('hidden');try{if(document.activeElement)document.activeElement.blur()}catch(e){}}
+function tpCloseDlg(){tDlg=null;$('tpDlg').classList.add('hidden');setTimeout(tpFocus,60)}
+function tpMulti(l){
+  tpOpenDlg('multi',l,`<h3><span class="tpwarn">Bucăți multiple</span></h3>
+    <div class="tpbig">${l.qty} buc.</div><div class="tpsku">× ${esc(l.sku)}</div><div class="tpname">${esc(l.prod)}</div>
+    <div class="tpsub">Comanda ${l.nr}${l.loc?` · R${esc(l.loc.c)} A${esc(l.loc.a)}`:''}</div>
+    <p class="tpq">Confirmi că le-ai pus pe toate?</p>
+    <div class="tpbtns"><button class="tpyes" data-dlg="da">Da</button><button class="tpnoB" data-dlg="nu">Nu</button></div>`);
+  tpSay(`Comanda ${l.nr}: ${l.qty} bucăți × ${l.sku}. Confirmă.`,'');
+  try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}
+}
+function tpUnknown(code,b){
+  const seen=new Set(),opts=[];for(const l of b.lines)if(!tIs(l)&&!seen.has(l.sku)){seen.add(l.sku);opts.push(l)}
+  tpOpenDlg('unk',{code,b},`<h3><span class="tpbad">Cod necunoscut</span></h3><div class="tpcode">${esc(code)}</div>
+    <p class="tpname">Codul nu e în baza de coduri EAN. Dacă știi ce produs e, alege-l din calup și îl țin minte pentru data viitoare:</p>
+    <div class="tplist">${opts.map(l=>`<button data-dlg="sku" data-s="${esc(l.sku)}"><b>${esc(l.sku)}</b> · ${esc(String(l.prod).slice(0,80))}</button>`).join('')||'<p>Toate produsele din calup sunt deja culese.</p>'}</div>
+    <div class="tpbtns"><button class="tpnoB" data-dlg="nu">Anulează</button></div>`);
+  tpSay(`Cod necunoscut: ${code}`,'err');tpBeep(false);
+}
+$('tpDlg').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-dlg]');if(!b||!tDlg)return;const d=tDlg;
+  if(b.dataset.dlg==='da'&&d.kind==='multi'){tpCloseDlg();tpPick(d.data);return}
+  if(b.dataset.dlg==='nu'){tpCloseDlg();if(d.kind==='multi')tpSay(`Nu am bifat comanda ${d.data.nr}.`,'','Scanează din nou după ce pui toate bucățile.');else tpSay('Codul a fost ignorat.','');return}
+  if(b.dataset.dlg==='sku'&&d.kind==='unk'){const s=b.dataset.s,l=d.data.b.lines.find(x=>x.sku===s);tpCloseDlg();eanPut(d.data.code,{s,d:String(l&&l.prod||'').slice(0,120),src:'scan'});tpScan(d.data.code)}
+});
+function tpQty(l,card){
+  const k=tKey(l),q=tpq(l);
+  if(tEditQ===k)return `<span class="qed"><button class="ghost qm" aria-label="Mai puțin" ${tEditV<=0?'disabled':''}>−</button><b>${tEditV}</b><button class="ghost qp" aria-label="Mai mult" ${tEditV>=l.qty?'disabled':''}>+</button><button class="sm qok">OK</button><button class="ghost sm qno">Renunță</button></span>`;
+  const inner=q<l.qty?`<span class="qx">${q} <s>${l.qty}</s>${q===0?' · lipsă':''}</span>`:l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`;
+  return card?`<span class="q pc-q" data-q="${esc(k)}" data-max="${l.qty}">${inner}</span>`:`<td class="n q" data-q="${esc(k)}" data-max="${l.qty}" title="Ține apăsat ca să micșorezi cantitatea">${inner}</td>`;
+}
+function tpCard(l,ean,fl){
+  const k=tKey(l),v=tprog.p[k],short=tpq(l)<l.qty;
+  const locH=l.loc?`<span class="tag pc-loc">R${esc(l.loc.c)} A${esc(l.loc.a)}</span>`:'<span class="miss">fără locație</span>';
+  return `<div data-tkey="${esc(k)}" data-ttick="${esc(k)}" role="button" tabindex="0" aria-pressed="${!!v}" class="pcard${short?' short':v?' done':''}${fl===k?' flash':''}">
+    <div class="pc-row"><span class="pc-nr">${l.nr}</span>${locH}<span class="pc-qs">${tpQty(l,true)}<span class="pc-x">×</span><span class="pc-sku">${esc(l.sku)}</span></span></div>
+    <div class="pc-name">${esc(l.prod)}</div><div class="tp-ean">${ean?'EAN '+esc(ean):'<span class="miss">fără EAN</span>'}</div>${v?`<div class="pc-who">✓ ${esc(v.n||'cineva')} · ${hhmm(v.t)} · ${v.sc?'scanat':'bifat manual'}</div>`:''}</div>`;
+}
+function tpRow(l,ean,fl){
+  const k=tKey(l),v=tprog.p[k],w=v?`${v.n||'cineva'} · ${hhmm(v.t)} · ${v.sc?'scanat':'manual'}`:'';
+  return `<tr data-tkey="${esc(k)}" class="${tpq(l)<l.qty?'short':v?'done':''}${fl===k?' flash':''}"><td><label class="ck" title="${esc(w)}"><input type="checkbox" data-tk="${esc(k)}" ${v?'checked':''} aria-label="Cules">${v?`<small>${esc(w)}</small>`:''}</label></td><td class="nr n">${l.nr}</td><td>${esc(l.sku)}</td><td class="tp-ean">${ean?esc(ean):'<span class="miss">fără EAN</span>'}</td>${tEditQ===k?`<td class="n">${tpQty(l)}</td>`:tpQty(l)}<td class="prod">${esc(l.prod)}</td>${l.loc?`<td><span class="tag">R ${esc(l.loc.c)}</span></td><td><span class="tag">A ${esc(l.loc.a)}</span></td>`:'<td colspan="2"><span class="miss">fără locație</span></td>'}</tr>`;
+}
+function renderTp(){
+  if(!$('tpBody'))return;
+  const n=Object.values(eanDb).filter(Boolean).length;
+  $('tpInfo').textContent=n?`${n} coduri EAN în bază`:'Încă nu e încărcat niciun cod EAN: apasă „Coduri EAN” și importă tabelul (sau folosește listele cu coloana EAN).';
+  const bs=orders.length?batches():[],ob=bs.find(b=>bkey(b)===openT);
+  $('tpBar').classList.toggle('hidden',!ob);
+  if(!orders.length){$('tpBody').innerHTML=EMPTY;return}
+  const rev={};for(const [e,v] of Object.entries(eanDb))if(v&&v.s&&!rev[v.s])rev[v.s]=e;
+  const eanL=l=>l.ean||rev[l.sku]||'',fl=tLast&&Date.now()-tLastT<2500?tLast:null;
+  $('tpBody').innerHTML=bs.map(b=>{
+    const k=bkey(b),open=openT===k,dn=b.lines.filter(tIs).length,full=dn===b.lines.length,sc=b.lines.filter(l=>tIs(l)&&tprog.p[tKey(l)].sc).length;
+    const st=full?'<span class="chip green">Cules complet (test)</span>':dn?`<span class="chip">${dn}/${b.lines.length} culese</span>`:'';
+    let body='';
+    if(open){
+      body=(isPhone()?`<div class="pcards">${b.lines.map(l=>tpCard(l,eanL(l),fl)).join('')}</div>`:`<div class="scroll"><table class="stack"><thead><tr><th>Cules</th><th class="n">Nr. comandă</th><th>SKU</th><th>EAN</th><th class="n">Cantitate</th><th>Denumire</th><th>Rând</th><th>Alveolă</th></tr></thead><tbody>${b.lines.map(l=>tpRow(l,eanL(l),fl)).join('')}</tbody></table></div>`)+
+      `<div class="bfoot"><span class="grow">${full?'Tot calupul e cules în test.':`Mai ai ${b.lines.length-dn} ${b.lines.length-dn>1?'linii':'linie'} de cules.`}${sc?` · ${sc} ${sc>1?'bifate':'bifată'} prin scanare`:''}</span>${dn?`<button class="ghost sm" data-tclr="${k}">${tClr===k?'Sigur? Apasă din nou':'Golește bifele de test'}</button>`:''}</div>`;
+    }
+    return `<div class="batch${open?' open':''}"><button class="bhead" data-topen="${k}" aria-expanded="${open}"><span class="arr">›</span><h2>Calup ${b.idx}</h2><span>comenzile ${b.from}–${b.to} · ${b.lines.length} linii · ${b.lines.reduce((s,l)=>s+l.qty,0)} bucăți</span><span class="bp">${st}</span></button>${body}</div>`;
+  }).join('');
+  if(fl&&tScroll){tScroll=false;const el=document.querySelector(`#tpBody [data-tkey="${CSS.escape(fl)}"]`);if(el)try{el.scrollIntoView({block:'center'})}catch(e){}}
+}
+{ // atingere: bifează/debifează; ținut apăsat pe cantitate (pe telefon: oriunde pe card) = editorul de cantitate
+  let T=0,X=0,Y=0,fired=0;const tb=$('tpBody'),tog=k=>tpSet({p:{[k]:tprog.p[k]?null:{n:me(),t:Date.now()}}});
+  tb.addEventListener('pointerdown',e=>{fired=0;if(e.target.closest('.qed,button,a,input'))return;const cd=e.target.closest('.pcard[data-ttick]'),c=e.target.closest('.q')||(cd&&cd.querySelector('.q'));if(!c)return;X=e.clientX;Y=e.clientY;clearTimeout(T);
+    T=setTimeout(()=>{fired=Date.now();const k=c.dataset.q;tQMax=+c.dataset.max;const x=tprog.q[k];tEditV=x&&x.q!=null?x.q:tQMax;tEditQ=k;renderTp();try{if(navigator.vibrate)navigator.vibrate(30)}catch(_){}},550)});
+  const end=()=>clearTimeout(T);
+  ['pointerup','pointercancel'].forEach(t=>tb.addEventListener(t,end));
+  tb.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-X,e.clientY-Y)>12)end()});
+  window.addEventListener('scroll',end,{passive:true});
+  tb.addEventListener('contextmenu',e=>{if(e.target.closest('.q,.pcard'))e.preventDefault()});
+  tb.addEventListener('click',e=>{
+    if(fired&&Date.now()-fired<1500&&!e.target.closest('.qed')){fired=0;e.stopPropagation();e.preventDefault();return}
+    const b=e.target.closest('button');
+    if(b){
+      if(b.dataset.topen){openT=openT===b.dataset.topen?null:b.dataset.topen;tEditQ=null;tClr=null;renderTp();if(openT){tpSay('Scanează primul produs.','');setTimeout(tpFocus,60)}return}
+      if(b.dataset.tclr){if(tClr!==b.dataset.tclr){tClr=b.dataset.tclr;renderTp();return}tClr=null;const bt=batches().find(x=>bkey(x)===b.dataset.tclr);if(!bt)return;const p={},q={};for(const l of bt.lines){const k=tKey(l);if(tprog.p[k])p[k]=null;if(tprog.q[k])q[k]=null}tpSet({p,q});tpSay('Am golit bifele de test din calup.','');return}
+      if(b.classList.contains('qm')){tEditV=Math.max(0,tEditV-1);renderTp();return}
+      if(b.classList.contains('qp')){tEditV=Math.min(tQMax,tEditV+1);renderTp();return}
+      if(b.classList.contains('qno')){tEditQ=null;renderTp();return}
+      if(b.classList.contains('qok')){const k=tEditQ,mx=tQMax,st={n:me(),t:Date.now()};tEditQ=null;tpSet(tEditV<mx?{q:{[k]:{...st,q:tEditV}},p:{[k]:st}}:{q:{[k]:null}});setTimeout(tpFocus,60);return}
+      return}
+    if(e.target.closest('a,input,label,.qed'))return;
+    const c=e.target.closest('.pcard[data-ttick]');if(c)tog(c.dataset.ttick);
+    setTimeout(tpFocus,60);
+  },true);
+  tb.addEventListener('change',e=>{const c=e.target.closest('input[data-tk]');if(c){const k=c.dataset.tk;tpSet({p:{[k]:c.checked?{n:me(),t:Date.now()}:null}});setTimeout(tpFocus,60)}});
+  tb.addEventListener('keydown',e=>{if(e.defaultPrevented)return;const c=e.target.closest&&e.target.closest('.pcard[data-ttick]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog(c.dataset.ttick)}});
+}
+{ // câmpul de scanare: DataWedge trimite codul ca tastare (+ Enter); fără Enter, un cod complet se ia singur după o pauză scurtă
+  const sc=$('tpScan');let T=0;const auto=()=>sc.getAttribute('inputmode')==='none';
+  const go=()=>{clearTimeout(T);const v=sc.value;sc.value='';tpScan(v)};
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}});
+  sc.addEventListener('input',()=>{clearTimeout(T);const v=sc.value.trim();if(auto()&&/^(\d{8}|\d{12,14})$/.test(v))T=setTimeout(()=>{if(sc.value.trim()===v)go()},450)});
+  $('tpGo').onclick=()=>{go();tpFocus()};
+  $('tpKb').onclick=()=>{const on=auto();sc.setAttribute('inputmode',on?'numeric':'none');$('tpKb').classList.toggle('on',on);sc.blur();setTimeout(()=>sc.focus(),40)};
+  // scanare când nu e niciun câmp activ (scaner USB pe calculator sau focus pierdut): adunăm tastele rapide
+  let buf='',last=0,BT=0;
+  document.addEventListener('keydown',e=>{
+    if(!tpVisible())return;
+    if(tDlg){if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}else if(e.key==='Escape'){const b=$('tpBox').querySelector('[data-dlg="nu"]');if(b)b.click()}return} // cât e deschis mesajul, scanările nu apasă butoanele
+    const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Enter'){if(buf&&Date.now()-last<600){e.preventDefault();e.stopPropagation();const v=buf;buf='';clearTimeout(BT);tpScan(v)}buf='';return}
+    if(e.key&&e.key.length===1){if(Date.now()-last>300)buf='';buf+=e.key;last=Date.now();clearTimeout(BT);
+      BT=setTimeout(()=>{if(/^(\d{8}|\d{12,14})$/.test(buf)){const v=buf;buf='';tpScan(v)}},450)}
+  },true);
+}
+$('tpEan').onclick=()=>{show('loc');setTimeout(()=>{try{$('eanBox').scrollIntoView({block:'start'})}catch(e){}},50)};
+/* ---------- Coduri EAN (zi/ean) ---------- */
+function eanSave(){if(!store)ls.set('ean_db',JSON.stringify(eanDb))}
+async function eanPut(code,v){
+  const x={...v,t:Date.now(),n:me()};eanDb={...eanDb,[code]:x};eanSave();renderEan();
+  if(store)try{await merge(store.col('zi').doc('ean'),{tip:'ean',items:{[code]:x}})}catch(e){tpSay('Codul nu s-a salvat: '+(e.message||e.code),'err')}
+}
+function renderEan(){
+  if(!$('eanBody'))return;
+  const all=Object.entries(eanDb).filter(([,v])=>v),learned=all.filter(([,v])=>v.src==='scan');
+  $('eanInfo').textContent=`${all.length} coduri EAN${learned.length?` · ${learned.length} învățate la scanare`:''}`;
+  const q=norm($('eq').value);
+  const list=q?all.filter(([e,v])=>e.includes(q)||String(v.s).includes(q)||norm(v.d).includes(q)).slice(0,100):learned.sort((a,b)=>(b[1].t||0)-(a[1].t||0));
+  $('eanBody').innerHTML=list.length?`<div class="scroll"><table class="stack"><thead><tr><th>EAN</th><th>SKU</th><th>Denumire</th><th>Sursă</th><th></th></tr></thead><tbody>${list.map(([e,v])=>`<tr><td><b>${esc(e)}</b></td><td>${esc(v.s)}</td><td class="prod">${esc(v.d||'')}</td><td style="white-space:nowrap">${v.src==='scan'?'învățat la scanare':'import'}${v.n?' · '+esc(v.n):''}</td><td><button class="ghost sm" data-edel="${esc(e)}">Șterge</button></td></tr>`).join('')}</tbody></table></div>`
+    :`<div class="empty">${q?'Niciun cod găsit.':all.length?'Caută după EAN, SKU sau denumire. Codurile învățate la scanare apar aici.':'Încă nu e încărcat niciun cod. Importă tabelul cu SKU, EAN și Nume.'}</div>`;
+}
+$('eq').oninput=renderEan;
+$('eanImp').onclick=()=>$('eanFile').click();
+$('eanFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const wb=/\.csv$/i.test(f.name)?XLSX.read(await f.text(),{type:'string'}):XLSX.read(await f.arrayBuffer(),{type:'array'});
+    let H=null,R=null;
+    for(const n of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});
+      for(let i=0;i<Math.min(rows.length,10);i++){const h=rows[i].map(norm);if(h.includes('ean')&&(h.includes('sku')||h.includes('cod produs'))){H=h;R=rows.slice(i+1);break}}if(H)break}
+    if(!H)throw new Error('nu găsesc capul de tabel cu coloanele SKU și EAN');
+    const cs=H.includes('sku')?H.indexOf('sku'):H.indexOf('cod produs'),ce=H.indexOf('ean'),cn=['nume','denumire','denumire produs','nume produs'].map(x=>H.indexOf(x)).find(i=>i>=0);
+    const items={};let bad=0,nou=0,upd=0,same=0;
+    for(const r of R){
+      const s=clean(r[cs]);let ev=r[ce];if(typeof ev==='number')ev=Math.round(ev).toString();ev=String(ev||'').replace(/\D/g,'');
+      if(!s&&!ev)continue;if(!s||!/^(\d{8}|\d{12,14})$/.test(ev)){bad++;continue}
+      const d=String(cn!=null&&cn>=0?r[cn]:'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().slice(0,120);
+      const old=eanDb[ev];if(!old)nou++;else if(old.s!==s||(d&&old.d!==d))upd++;else{same++;continue}
+      items[ev]={s,d,src:'imp',t:Date.now(),n:me()};
+    }
+    if(Object.keys(items).length){eanDb={...eanDb,...items};eanSave();renderEan();renderTp();if(store)await merge(store.col('zi').doc('ean'),{tip:'ean',items})}
+    say($('eanMsg'),`Am importat din „${f.name}”: ${nou} coduri noi, ${upd} actualizate${same?`, ${same} erau deja la fel`:''}${bad?` · ${bad} rânduri sărite (SKU sau EAN lipsă ori greșit)`:''}.`,'ok');
+  }catch(err){say($('eanMsg'),'Nu am putut importa: '+(err.message||err),'err')}
+};
+$('eanBody').addEventListener('click',async e=>{const b=e.target.closest('button[data-edel]');if(!b)return;const c=b.dataset.edel;eanDb={...eanDb,[c]:null};eanSave();renderEan();renderTp();
+  if(store)try{await merge(store.col('zi').doc('ean'),{items:{[c]:null}})}catch(err){say($('eanMsg'),'Nu s-a șters: '+(err.message||err.code),'err')}});
+$('eanDl').onclick=()=>{const all=Object.entries(eanDb).filter(([,v])=>v).sort((a,b)=>String(a[1].s).localeCompare(String(b[1].s)));if(!all.length)return;
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet([['SKU','EAN','Nume','Sursă'],...all.map(([e,v])=>[v.s,e,v.d||'',v.src==='scan'?'învățat la scanare':'import'])],[12,16,80,18]),'EAN');save(`coduri_ean_${stamp()}.xlsx`,xbuf(wb))};
+{let wasPhone=isPhone();window.addEventListener('resize',()=>{if(isPhone()!==wasPhone){wasPhone=isPhone();renderVerif();renderFact();renderPick();renderTp();renderAmb();renderRet();renderAmbInv()}})}
 $('aBody').addEventListener('click',e=>{if(e.target.closest('button,a,input'))return;const c=e.target.closest('.pcard[data-amb]');if(c){const n=c.dataset.amb;tick('a',n,!prog.a[n])}});
 $('aBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-amb]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('a',c.dataset.amb,!prog.a[c.dataset.amb])}});
 $('dlF').onclick=()=>{const L=sentList();if(!L.length)return;const idx=new Map(batches().map(b=>[bkey(b),b.idx]));const aoa=[['Calup','Nr.','Canal','Id comandă','Nume client','SKU','Comandat','Cules','Denumire produs','Facturat']];
@@ -1482,6 +1735,7 @@ function connect(st,label){
   let bfDone=false;
   amb=null;renderAmbInv();
   ambDoc().onSnapshot(d=>{if(!d.exists){if(!ambSeeded){ambSeeded=true;merge(ambDoc(),{tip:'invamb',...JSON.parse(JSON.stringify(AMB_SEED))}).catch(()=>{})}amb=JSON.parse(JSON.stringify(AMB_SEED));renderAmbInv();return}ambLoad(d.data()||{})},()=>{});
+  store.col('zi').doc('ean').onSnapshot(d=>{const x=d.exists?d.data():{};eanDb=x.items||{};renderEan();renderTp()},()=>{});
   store.col('zi').doc('faraloc').onSnapshot(d=>{const x=d.exists?d.data():{};farLoc=x.items||{};if(!x.bf&&!bfDone){bfDone=true;backfillMissing()}renderStats();renderMiss()},()=>{});
   store.col('zi').doc('index').onSnapshot(s=>{
     if(!s.metadata.fromCache){clearTimeout(timer);team(label,true)}
@@ -1575,7 +1829,7 @@ if(window.claude){
     function renderTeam(isAdm){
       if(!members)return;$('c-echipa').textContent=` · ${members.emails.length} ${members.emails.length>1?'persoane':'persoană'}`;$('permCnt').textContent=`· ${members.emails.length} ${members.emails.length>1?'conturi':'cont'}`;
       const nm=m=>(names[akey(m)]||{}).n;
-      $('memBody').innerHTML=`<table class="stack"><thead><tr><th>Nume</th><th>Adresă de email</th><th>Rol</th><th>Permisiuni (Dashboard și Setări le văd toți)</th><th></th></tr></thead><tbody>${members.emails.map(m=>`<tr><td><b>${nm(m)?esc(nm(m)):'<span style="color:var(--mut);font-weight:400">încă nu s-a conectat</span>'}</b></td><td>${esc(m)}</td><td>${members.admini.includes(m)?'administrator':'membru'}</td><td>${members.admini.includes(m)?'<span style="color:var(--mut)">toate (administrator)</span>':ACC.map(([t,lbl])=>{const a=accOf(m);return `<label class="ck" style="margin:2px 12px 2px 0"><input type="checkbox" data-acc="${esc(m)}" data-tab="${t}" ${!a||a.includes(t)||((t==='invp'||t==='inva')&&a.includes('inv'))?'checked':''}${isAdm?'':' disabled'}> ${lbl}</label>`}).join('')}</td><td style="white-space:nowrap">${isAdm&&m!==auth.currentUser.email.toLowerCase()?`<button class="ghost sm" data-adm="${esc(m)}">${members.admini.includes(m)?'Fă-l membru':'Fă-l administrator'}</button> <button class="ghost sm" data-rm="${esc(m)}">Scoate</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+      $('memBody').innerHTML=`<table class="stack"><thead><tr><th>Nume</th><th>Adresă de email</th><th>Rol</th><th>Permisiuni (Dashboard și Setări le văd toți)</th><th></th></tr></thead><tbody>${members.emails.map(m=>`<tr><td><b>${nm(m)?esc(nm(m)):'<span style="color:var(--mut);font-weight:400">încă nu s-a conectat</span>'}</b></td><td>${esc(m)}</td><td>${members.admini.includes(m)?'administrator':'membru'}</td><td>${members.admini.includes(m)?'<span style="color:var(--mut)">toate (administrator)</span>':ACC.map(([t,lbl])=>{const a=accOf(m);return `<label class="ck" style="margin:2px 12px 2px 0"><input type="checkbox" data-acc="${esc(m)}" data-tab="${t}" ${(t==='tp'?a&&a.includes('tp'):!a||a.includes(t)||((t==='invp'||t==='inva')&&a.includes('inv')))?'checked':''}${isAdm?'':' disabled'}> ${lbl}</label>`}).join('')}</td><td style="white-space:nowrap">${isAdm&&m!==auth.currentUser.email.toLowerCase()?`<button class="ghost sm" data-adm="${esc(m)}">${members.admini.includes(m)?'Fă-l membru':'Fă-l administrator'}</button> <button class="ghost sm" data-rm="${esc(m)}">Scoate</button>`:''}</td></tr>`).join('')}</tbody></table>`;
       const code=ls.get('cod_echipa');
       $('migBox').innerHTML=isAdm&&code?`<div class="confirm" style="margin-top:18px"><span style="flex-basis:100%">Pe acest calculator există date salvate cu vechiul cod de echipă. Le muți în contul echipei (liste, bife, locații)?</span><button id="migGo">Mută datele vechi</button><button class="ghost" id="migNo">Nu, ignoră-le</button></div>`:'';
     }

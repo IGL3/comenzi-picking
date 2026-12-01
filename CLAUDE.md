@@ -31,8 +31,25 @@ vechiul doc `meta`/`p0..` e mutat automat pe ziua lui), `bife/<listId>` {v:{nr:{
 secțiunea Locații arată „Fără locație în toate listele” (cu ziua listei), iar meniul arată totalul; cardul din Dashboard rămâne pe ziua aleasă.
 
 ## Meniu
-Ordinea secțiunilor: Dashboard, Lista comenzi, Picking, Facturare, Ambalare, FBE, Inventar, Retururi, Locații produse, Setări.
+Ordinea secțiunilor: Dashboard, Lista comenzi, Picking, Test picking, Facturare, Ambalare, FBE, Inventar, Retururi, Locații produse, Setări.
 FBE (cheie `fbe`) e deocamdată goală. Inventar (cheie `inv`) are două subsecțiuni comutabile (butoane sus, ultima aleasă ținută în localStorage `inv_sub`): „Inventar produse” (deocamdată goală) și „Inventar ambalaje”.
+
+## Test picking (scanare cu terminalele Zebra TC25)
+Tab separat (cheie `tp`), doar pentru administratori sau cine primește explicit „Test picking” la Permisiuni (lipsa listei de acces NU îl dă).
+Aceleași calupuri ca la Picking, dar bifele stau separat în `bife/<listId>.tpp` (cules, {n,t,sc:1 dacă e scanat}) și `.tpq` (cantitate mai mică):
+nu apar la Picking, nu ajung la Facturare, nu schimbă Dashboard-ul. Fără „Trimite la facturare”; „Golește bifele de test” (două apăsări) curăță calupul.
+Deschizi un calup → bara de scanare (lipicioasă sus, câmpul `tpScan` cu inputmode none ca să nu apară tastatura; ⌨ o deschide pentru scris de mână).
+DataWedge trimite codul ca tastare + Enter; fără Enter, un cod complet (8 sau 12–14 cifre) se ia singur după 450 ms; dacă niciun câmp nu e activ,
+tastele rapide sunt prinse la nivel de document. Cod → SKU: EAN-ul liniilor din calup (coloana EAN din export, citită la încărcare în `line.ean`),
+apoi baza `zi/ean`, apoi EAN-urile din listele zilei, apoi SKU scris direct. Se bifează prima linie neculeasă cu acel SKU (ordinea rând/alveolă).
+Cantitate 2+ → fereastra „Bucăți multiple … Confirmi că le-ai pus pe toate?” Da = bifează, Nu = nimic (Enter de la scaner e ignorat cât e deschisă).
+Cod necunoscut → poți alege SKU-ul din calup și codul e învățat (src 'scan'). Mesaj verde/roșu, bip (WebAudio) și vibrație; linia bifată e derulată în centru.
+Tap pe card / bifa din tabel = bifat manual; ținut apăsat = editorul de cantitate, ca la Picking. Terminalele: Android 7.1.2, Chrome 101 (nu se mai actualizează).
+
+## Coduri EAN
+În „Locații produse” → „Coduri EAN” (vizibil celor care văd Test picking): import Excel/CSV cu SKU, EAN, Nume/Denumire (CSV citit ca text UTF-8,
+`&amp;` → &), căutare, ștergere, „Descarcă codurile”. Date: `zi/ean` {tip:'ean', items:{<ean>:{s,d,src:'imp'|'scan',t,n}|null}}.
+Baza inițială: tabelul de 534 de coduri trimis de utilizator (importat din aplicație, nu e în repo).
 
 ## Inventar ambalaje
 Înlocuiește Excelul „Consumabile_2026.xlsx” (35 de produse și 9 inventare, 30.04–11.11.2026, importate o dată din `src/ambalaje.json`,
