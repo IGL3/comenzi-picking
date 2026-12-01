@@ -47,7 +47,7 @@ Calup trimis la facturare → mesaj roșu. Mesaj verde/roșu, bip (WebAudio) și
 Terminalele: Android 7.1.2, Chrome 101 (nu se mai actualizează); DataWedge: profil pentru com.android.chrome, Keystroke output + Send ENTER key.
 
 ## Coduri EAN
-În „Locații produse” → „Coduri EAN”: import Excel/CSV cu SKU, EAN, Nume/Denumire (CSV citit ca text UTF-8,
+În „Setări” → „Coduri EAN” (doar administratorii; ascuns celorlalți din `applyAccess`, restricție de interfață): import Excel/CSV cu SKU, EAN, Nume/Denumire (CSV citit ca text UTF-8,
 `&amp;` → &), căutare, ștergere, „Descarcă codurile”. Date: `zi/ean` {tip:'ean', items:{<ean>:{s,d,src:'imp'|'scan',t,n}|null}}.
 Baza inițială: tabelul de 534 de coduri trimis de utilizator (importat din aplicație, nu e în repo); denumirea se salvează întreagă (re-importul actualizează denumirile).
 

@@ -469,6 +469,19 @@ tr.short td{background:#f4d9d4!important}
     <h3 class="dsub" style="margin-top:26px">Picking</h3>
     <div class="setbox"><label>Comenzi pe calup<input type="number" id="bsize" min="1" value="20" inputmode="numeric"></label>
       <span class="note">Câte comenzi intră într-un calup la Picking (implicit 20).</span></div>
+    <div id="eanBox" style="margin-top:26px">
+      <h3 class="dsub" style="margin-top:0">Coduri EAN <span class="pday">· doar administratorii</span></h3>
+      <p class="note" style="margin:0 0 10px">Leagă codul de bare de pe produs de SKU, pentru scanarea de la Picking. Importă un Excel sau CSV cu coloanele SKU, EAN și Nume (sau Denumire). Codurile noi se adaugă, cele schimbate se actualizează, nu se șterge nimic.</p>
+      <div class="bar">
+        <input id="eq" placeholder="Caută EAN, SKU sau denumire…" class="grow" style="max-width:300px">
+        <span class="grow" id="eanInfo"></span>
+        <button class="ghost sm" id="eanImp">Importă EAN (Excel/CSV)</button>
+        <input type="file" id="eanFile" accept=".xlsx,.xls,.csv" class="hidden">
+        <button class="ghost sm dl" id="eanDl">Descarcă codurile</button>
+      </div>
+      <div class="msg" id="eanMsg"></div>
+      <div id="eanBody"></div>
+    </div>
     <div id="p-echipa" class="hidden">
     <h3 class="dsub" style="margin-top:26px">Echipă <span id="c-echipa" class="pday"></span></h3>
     <p class="note" style="margin:0 0 12px">Doar emailurile de aici pot intra în aplicație, după ce își creează cont și își confirmă emailul. Administratorii pot adăuga și scoate oameni.</p>
@@ -501,19 +514,6 @@ tr.short td{background:#f4d9d4!important}
       <button class="ghost sm dl" id="dlL">Descarcă toate locațiile</button>
     </div>
     <div id="locBody"></div>
-    <div id="eanBox" style="margin-top:28px">
-      <h3 style="font:800 26px/1.1 'Barlow Condensed',sans-serif;color:#ECE6DA;margin:0 0 8px">Coduri EAN</h3>
-      <p class="note" style="margin:0 0 10px">Leagă codul de bare de pe produs de SKU, pentru scanarea din Test picking. Importă un Excel sau CSV cu coloanele SKU, EAN și Nume (sau Denumire). Codurile noi se adaugă, cele schimbate se actualizează, nu se șterge nimic.</p>
-      <div class="bar">
-        <input id="eq" placeholder="Caută EAN, SKU sau denumire…" class="grow" style="max-width:300px">
-        <span class="grow" id="eanInfo"></span>
-        <button class="ghost sm" id="eanImp">Importă EAN (Excel/CSV)</button>
-        <input type="file" id="eanFile" accept=".xlsx,.xls,.csv" class="hidden">
-        <button class="ghost sm dl" id="eanDl">Descarcă codurile</button>
-      </div>
-      <div class="msg" id="eanMsg"></div>
-      <div id="eanBody"></div>
-    </div>
   </section>
 
   <section id="p-fbe" class="hidden">
@@ -1433,6 +1433,7 @@ function applyAccess(list){
   $('st-prod').classList.toggle('hidden',!canSee('invp'));$('st-amb').classList.toggle('hidden',!canSee('inva'));
   $('st-prod').parentElement.classList.toggle('hidden',!(canSee('invp')&&canSee('inva'))); // cu o singură subsecțiune, butoanele nu mai au rost
   invSub(ls.get('inv_sub')==='amb'?'amb':'prod');
+  $('eanBox').classList.toggle('hidden',!isAdmin); // lista de coduri EAN: doar administratorii (în Setări)
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
 function show(t){if(!canSee(t))t='dash';placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
