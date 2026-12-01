@@ -31,23 +31,23 @@ vechiul doc `meta`/`p0..` e mutat automat pe ziua lui), `bife/<listId>` {v:{nr:{
 secțiunea Locații arată „Fără locație în toate listele” (cu ziua listei), iar meniul arată totalul; cardul din Dashboard rămâne pe ziua aleasă.
 
 ## Meniu
-Ordinea secțiunilor: Dashboard, Lista comenzi, Picking, Test picking, Facturare, Ambalare, FBE, Inventar, Retururi, Locații produse, Setări.
+Ordinea secțiunilor: Dashboard, Lista comenzi, Picking, Facturare, Ambalare, FBE, Inventar, Retururi, Locații produse, Setări.
 FBE (cheie `fbe`) e deocamdată goală. Inventar (cheie `inv`) are două subsecțiuni comutabile (butoane sus, ultima aleasă ținută în localStorage `inv_sub`): „Inventar produse” (deocamdată goală) și „Inventar ambalaje”.
 
-## Test picking (scanare cu terminalele Zebra TC25)
-Tab separat (cheie `tp`), doar pentru administratori sau cine primește explicit „Test picking” la Permisiuni (lipsa listei de acces NU îl dă).
-Aceleași calupuri ca la Picking, dar bifele stau separat în `bife/<listId>.tpp` (cules, {n,t,sc:1 dacă e scanat}) și `.tpq` (cantitate mai mică):
-nu apar la Picking, nu ajung la Facturare, nu schimbă Dashboard-ul. Fără „Trimite la facturare”; „Golește bifele de test” (două apăsări) curăță calupul.
-Deschizi un calup → sus apare doar mesajul ultimei scanări (lipicios, ascuns până la prima scanare; fără buton „Coduri EAN” și fără „Scanează primul produs”); codul se primește într-un câmp ascuns `tpScan` (inputmode none, fără tastatură, refocusat după atingeri) — la cererea utilizatorului nu există câmp vizibil de căutare/scris cod.
-DataWedge trimite codul ca tastare + Enter; fără Enter, un cod complet (8 sau 12–14 cifre) se ia singur după 450 ms; dacă niciun câmp nu e activ,
+## Scanare la Picking (terminalele Zebra TC25)
+A fost testată întâi într-un tab separat „Test picking” (scos după ce a mers; vechile câmpuri `tpp`/`tpq` din `bife` nu mai sunt folosite).
+Deschizi un calup la Picking → sus apare doar mesajul ultimei scanări (lipicios, ascuns până la prima scanare); codul se primește într-un câmp
+ascuns `pScan` (inputmode none, fără tastatură, refocusat după atingeri/bife) — fără câmp vizibil de căutare/scris cod, la cererea utilizatorului.
+DataWedge trimite codul ca tastare + Enter; fără Enter, un cod complet (8 sau 12–14 cifre) se ia singur după 450 ms; dacă niciun câmp de text nu e activ,
 tastele rapide sunt prinse la nivel de document. Cod → SKU: EAN-ul liniilor din calup (coloana EAN din export, citită la încărcare în `line.ean`),
-apoi baza `zi/ean`, apoi EAN-urile din listele zilei, apoi SKU scris direct. Se bifează prima linie neculeasă cu acel SKU (ordinea rând/alveolă).
-Cantitate 2+ → fereastra „Bucăți multiple … Confirmi că le-ai pus pe toate?” Da = bifează, Nu = nimic (Enter de la scaner e ignorat cât e deschisă).
-Cod necunoscut → poți alege SKU-ul din calup și codul e învățat (src 'scan'). Mesaj verde/roșu, bip (WebAudio) și vibrație; linia bifată e derulată în centru.
-Tap pe card / bifa din tabel = bifat manual; ținut apăsat = editorul de cantitate, ca la Picking. Terminalele: Android 7.1.2, Chrome 101 (nu se mai actualizează).
+apoi baza `zi/ean`, apoi EAN-urile din listele zilei, apoi SKU scris direct. Se bifează (bifa normală `p`, cu `sc:1`, „· scanat” pe card) prima linie
+neculeasă cu acel SKU (ordinea rând/alveolă). Cantitate 2+ → fereastra „Bucăți multiple … Confirmi că le-ai pus pe toate?” Da = bifează, Nu = nimic
+(Enter de la scaner e ignorat cât e deschisă; Da/Nu lipite jos). Cod necunoscut → poți alege SKU-ul din calup și codul e învățat (src 'scan').
+Calup trimis la facturare → mesaj roșu. Mesaj verde/roșu, bip (WebAudio) și vibrație; linia bifată e derulată în centru și clipește.
+Terminalele: Android 7.1.2, Chrome 101 (nu se mai actualizează); DataWedge: profil pentru com.android.chrome, Keystroke output + Send ENTER key.
 
 ## Coduri EAN
-În „Locații produse” → „Coduri EAN” (vizibil celor care văd Test picking): import Excel/CSV cu SKU, EAN, Nume/Denumire (CSV citit ca text UTF-8,
+În „Locații produse” → „Coduri EAN”: import Excel/CSV cu SKU, EAN, Nume/Denumire (CSV citit ca text UTF-8,
 `&amp;` → &), căutare, ștergere, „Descarcă codurile”. Date: `zi/ean` {tip:'ean', items:{<ean>:{s,d,src:'imp'|'scan',t,n}|null}}.
 Baza inițială: tabelul de 534 de coduri trimis de utilizator (importat din aplicație, nu e în repo); denumirea se salvează întreagă (re-importul actualizează denumirile).
 
