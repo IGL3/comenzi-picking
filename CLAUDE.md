@@ -38,7 +38,7 @@ FBE (cheie `fbe`) e deocamdată goală. Inventar (cheie `inv`) are două subsec�
 Tab separat (cheie `tp`), doar pentru administratori sau cine primește explicit „Test picking” la Permisiuni (lipsa listei de acces NU îl dă).
 Aceleași calupuri ca la Picking, dar bifele stau separat în `bife/<listId>.tpp` (cules, {n,t,sc:1 dacă e scanat}) și `.tpq` (cantitate mai mică):
 nu apar la Picking, nu ajung la Facturare, nu schimbă Dashboard-ul. Fără „Trimite la facturare”; „Golește bifele de test” (două apăsări) curăță calupul.
-Deschizi un calup → sus rămâne doar mesajul scanării (lipicios); codul se primește într-un câmp ascuns `tpScan` (inputmode none, fără tastatură, refocusat după atingeri) — la cererea utilizatorului nu există câmp vizibil de căutare/scris cod.
+Deschizi un calup → sus apare doar mesajul ultimei scanări (lipicios, ascuns până la prima scanare; fără buton „Coduri EAN” și fără „Scanează primul produs”); codul se primește într-un câmp ascuns `tpScan` (inputmode none, fără tastatură, refocusat după atingeri) — la cererea utilizatorului nu există câmp vizibil de căutare/scris cod.
 DataWedge trimite codul ca tastare + Enter; fără Enter, un cod complet (8 sau 12–14 cifre) se ia singur după 450 ms; dacă niciun câmp nu e activ,
 tastele rapide sunt prinse la nivel de document. Cod → SKU: EAN-ul liniilor din calup (coloana EAN din export, citită la încărcare în `line.ean`),
 apoi baza `zi/ean`, apoi EAN-urile din listele zilei, apoi SKU scris direct. Se bifează prima linie neculeasă cu acel SKU (ordinea rând/alveolă).

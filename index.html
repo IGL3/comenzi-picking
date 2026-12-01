@@ -142,7 +142,7 @@ td.q.lock{cursor:default}
 /* Test picking: scanare cu terminalul (bara de scanare rămâne sus, sub bara de telefon) */
 .scanbar{position:sticky;top:0;z-index:20;background:#1A1C21;padding:8px 0 10px;margin:0 0 6px}
 @media(max-width:860px){.scanbar{top:var(--mbh,61px)}}
-.scanbar{position:sticky}.scanhide{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
+.scanbar{position:sticky}.scanbar.empty{padding:0;margin:0}.scanhide{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
 .scanmsg{border-radius:10px;padding:10px 14px;font-size:19px;font-weight:700;line-height:1.3;background:#2b2e35;color:#ECE6DA;border:2px solid #3a3d45}
 .scanmsg.ok{background:#dcebdc;color:#1d5c2a;border-color:#3e9a52}
 .scanmsg.err{background:#f4d9d4;color:#8a1a12;border-color:#c0261c}
@@ -436,10 +436,10 @@ tr.short td{background:#f4d9d4!important}
   <section id="p-tp" class="hidden">
     <h2 class="ptitle">Test picking<span class="pday"></span></h2>
     <p class="note" style="margin:0 0 12px">Aici testăm scanarea. Bifele de aici sunt separate: nu apar la Picking, nu ajung la Facturare și nu schimbă cifrele din Dashboard. Deschide un calup și scanează produsele; la 2+ bucăți confirmi că le-ai pus pe toate.</p>
-    <div class="bar"><span class="grow" id="tpInfo"></span><button class="ghost sm" id="tpEan">Coduri EAN</button></div>
-    <div class="scanbar hidden" id="tpBar">
+    <p class="note hidden" id="tpInfo" style="margin:0 0 12px"></p>
+    <div class="scanbar empty hidden" id="tpBar">
       <input id="tpScan" class="scanhide" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" tabindex="-1" aria-hidden="true">
-      <div class="scanmsg" id="tpMsg">Scanează primul produs.</div>
+      <div class="scanmsg hidden" id="tpMsg"></div>
     </div>
     <div id="tpBody"></div>
     <div class="tpdlg hidden" id="tpDlg" role="dialog" aria-modal="true"><div class="tpbox" id="tpBox"></div></div>
@@ -1524,7 +1524,7 @@ async function tpSet(upd){
   const w={};if(upd.p)w.tpp=upd.p;if(upd.q)w.tpq=upd.q;
   try{await merge(store.col('bife').doc(meta.listId),w)}catch(e){tpSay('Nu s-a salvat: '+(e.message||e.code),'err')}
 }
-function tpSay(t,cls,sub){const m=$('tpMsg');m.className='scanmsg'+(cls?' '+cls:'');m.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'')}
+function tpSay(t,cls,sub){const m=$('tpMsg');m.className='scanmsg'+(cls?' '+cls:'')+(t?'':' hidden');m.innerHTML=t?esc(t)+(sub?`<small>${esc(sub)}</small>`:''):'';$('tpBar').classList.toggle('empty',!t)}
 let tpAudio=null;
 function tpBeep(ok){
   try{const C=window.AudioContext||window.webkitAudioContext;if(C){tpAudio=tpAudio||new C();const o=tpAudio.createOscillator(),g=tpAudio.createGain();o.type='square';o.frequency.value=ok?1400:220;g.gain.value=.06;o.connect(g);g.connect(tpAudio.destination);o.start();o.stop(tpAudio.currentTime+(ok?.12:.5))}}catch(e){}
@@ -1602,7 +1602,7 @@ function tpRow(l,ean,fl){
 function renderTp(){
   if(!$('tpBody'))return;
   const n=Object.values(eanDb).filter(Boolean).length;
-  $('tpInfo').textContent=n?`${n} coduri EAN în bază`:'Încă nu e încărcat niciun cod EAN: apasă „Coduri EAN” și importă tabelul (sau folosește listele cu coloana EAN).';
+  $('tpInfo').textContent=n?'':'Încă nu e încărcat niciun cod EAN: importă tabelul din Locații produse → Coduri EAN (sau folosește listele cu coloana EAN).';$('tpInfo').classList.toggle('hidden',!!n);
   const bs=orders.length?batches():[],ob=bs.find(b=>bkey(b)===openT);
   $('tpBar').classList.toggle('hidden',!ob);
   if(!orders.length){$('tpBody').innerHTML=EMPTY;return}
@@ -1633,7 +1633,7 @@ function renderTp(){
     if(fired&&Date.now()-fired<1500&&!e.target.closest('.qed')){fired=0;e.stopPropagation();e.preventDefault();return}
     const b=e.target.closest('button');
     if(b){
-      if(b.dataset.topen){openT=openT===b.dataset.topen?null:b.dataset.topen;tEditQ=null;tClr=null;renderTp();if(openT){tpSay('Scanează primul produs.','');setTimeout(tpFocus,60)}return}
+      if(b.dataset.topen){openT=openT===b.dataset.topen?null:b.dataset.topen;tEditQ=null;tClr=null;renderTp();tpSay('');if(openT)setTimeout(tpFocus,60);return}
       if(b.dataset.tclr){if(tClr!==b.dataset.tclr){tClr=b.dataset.tclr;renderTp();return}tClr=null;const bt=batches().find(x=>bkey(x)===b.dataset.tclr);if(!bt)return;const p={},q={};for(const l of bt.lines){const k=tKey(l);if(tprog.p[k])p[k]=null;if(tprog.q[k])q[k]=null}tpSet({p,q});tpSay('Am golit bifele de test din calup.','');return}
       if(b.classList.contains('qm')){tEditV=Math.max(0,tEditV-1);renderTp();return}
       if(b.classList.contains('qp')){tEditV=Math.min(tQMax,tEditV+1);renderTp();return}
@@ -1664,7 +1664,6 @@ function renderTp(){
       BT=setTimeout(()=>{if(/^(\d{8}|\d{12,14})$/.test(buf)){const v=buf;buf='';tpScan(v)}},450)}
   },true);
 }
-$('tpEan').onclick=()=>{show('loc');setTimeout(()=>{try{$('eanBox').scrollIntoView({block:'start'})}catch(e){}},50)};
 /* ---------- Coduri EAN (zi/ean) ---------- */
 function eanSave(){if(!store)ls.set('ean_db',JSON.stringify(eanDb))}
 async function eanPut(code,v){
