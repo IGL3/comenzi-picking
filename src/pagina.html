@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* mărimea textului aleasă în Setări (per dispozitiv), aplicată înainte de afișare */try{(function(){var z=parseFloat(localStorage.getItem('ui_zoom'))||1,r=document.documentElement.style;if(z!==1)r.zoom=z;r.setProperty('--z',z);r.setProperty('--vh100',innerHeight/z+'px');r.setProperty('--vw100',innerWidth/z+'px')})()}catch(e){}</script>
 <title>Comenzi și picking</title>
 <!-- iconița aplicației (ecranul de pornire al telefonului, tab-ul browserului) -->
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -45,8 +46,8 @@ input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:2
 .st b{font:800 30px/1 "Barlow Condensed",sans-serif;display:block}
 .st small{color:var(--mut);font-size:14px}
 .st.warn b{color:var(--red)}
-.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
-.side{background:#17160f;color:#f1eee4;position:sticky;top:0;height:100vh;padding:22px 12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh;min-height:var(--vh100,100vh)}
+.side{background:#17160f;color:#f1eee4;position:sticky;top:0;height:100vh;height:var(--vh100,100vh);padding:22px 12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
 .side a.brand{text-decoration:none;display:block;border-radius:8px;padding:2px 0}.side a.brand:hover{opacity:.85}.side a.brand:focus-visible{outline:2px solid #00D8F2}
 .side .brand{font:800 24px/1.05 "Barlow Condensed",sans-serif;color:var(--yel);margin:0 10px 6px}
 .side .brand small{display:block;font:500 14px Barlow,sans-serif;color:#aaa492;margin-top:4px}
@@ -150,15 +151,16 @@ td.q.lock{cursor:default}
 .scanmsg small{display:block;font-size:15px;font-weight:600;margin-top:3px;opacity:.9}
 @media(max-width:700px){.scanbar{padding:6px 0 8px}.scanrow input{font-size:18px;min-height:44px}.scanrow button{min-height:44px;padding:0 12px}.scanmsg{font-size:17px;padding:7px 11px;margin-top:6px}.scanmsg small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .tp-ean{font-size:14px;color:#615d55;font-variant-numeric:tabular-nums;margin-top:4px}td.tp-ean{margin:0;white-space:nowrap}
-.tpdlg{position:fixed;inset:0;z-index:70;background:rgba(10,10,12,.8);display:grid;place-items:center;padding:14px}
-.tpbox{background:#ECE6DA;color:#1A1C21;border-radius:16px;padding:20px 18px;width:min(100%,460px);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.tpdlg{position:fixed;inset:0;z-index:70;background:rgba(10,10,12,.8);display:flex;overflow-y:auto;padding:14px}.tpdlg.hidden{display:none}
+.tpbox{background:#ECE6DA;color:#1A1C21;border-radius:16px;padding:20px 18px;width:min(100%,460px);margin:auto;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .tpbox h3{margin:0 0 10px}.tpwarn,.tpbad{display:inline-block;padding:4px 14px;border-radius:999px;font:800 26px/1.1 "Barlow Condensed",sans-serif}
 .tpwarn{background:#FFC21A;color:#1A1C21}.tpbad{background:#c0261c;color:#fff}
-.tpbig{font:800 54px/1 "Barlow Condensed",sans-serif;margin:8px 0 2px}
+.tpbig{white-space:nowrap;font:800 50px/1 "Barlow Condensed",sans-serif;margin:8px 0 2px}
 .tpsku{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.tpname{font-size:17px;font-weight:600;line-height:1.35;margin-top:6px}
 .tpsub{font-size:16px;color:#4a4a52;margin-top:8px;font-weight:600}.tpcode{font-size:26px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;margin:6px 0}
 .tpq{font-size:21px;font-weight:800;margin:16px 0 0}
-.tpbtns{display:flex;gap:12px;margin-top:14px}.tpbtns button{flex:1;min-height:66px;font-size:26px;font-weight:800;border-radius:12px}
+.tpname{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tpbtns{display:flex;gap:12px;margin-top:14px;position:sticky;bottom:-20px;background:#ECE6DA;padding:10px 0 20px;margin-bottom:-20px}.tpbtns button{flex:1;min-height:66px;font-size:26px;font-weight:800;border-radius:12px}
 .tpbox button.tpyes{background:#3e9a52;border-color:#3e9a52;color:#fff}
 .tpbox button.tpnoB{background:#fff;border-color:#1A1C21;color:#1A1C21}
 .tplist{display:grid;gap:8px;margin-top:12px;text-align:left}
@@ -220,6 +222,15 @@ tr.flash,.pcard.flash{outline:3px solid transparent;outline-offset:-3px;animatio
 .perm>summary:focus-visible{outline:2px solid #00D8F2;border-radius:12px}.perm #memBody{padding:0 10px 10px}
 #authForm #lRem{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:2px 0 4px}
 .setbox{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;background:#ECE6DA;color:#1A1C21;border-radius:12px;padding:14px 16px}
+.zoombox{display:block;max-width:560px}
+.zoombox input[type=range]{display:block;width:100%;height:44px;margin:0 0 8px;accent-color:#00A9BF;cursor:pointer}
+.zrow{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:340px}
+.zrow b{font:800 30px/1 "Barlow Condensed",sans-serif;flex:1;text-align:center;white-space:nowrap}
+.zoombox button.zbtn{min-width:52px;min-height:52px;padding:0 10px;background:#fff;color:#1A1C21;border:2px solid #cfc6b5;border-radius:12px;font:800 18px/1 Barlow,sans-serif}
+.zoombox button.zbtn.big{font-size:28px}.zoombox button.zbtn:disabled{opacity:.35}
+.zinfo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px}
+.zinfo .note{flex:1;min-width:180px;margin:0}
+.zoombox button.zreset{background:transparent;color:#1A1C21;border-color:#1A1C21}
 .setbox label{display:grid;gap:4px;font-size:14px;font-weight:700;color:#3a3b42}.setbox input{width:120px;font-size:18px}.setbox .note{color:#4a4a52;margin:0 0 8px}
 tr.mp>td:first-child{box-shadow:inset 5px 0 0 #FFC21A}
 .mptag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#FFC21A;color:#1A1C21;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}
@@ -234,8 +245,9 @@ tr.mp>td:first-child{box-shadow:inset 5px 0 0 #FFC21A}
   /* pe telefon titlul paginii stă în bara de sus (același font și aceeași culoare), nu și în pagină */
   main .ptitle{display:none}
   .mbar .mtitle{margin:0;font-size:26px;line-height:1.05;min-width:0;flex:1}
+  .mbar .mtitle.two{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mbar .mtitle.two .pday{display:block;font-size:16px;margin-top:3px}
   .mbar b{font:800 20px/1.1 "Barlow Condensed",sans-serif}.mbar small{display:block;font-size:13px;color:#00D8F2}
-  .side{position:fixed;top:0;left:0;bottom:0;height:100vh;height:100dvh;width:min(84vw,320px);z-index:45;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  .side{position:fixed;top:0;left:0;bottom:0;height:100vh;height:var(--vh100,100dvh);width:min(84vw,320px);width:min(calc(var(--vw100,100vw)*.84),320px);z-index:45;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
   .side.open{transform:none}
   .mback{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.55);touch-action:none}.mback.open{display:block}
   .side button{min-height:56px}
@@ -458,6 +470,12 @@ tr.short td{background:#f4d9d4!important}
   <div class="team" id="team"><span class="dot"></span><span id="teamTxt" class="grow">Se pornește…</span>
     <label style="display:flex;gap:6px;align-items:center">Numele tău <input id="me" placeholder="ex. Ionuț" style="width:150px;min-height:38px"></label>
     <span id="userBox" class="hidden" style="display:flex;gap:8px;align-items:center"><span id="userMail" style="color:var(--mut)"></span><button class="ghost sm" id="logout">Ieși din cont</button></span></div>
+    <h3 class="dsub" style="margin-top:26px">Mărimea textului</h3>
+    <div class="setbox zoombox">
+      <input type="range" id="zRange" min="70" max="150" step="5" value="100" aria-label="Mărimea textului și a imaginii">
+      <div class="zrow"><button class="zbtn" id="zMinus" aria-label="Micșorează textul">A</button><b id="zVal">100%</b><button class="zbtn big" id="zPlus" aria-label="Mărește textul">A</button></div>
+      <div class="zinfo"><span class="note">Mărește sau micșorează tot ce e pe ecran (text, butoane, carduri), doar pe acest dispozitiv. Fiecare telefon sau terminal își ține setarea lui.</span><button class="sm zreset" id="zReset">Revino la 100%</button></div>
+    </div>
     <h3 class="dsub" style="margin-top:26px">Picking</h3>
     <div class="setbox"><label>Comenzi pe calup<input type="number" id="bsize" min="1" value="20" inputmode="numeric"></label>
       <span class="note">Câte comenzi intră într-un calup la Picking (implicit 20).</span></div>
@@ -1388,8 +1406,23 @@ $('replNo').onclick=()=>{pending=null;$('repl').classList.add('hidden')};
 const tabs=['dash','verif','pick','tp','fact','amb','fbe','inv','ret','loc','setari'];
 // cu meniul deschis pe telefon, pagina din spate e blocată (altfel derularea trece în fundal, mai ales pe iPhone)
 /* bara de sus de pe telefon copiază titlul secțiunii deschise (și se actualizează când se schimbă data) */
-function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');$('mTitle').innerHTML=t?t.innerHTML:'';setMbh()}
+function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');const m=$('mTitle');m.classList.remove('two');m.innerHTML=t?t.innerHTML:'';
+  if(m.offsetHeight>parseFloat(getComputedStyle(m).fontSize)*1.6){m.classList.add('two');const d=m.querySelector('.pday');if(d)d.textContent=d.textContent.replace(/^\s*·\s*/,'')}setMbh()}
 function setMbh(){try{document.documentElement.style.setProperty('--mbh',($('mbar').offsetHeight||61)+'px')}catch(e){}}window.addEventListener('resize',setMbh);
+/* mărimea textului și a imaginii: zoom CSS pe toată pagina (se reface aranjarea, nu se întinde imaginea), ținut per dispozitiv în localStorage ui_zoom */
+const zNow=()=>parseFloat(ls.get('ui_zoom'))||1;
+function setVp(){const z=zNow(),r=document.documentElement.style;r.setProperty('--z',z);r.setProperty('--vh100',innerHeight/z+'px');r.setProperty('--vw100',innerWidth/z+'px');syncTitle()}
+function zShow(z){const p=Math.round(z*100);$('zRange').value=p;$('zVal').textContent=p+'%';$('zMinus').disabled=p<=70;$('zPlus').disabled=p>=150;$('zReset').disabled=p===100}
+function applyZoom(z){
+  z=Math.min(1.5,Math.max(.7,Math.round(z*20)/20));
+  document.documentElement.style.zoom=z===1?'':String(z);ls.set('ui_zoom',z===1?null:String(z));
+  setVp();zShow(z);setMbh();
+}
+window.addEventListener('resize',setVp);
+$('zRange').addEventListener('input',()=>{$('zVal').textContent=$('zRange').value+'%'});   // în timp ce tragi: doar cifra
+$('zRange').addEventListener('change',()=>applyZoom($('zRange').value/100));               // la eliberare: se aplică
+$('zMinus').onclick=()=>applyZoom(zNow()-.05);$('zPlus').onclick=()=>applyZoom(zNow()+.05);$('zReset').onclick=()=>applyZoom(1);
+zShow(zNow());
 {const mo=new MutationObserver(syncTitle);document.querySelectorAll('main .ptitle').forEach(t=>mo.observe(t,{childList:true,subtree:true,characterData:true}))}
 let menuY=0;
 function menu(o){const was=$('side').classList.contains('open');$('side').classList.toggle('open',o);$('mback').classList.toggle('open',o);$('menuBtn').setAttribute('aria-expanded',o);
