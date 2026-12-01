@@ -31,8 +31,18 @@ vechiul doc `meta`/`p0..` e mutat automat pe ziua lui), `bife/<listId>` {v:{nr:{
 secțiunea Locații arată „Fără locație în toate listele” (cu ziua listei), iar meniul arată totalul; cardul din Dashboard rămâne pe ziua aleasă.
 
 ## Meniu
-Ordinea secțiunilor: Dashboard, Lista comenzi, Picking, Facturare, Ambalare, FBE, Inventar, Retururi, Locații produse, Setări.
+Ordinea secțiunilor: Acasă, Dashboard, Lista comenzi, Picking, Facturare, Ambalare, FBE, Inventar, Retururi, Locații produse, Setări.
 FBE (cheie `fbe`) e deocamdată goală. Inventar (cheie `inv`) are două subsecțiuni comutabile (butoane sus, ultima aleasă ținută în localStorage `inv_sub`): „Inventar produse” (deocamdată goală) și „Inventar ambalaje”.
+
+## Acasă (pagina principală)
+Tab `home` („Acasă”, primul în meniu, îl văd toți). Prima pagină la deschiderea aplicației: o sesiune nouă de browser/aplicația de pe ecranul
+telefonului (`sessionStorage.deschis`) pornește de la Acasă; refresh-ul rămâne în tabul curent. Sigla (meniu și bara de telefon, `#acasa`) duce la Acasă
+și reîncarcă pagina; Dashboard rămâne tab separat. `renderHome()` desenează un SVG în culorile aplicației (fundal #1A1C21, rafturi și podea abia vizibile,
+sigla bej cu inel turcoaz și inele care se rotesc): desktop (lățimea zonei ≥ 700px) = cercuri bej cu iconițe închise, așezate egal pe un cerc turtit
+în jurul siglei (Dashboard sus, apoi dreapta în sensul acelor / stânga invers), legate de siglă cu linii turcoaz cu puncte care circulă; la hover/focus
+linia și cercul se aprind turcoaz (`.hn:hover .hl/.hr`, filtre #hglow). Telefon = sigla sus, Dashboard card lat, apoi carduri bej pe 2 coloane cu
+insignă închisă și iconiță turcoaz. Apar doar taburile permise contului (`canSee`); click/Enter pe un cerc/card apasă butonul tabului din meniu.
+Textele prea late se strâng (`textLength`) și se redesenează după `document.fonts.ready`. Preview-urile de design au fost făcute în afara repo-ului.
 
 ## Scanare la Picking (terminalele Zebra TC25)
 A fost testată întâi într-un tab separat „Test picking” (scos după ce a mers; vechile câmpuri `tpp`/`tpq` din `bife` nu mai sunt folosite).

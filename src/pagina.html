@@ -142,6 +142,18 @@ td.q.lock{cursor:default}
 /* Test picking: scanare cu terminalul (bara de scanare rămâne sus, sub bara de telefon) */
 .scanbar{position:sticky;top:0;z-index:20;background:#1A1C21;padding:8px 0 10px;margin:0 0 6px}
 @media(max-width:860px){.scanbar{top:var(--mbh,61px)}}
+.homeart{border-radius:18px;overflow:hidden;background:#1A1C21}
+.homeart svg{display:block;width:100%;height:auto;max-height:calc(var(--vh100,100vh) - 56px)}
+.homeart .lbl{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.hn{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.hn .hl{stroke:#00D8F2;stroke-opacity:.45;stroke-width:1.6;transition:stroke-opacity .18s,stroke-width .18s}
+.hn .hr{fill:none;stroke:#00D8F2;stroke-width:0;transition:stroke-width .18s}
+.hn .hc{fill:#ECE6DA;transition:fill .18s}
+.hn text{transition:fill .18s}
+.hn:hover .hl,.hn:focus-visible .hl{stroke-opacity:1;stroke-width:3.4;filter:url(#hglow)}
+.hn:hover .hr,.hn:focus-visible .hr{stroke-width:4;filter:url(#hglow2)}
+.hn:hover .hc,.hn:focus-visible .hc,.hn:active .hc{fill:#fff8ea}
+.hn:hover text.ht,.hn:focus-visible text.ht{fill:#00D8F2}
 .scanbar{position:sticky}.scanbar.empty{padding:0;margin:0}.scanhide{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
 .scanmsg{border-radius:10px;padding:10px 14px;font-size:19px;font-weight:700;line-height:1.3;background:#2b2e35;color:#ECE6DA;border:2px solid #3a3d45}
 .scanmsg.ok{background:#dcebdc;color:#1d5c2a;border-color:#3e9a52}
@@ -364,12 +376,13 @@ tr.short td{background:#f4d9d4!important}
   <div id="aWait" class="hidden"><p id="aWaitTxt"></p><div class="alinks"><button id="aCheck">Am confirmat</button><button class="ghost sm" id="aResend">Retrimite emailul</button><button class="ghost sm" id="aOut1">Ieși din cont</button></div></div>
   <div id="aNoAcc" class="hidden"><p id="aNoTxt"></p><div class="alinks"><button id="aRetry">Verifică din nou</button><button class="ghost sm" id="aBoot">Sunt administratorul: creează echipa</button><button class="ghost sm" id="aOut2">Ieși din cont</button></div></div>
 </div></div>
-<div class="mbar" id="mbar"><button id="menuBtn" aria-label="Deschide meniul" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="mlogo" id="brand2" href="#dashboard" title="Quasar &amp; Co. · deschide Dashboard"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a><div class="mtitle ptitle" id="mTitle"></div></div>
+<div class="mbar" id="mbar"><button id="menuBtn" aria-label="Deschide meniul" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="mlogo" id="brand2" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a><div class="mtitle ptitle" id="mTitle"></div></div>
 <div class="mback" id="mback"></div>
 <div class="shell">
 <aside class="side" id="side" role="tablist" aria-label="Secțiuni">
-  <a class="brand" id="brand" href="#dashboard" title="Quasar &amp; Co. · deschide Dashboard"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a>
+  <a class="brand" id="brand" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a>
   <div class="lbl">Deschide</div>
+  <button role="tab" id="t-home" aria-selected="false">Acasă<span class="cnt" id="c-home"></span></button>
   <button role="tab" id="t-dash" aria-selected="false">Dashboard<span class="cnt" id="c-dash"></span></button>
   <button role="tab" id="t-verif" aria-selected="true">Lista comenzi<span class="cnt" id="c-verif"></span></button>
   <button role="tab" id="t-pick" aria-selected="false">Picking<span class="cnt" id="c-pick"></span></button>
@@ -389,6 +402,11 @@ tr.short td{background:#f4d9d4!important}
 
 <main class="band" style="padding-top:0"><div class="wrap">
   <div class="bar hidden" id="partBar"><label>Arată<select id="part"></select></label><span class="grow" id="partInfo"></span></div>
+
+  <section id="p-home" class="hidden">
+    <h2 class="ptitle" hidden>Acasă</h2>
+    <div class="homeart" id="homeArt"></div>
+  </section>
 
   <section id="p-dash" class="hidden">
     <h2 class="ptitle" id="dashT">Dashboard</h2>
@@ -1394,7 +1412,7 @@ $('delBox').onclick=e=>{const b=e.target.closest('button[data-del]');if(b)doDel(
 $('replAdd').onclick=()=>{if(pending)append(pending.list,pending.name)};
 $('part').onchange=()=>{renderStats();renderVerif();renderPick()};
 $('replNo').onclick=()=>{pending=null;$('repl').classList.add('hidden')};
-const tabs=['dash','verif','pick','fact','amb','fbe','inv','ret','loc','setari'];
+const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','loc','setari'];
 // cu meniul deschis pe telefon, pagina din spate e blocată (altfel derularea trece în fundal, mai ales pe iPhone)
 /* bara de sus de pe telefon copiază titlul secțiunii deschise (și se actualizează când se schimbă data) */
 function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');const m=$('mTitle');m.classList.remove('two');m.innerHTML=t?t.innerHTML:'';
@@ -1426,23 +1444,27 @@ const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare'],['a
 let isAdmin=true;
 var allowed=null; // (var + function: folosite și de invSub, care rulează mai sus în fișier) null = toate; altfel Set cu secțiunile permise (Dashboard și Setări sunt mereu permise)
 // Inventar are acces separat pe subsecțiuni (invp = produse, inva = ambalaje); vechea cheie „inv” = amândouă
-function canSee(t){return t==='dash'||t==='setari'||!allowed||allowed.has(t)||((t==='invp'||t==='inva')&&allowed.has('inv'))||(t==='inv'&&(allowed.has('invp')||allowed.has('inva')))}
+function canSee(t){return t==='home'||t==='dash'||t==='setari'||!allowed||allowed.has(t)||((t==='invp'||t==='inva')&&allowed.has('inv'))||(t==='inv'&&(allowed.has('invp')||allowed.has('inva')))}
 function applyAccess(list){
   allowed=list?new Set(list):null;
   for(const t of tabs)$('t-'+t).classList.toggle('hidden',!canSee(t));
   $('st-prod').classList.toggle('hidden',!canSee('invp'));$('st-amb').classList.toggle('hidden',!canSee('inva'));
   $('st-prod').parentElement.classList.toggle('hidden',!(canSee('invp')&&canSee('inva'))); // cu o singură subsecțiune, butoanele nu mai au rost
   invSub(ls.get('inv_sub')==='amb'?'amb':'prod');
+  if(!$('p-home').classList.contains('hidden'))setTimeout(renderHome,0);
   $('eanBox').classList.toggle('hidden',!isAdmin); // lista de coduri EAN: doar administratorii (în Setări)
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
-function show(t){if(!canSee(t))t='dash';placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
+function show(t){if(!canSee(t))t='dash';if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{show(x);if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
-if(location.hash==='#dashboard'){show('dash');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}else if(tabs.includes(ls.get('sectiune')))show(ls.get('sectiune'));
-// click pe siglă = Dashboard + reîncărcarea paginii (ca un refresh); Ctrl/rotița deschid în tab nou
-for(const id of ['brand','brand2'])$(id).addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;e.preventDefault();show('dash');
-  try{ls.set('sectiune','dash');if(location.hash)history.replaceState(null,'',location.pathname+location.search);location.reload()}catch(err){}});
+// la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
+const firstOpen=(()=>{try{if(sessionStorage.getItem('deschis'))return false;sessionStorage.setItem('deschis','1');return true}catch(e){return false}})();
+if(location.hash==='#acasa'||location.hash==='#dashboard'){show('home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+else if(!firstOpen&&tabs.includes(ls.get('sectiune')))show(ls.get('sectiune'));else show('home');
+// click pe siglă = Acasă + reîncărcarea paginii (ca un refresh); Ctrl/rotița deschid în tab nou
+for(const id of ['brand','brand2'])$(id).addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;e.preventDefault();show('home');
+  try{ls.set('sectiune','home');if(location.hash)history.replaceState(null,'',location.pathname+location.search);location.reload()}catch(err){}});
 $('bsize').oninput=()=>{renderStats();renderPick()};
 $('bsize').onchange=()=>{if(store&&meta)merge(store.col('zi').doc('meta'),{bsize:bsize()}).catch(()=>{})};
 $('pHide').onchange=renderPick;$('fHide').onchange=renderFact;
@@ -1505,6 +1527,99 @@ $('pBody').addEventListener('click',e=>{
   tick('p',k,!prog.p[k]);setTimeout(pFocus,60);
 },true);
 $('pBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-tick]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('p',c.dataset.tick,!prog.p[c.dataset.tick])}});
+/* ---------- Acasă: sigla în centru, taburile (doar cele permise) în cerc pe desktop / carduri pe telefon ---------- */
+const HOME_T={dash:['Dashboard','<path d="M8 44a24 24 0 0 1 48 0"/><path d="M32 44l12-14"/><circle cx="32" cy="44" r="3.5"/><path d="M14 52h6M29 52h6M44 52h6"/><path d="M12 36l3 2M52 36l-3 2M32 20v4M20 25l2 3M44 25l-2 3"/>'],
+ verif:['Lista comenzi','<rect x="13" y="10" width="38" height="48" rx="5"/><rect x="23" y="6" width="18" height="9" rx="3"/><path d="M20 27l3.5 3.5 6-7M34 28h11M20 41l3.5 3.5 6-7M34 42h11M21 52h24"/>'],
+ pick:['Picking','<path d="M6 22h22a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-6l-3 18h-8l2-18H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M33 26l12-6M33 30h12M33 34l12 6" opacity=".7"/><path d="M48 16v28M52 16v28M55 16v28M59 16v28" stroke-width="2.4"/>'],
+ fact:['Facturare','<path d="M14 6h26l12 12v40H14z"/><path d="M40 6v12h12"/><path d="M21 26h16M21 33h22M21 40h12"/><circle cx="43" cy="47" r="7"/><path d="M40 47l2.2 2.2 4-4.4"/>'],
+ amb:['Ambalare','<path d="M10 24l22-10 22 10v26L32 60 10 50z"/><path d="M10 24l22 10 22-10M32 34v26"/><path d="M10 24L4 14l22-9 6 9M54 24l6-10-22-9-6 9" opacity=".85"/><path d="M21 19l22 10v8" stroke-width="2.4"/>'],
+ fbe:['FBE','<path d="M6 26L32 10l26 16v30H6z"/><path d="M16 56V34h32v22M16 40h32M16 46h32M16 52h32"/><path d="M44 18h14M52 13l6 5-6 5" opacity=".9"/>'],
+ inv:['Inventar','<rect x="8" y="34" width="22" height="20" rx="2"/><rect x="34" y="34" width="22" height="20" rx="2"/><rect x="21" y="12" width="22" height="20" rx="2"/><path d="M16 34v7M42 34v7M29 12v7"/><path d="M26 22l4 4 8-8" stroke-width="2.4"/>'],
+ ret:['Retururi','<path d="M14 26l18-9 18 9v20L32 55 14 46z"/><path d="M14 26l18 9 18-9M32 35v20"/><path d="M56 30a20 20 0 0 1-8 18"/><path d="M8 34a20 20 0 0 1 8-18"/><path d="M47 44l1 4.5 4.5-1M17 20l-1-4.5-4.5 1"/>'],
+ loc:['Locații produse','<path d="M8 58V30M56 58V30M8 42h48M8 56h48"/><rect x="13" y="47" width="10" height="9"/><rect x="27" y="47" width="10" height="9"/><rect x="41" y="33" width="10" height="9"/><rect x="14" y="33" width="10" height="9"/><path d="M32 30c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z"/><circle cx="32" cy="15" r="3"/>']};
+const LOGO_URL='__LOGO__';
+function renderHome(){
+  const box=$('homeArt');if(!box)return;
+  const keys=['dash','verif','pick','fact','amb','fbe','inv','ret','loc'].filter(k=>canSee(k));
+  const PH=(box.clientWidth||document.documentElement.clientWidth)<700;
+  const others=keys.filter(k=>k!=='dash'),M=16,G=12,TW=(390-2*M-G)/2,TH=86,rows=Math.ceil(others.length/2);
+  const W=PH?390:1600,H=PH?Math.max(560,376+rows*(TH+G)+40):1000;
+  const C=PH?{x:195,y:138,r:76}:{x:800,y:500,r:172};
+  let o=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="navigation" aria-label="Secțiunile aplicației"><defs>
+   <radialGradient id="hbg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#262a31"/><stop offset=".6" stop-color="#1A1C21"/><stop offset="1" stop-color="#141519"/></radialGradient>
+   <radialGradient id="hamb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#00D8F2" stop-opacity=".08"/><stop offset="1" stop-color="#00D8F2" stop-opacity="0"/></radialGradient>
+   <linearGradient id="hff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+   <mask id="hfm"><rect width="${W}" height="${H}" fill="url(#hff)"/></mask>
+   <filter id="hglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <filter id="hglow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <filter id="hsh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+   <filter id="hlogo" x="-40%" y="-40%" width="180%" height="180%"><feFlood flood-color="#ECE6DA"/><feComposite in2="SourceAlpha" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation="4" result="b"/><feFlood flood-color="#00D8F2" flood-opacity=".35"/><feComposite in2="b" operator="in" result="cb"/><feMerge><feMergeNode in="cb"/><feMergeNode in="c"/></feMerge></filter>
+  </defs><rect width="${W}" height="${H}" fill="url(#hbg)"/>`;
+  // rafturi estompate, podea în perspectivă, puncte
+  const rack=(x0,y0,w,h,lv,cols,op)=>{let g=`<g opacity="${op}" stroke="#ECE6DA" fill="none" stroke-width="2">`;const lw=w/cols;
+    for(let c=0;c<=cols;c++)g+=`<path d="M${x0+c*lw} ${y0}V${y0+h}"/>`;for(let l=0;l<=lv;l++)g+=`<path d="M${x0} ${y0+l*h/lv}H${x0+w}" stroke-width="3"/>`;
+    let sd=Math.round(x0*7+y0*3);const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+    for(let l=1;l<=lv;l++){const yb=y0+l*h/lv;for(let c=0;c<cols;c++){let x=x0+c*lw+8;const e=x0+(c+1)*lw-6;while(x<e-20){const bw=22+rn()*34,bh=18+rn()*(h/lv-34);if(x+bw>e)break;if(rn()<.85)g+=`<rect x="${x}" y="${yb-bh-2}" width="${bw}" height="${bh}" rx="2"/>`;x+=bw+5}}}
+    return g+'</g>'};
+  o+=PH?rack(-20,40,150,400,4,2,.07)+rack(260,40,150,400,4,2,.07):rack(-30,90,330,520,5,3,.07)+rack(1300,90,330,520,5,3,.07)+rack(150,190,190,380,4,2,.04)+rack(1260,190,190,380,4,2,.04);
+  {const VX=W/2,HZ=PH?470:600;let f=`<g mask="url(#hfm)" stroke="#00D8F2" stroke-width="1" opacity=".13" fill="none">`;
+   for(let i=-14;i<=14;i++)f+=`<path d="M${VX+i*(PH?8:22)} ${HZ}L${VX+i*(PH?60:150)} ${H}"/>`;
+   for(let k=0;k<12;k++){const t=k/11;f+=`<path d="M0 ${HZ+Math.pow(t,1.9)*(H-HZ)}H${W}" opacity="${.3+.7*t}"/>`}o+=f+'</g>'}
+  o+=`<ellipse cx="${C.x}" cy="${C.y}" rx="${PH?230:520}" ry="${PH?200:360}" fill="url(#hamb)"/>`;
+  {let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<(PH?30:70);i++)o+=`<circle cx="${(rn()*W).toFixed(1)}" cy="${(rn()*H*.9).toFixed(1)}" r="${(rn()*1.3+.4).toFixed(2)}" fill="${rn()<.5?'#00D8F2':'#ECE6DA'}" opacity="${(.15+rn()*.35).toFixed(2)}"/>`}
+  const icon=(k,x,y,sc,col)=>`<g transform="translate(${x-32*sc} ${y-32*sc}) scale(${sc})" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${HOME_T[k][1]}</g>`;
+  const node=(k,inner)=>`<g class="hn" data-go="${k}" role="link" tabindex="0" aria-label="${esc(HOME_T[k][0])}">${inner}</g>`;
+  if(!PH){
+    // poziții egale pe un cerc turtit: Dashboard sus, apoi dreapta în sensul acelor și stânga invers
+    const n=keys.length,rest=keys.filter(k=>k!=='dash'),nl=Math.ceil(rest.length/2),pos={};
+    let p0=0;if(keys.includes('dash'))pos.dash=p0++;
+    rest.slice(0,nl).forEach((k,i)=>pos[k]=(n-1-i+n)%n);rest.slice(nl).forEach((k,i)=>pos[k]=p0+i);
+    o+=`<ellipse cx="800" cy="500" rx="520" ry="372" fill="none" stroke="#00D8F2" stroke-width="1.2" stroke-dasharray="2 10" opacity=".35"/><ellipse cx="800" cy="500" rx="300" ry="300" fill="none" stroke="#ECE6DA" stroke-width="1" opacity=".08"/>`;
+    // sigla
+    o+=`<circle cx="800" cy="500" r="${C.r+12}" fill="#1A1C21" stroke="#00D8F2" stroke-width="2.5" filter="url(#hglow)"/>
+      <circle cx="800" cy="500" r="${C.r+24}" fill="none" stroke="#ECE6DA" stroke-width="1.5" stroke-dasharray="3 9" opacity=".35"><animateTransform attributeName="transform" type="rotate" from="0 800 500" to="360 800 500" dur="40s" repeatCount="indefinite"/></circle>
+      <circle cx="800" cy="500" r="${C.r+36}" fill="none" stroke="#00D8F2" stroke-width="1" stroke-dasharray="40 14 4 14" opacity=".5"><animateTransform attributeName="transform" type="rotate" from="360 800 500" to="0 800 500" dur="60s" repeatCount="indefinite"/></circle>
+      <image href="${LOGO_URL}" x="${800-C.r*.86}" y="${500-C.r*.86}" width="${C.r*1.72}" height="${C.r*1.72}" filter="url(#hlogo)"/>`;
+    const HR=72;
+    keys.forEach((k,i)=>{const a=(-90+pos[k]*360/n)*Math.PI/180,x=Math.round(800+520*Math.cos(a)),y=Math.round(500+372*Math.sin(a));
+      const dx=x-800,dy=y-500,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,x1=800+ux*(C.r+18),y1=500+uy*(C.r+18),x2=x-ux*(HR+8),y2=y-uy*(HR+8);
+      const path=`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      o+=node(k,`<path class="hl" d="${path}" fill="none"/>
+        <path d="${path}" stroke="#00D8F2" stroke-width="2.4" stroke-dasharray="2 70" stroke-linecap="round" opacity=".9" fill="none"><animate attributeName="stroke-dashoffset" from="0" to="-144" dur="${(2+i*.17).toFixed(2)}s" repeatCount="indefinite"/></path>
+        <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="#00D8F2"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="#00D8F2"/>
+        <circle cx="${x}" cy="${y}" r="${HR+6}" fill="#000" opacity=".35" filter="url(#hsh)"/>
+        <circle class="hr" cx="${x}" cy="${y}" r="${HR+2}"/>
+        <circle class="hc" cx="${x}" cy="${y}" r="${HR}"/>
+        <circle cx="${x}" cy="${y}" r="${HR-9}" fill="none" stroke="#cfc6b5" stroke-width="1.5"/>
+        <circle cx="${x}" cy="${y}" r="${HR+11}" fill="none" stroke="#00D8F2" stroke-width="1" stroke-dasharray="2 7" opacity=".55"/>
+        ${icon(k,x,y,1.2,'#1A1C21')}
+        <text class="lbl ht" data-max="300" x="${x}" y="${y+HR+46}" text-anchor="middle" font-size="27" fill="#ECE6DA">${esc(HOME_T[k][0])}</text>`)});
+  }else{
+    // telefon: sigla sus, Dashboard lat, apoi carduri pe 2 coloane
+    o+=`<circle cx="195" cy="${C.y}" r="${C.r+12}" fill="#1A1C21" stroke="#00D8F2" stroke-width="2" filter="url(#hglow)"/>
+      <circle cx="195" cy="${C.y}" r="${C.r+24}" fill="none" stroke="#ECE6DA" stroke-width="1.5" stroke-dasharray="3 9" opacity=".35"/>
+      <circle cx="195" cy="${C.y}" r="${C.r+36}" fill="none" stroke="#00D8F2" stroke-width="1" stroke-dasharray="40 14 4 14" opacity=".5"/>
+      <image href="${LOGO_URL}" x="${195-C.r*.86}" y="${C.y-C.r*.86}" width="${C.r*1.72}" height="${C.r*1.72}" filter="url(#hlogo)"/>`;
+    const Y0=376,dy=Y0-92,badge=(k,cx,cy,r,sc)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1A1C21"/>${icon(k,cx,cy,sc,'#00D8F2')}`;
+    const card=(x,y,w,h,inner)=>`<rect x="${x}" y="${y+3}" width="${w}" height="${h}" rx="16" fill="#000" opacity=".3"/><rect class="hr" x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" rx="17"/><rect class="hc" x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/>${inner}`;
+    const last=Y0+(rows-1)*(TH+G)+TH/2;
+    o+=`<path d="M195 ${C.y+C.r+30}V${dy}" stroke="#00D8F2" stroke-width="1.4" opacity=".6"/><circle cx="195" cy="${dy}" r="3" fill="#00D8F2"/>
+      <path d="M195 ${C.y+C.r+30}V${dy}" stroke="#00D8F2" stroke-width="2" stroke-dasharray="2 40" opacity=".9"><animate attributeName="stroke-dashoffset" from="0" to="-84" dur="2.2s" repeatCount="indefinite"/></path>
+      ${rows?`<path d="M195 ${dy+76}V${last}" stroke="#00D8F2" stroke-width="1.2" opacity=".45" stroke-dasharray="3 5"/>`:''}`;
+    if(keys.includes('dash'))o+=node('dash',card(M,dy,390-2*M,76,badge('dash',M+42,dy+38,24,.62)+`<text class="lbl ht" x="${M+82}" y="${dy+46}" font-size="24" fill="#1A1C21">Dashboard</text><path d="M${390-M-34} ${dy+30}l8 8-8 8" fill="none" stroke="#1A1C21" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`));
+    others.forEach((k,i)=>{const c=i%2,r=Math.floor(i/2),x=M+c*(TW+G),y=Y0+r*(TH+G),nm=HOME_T[k][0],w=nm.split(' '),two=w.length>1&&nm.length>9,tx=x+70;
+      const lbl=two?`<text class="lbl ht" data-max="${TW-80}" x="${tx}" y="${y+40}" font-size="18" fill="#1A1C21">${esc(w[0])}</text><text class="lbl ht" data-max="${TW-80}" x="${tx}" y="${y+61}" font-size="18" fill="#1A1C21">${esc(w.slice(1).join(' '))}</text>`:`<text class="lbl ht" data-max="${TW-80}" x="${tx}" y="${y+50}" font-size="19" fill="#1A1C21">${esc(nm)}</text>`;
+      o+=`<circle cx="195" cy="${y+TH/2}" r="2.6" fill="#00D8F2"/>`+node(k,card(x,y,TW,TH,badge(k,x+38,y+TH/2,22,.56)+lbl))});
+  }
+  box.innerHTML=o+'</svg>';box.dataset.ph=String(PH);
+  // dacă fontul condensat nu s-a încărcat (sau numele e lung), strângem textul ca să încapă în card/sub cerc
+  box.querySelectorAll('text[data-max]').forEach(t=>{try{const m=+t.dataset.max;if(t.getComputedTextLength()>m){t.setAttribute('textLength',m);t.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}});
+}
+try{document.fonts.ready.then(()=>{if(!$('p-home').classList.contains('hidden'))renderHome()})}catch(e){} // după încărcarea fontului, măsurăm din nou textele
+{ const go=k=>{const b=$('t-'+k);if(b)b.click()};
+  $('homeArt').addEventListener('click',e=>{const n=e.target.closest('[data-go]');if(n)go(n.dataset.go)});
+  $('homeArt').addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('[data-go]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(n.dataset.go)}});
+}
 /* ---------- Scanare la Picking (terminale Zebra: DataWedge trimite codul ca tastare + Enter, într-un câmp ascuns) ---------- */
 function pickVisible(){return !$('p-pick').classList.contains('hidden')}
 function pSay(t,cls,sub){const m=$('pMsg');m.className='scanmsg'+(cls?' '+cls:'')+(t?'':' hidden');m.innerHTML=t?esc(t)+(sub?`<small>${esc(sub)}</small>`:''):'';$('pBar').classList.toggle('empty',!t)}
@@ -1626,6 +1741,7 @@ $('eanBody').addEventListener('click',async e=>{const b=e.target.closest('button
   if(store)try{await merge(store.col('zi').doc('ean'),{items:{[c]:null}})}catch(err){say($('eanMsg'),'Nu s-a șters: '+(err.message||err.code),'err')}});
 $('eanDl').onclick=()=>{const all=Object.entries(eanDb).filter(([,v])=>v).sort((a,b)=>String(a[1].s).localeCompare(String(b[1].s)));if(!all.length)return;
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet([['SKU','EAN','Nume','Sursă'],...all.map(([e,v])=>[v.s,e,v.d||'',v.src==='scan'?'învățat la scanare':'import'])],[12,16,80,18]),'EAN');save(`coduri_ean_${stamp()}.xlsx`,xbuf(wb))};
+window.addEventListener('resize',()=>{const b=$('homeArt');if(!$('p-home').classList.contains('hidden')&&String(b.clientWidth<700)!==b.dataset.ph)renderHome()});
 {let wasPhone=isPhone();window.addEventListener('resize',()=>{if(isPhone()!==wasPhone){wasPhone=isPhone();renderVerif();renderFact();renderPick();renderAmb();renderRet();renderAmbInv()}})}
 $('aBody').addEventListener('click',e=>{if(e.target.closest('button,a,input'))return;const c=e.target.closest('.pcard[data-amb]');if(c){const n=c.dataset.amb;tick('a',n,!prog.a[n])}});
 $('aBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-amb]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('a',c.dataset.amb,!prog.a[c.dataset.amb])}});
