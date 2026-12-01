@@ -159,7 +159,8 @@ td.q.lock{cursor:default}
 }
 .homeart svg{display:block;width:100%;height:auto;max-height:calc(var(--vh100,100vh) - 56px)}
 .homeart .lbl{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
-.hn{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.hn,.hlogo{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.hlogo .hring{transition:stroke-width .18s}.hlogo:hover .hring,.hlogo:focus-visible .hring{stroke-width:5;filter:url(#hglow2)}
 .hn .hl{stroke:#00D8F2;stroke-opacity:.45;stroke-width:1.6;transition:stroke-opacity .18s,stroke-width .18s}
 .hn .hr{fill:none;stroke:#00D8F2;stroke-width:0;transition:stroke-width .18s}
 .hn .hc{fill:#ECE6DA;transition:fill .18s}
@@ -1591,10 +1592,10 @@ function renderHome(){
     rest.slice(0,nl).forEach((k,i)=>pos[k]=(n-1-i+n)%n);rest.slice(nl).forEach((k,i)=>pos[k]=p0+i);
     o+=`<ellipse cx="800" cy="500" rx="520" ry="372" fill="none" stroke="#00D8F2" stroke-width="1.2" stroke-dasharray="2 10" opacity=".35"/>`;
     // sigla
-    o+=`<circle cx="800" cy="500" r="${C.r+12}" fill="#1A1C21" stroke="#00D8F2" stroke-width="2.5" filter="url(#hglow)"/>
+    o+=`<g class="hlogo" role="button" tabindex="0" aria-label="Reîncarcă aplicația"><circle class="hring" cx="800" cy="500" r="${C.r+12}" fill="#1A1C21" stroke="#00D8F2" stroke-width="2.5" filter="url(#hglow)"/><image href="${LOGO_URL}" x="${800-C.r*.86}" y="${500-C.r*.86}" width="${C.r*1.72}" height="${C.r*1.72}" filter="url(#hlogo)"/></g>
       <circle cx="800" cy="500" r="${C.r+24}" fill="none" stroke="#ECE6DA" stroke-width="1.5" stroke-dasharray="3 9" opacity=".35"><animateTransform attributeName="transform" type="rotate" from="0 800 500" to="360 800 500" dur="40s" repeatCount="indefinite"/></circle>
       <circle cx="800" cy="500" r="${C.r+36}" fill="none" stroke="#00D8F2" stroke-width="1" stroke-dasharray="40 14 4 14" opacity=".5"><animateTransform attributeName="transform" type="rotate" from="360 800 500" to="0 800 500" dur="60s" repeatCount="indefinite"/></circle>
-      <image href="${LOGO_URL}" x="${800-C.r*.86}" y="${500-C.r*.86}" width="${C.r*1.72}" height="${C.r*1.72}" filter="url(#hlogo)"/>`;
+`;
     const HR=72;
     keys.forEach((k,i)=>{const a=(-90+pos[k]*360/n)*Math.PI/180,x=Math.round(800+520*Math.cos(a)),y=Math.round(500+372*Math.sin(a));
       const dx=x-800,dy=y-500,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,x1=800+ux*(C.r+18),y1=500+uy*(C.r+18),x2=x-ux*(HR+8),y2=y-uy*(HR+8);
@@ -1611,10 +1612,10 @@ function renderHome(){
         <text class="lbl ht" data-max="300" x="${x}" y="${y+HR+46}" text-anchor="middle" font-size="27" fill="#ECE6DA">${esc(HOME_T[k][0])}</text>`)});
   }else{
     // telefon: sigla sus, Dashboard lat, apoi carduri pe 2 coloane
-    o+=`<circle cx="195" cy="${C.y}" r="${C.r+12}" fill="#1A1C21" stroke="#00D8F2" stroke-width="2" filter="url(#hglow)"/>
+    o+=`<g class="hlogo" role="button" tabindex="0" aria-label="Reîncarcă aplicația"><circle class="hring" cx="195" cy="${C.y}" r="${C.r+12}" fill="#1A1C21" stroke="#00D8F2" stroke-width="2" filter="url(#hglow)"/><image href="${LOGO_URL}" x="${195-C.r*.86}" y="${C.y-C.r*.86}" width="${C.r*1.72}" height="${C.r*1.72}" filter="url(#hlogo)"/></g>
       <circle cx="195" cy="${C.y}" r="${C.r+24}" fill="none" stroke="#ECE6DA" stroke-width="1.5" stroke-dasharray="3 9" opacity=".35"/>
       <circle cx="195" cy="${C.y}" r="${C.r+36}" fill="none" stroke="#00D8F2" stroke-width="1" stroke-dasharray="40 14 4 14" opacity=".5"/>
-      <image href="${LOGO_URL}" x="${195-C.r*.86}" y="${C.y-C.r*.86}" width="${C.r*1.72}" height="${C.r*1.72}" filter="url(#hlogo)"/>`;
+`;
     const Y0=376,dy=Y0-92,badge=(k,cx,cy,r,sc)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1A1C21"/>${icon(k,cx,cy,sc,'#00D8F2')}`;
     const card=(x,y,w,h,inner)=>`<rect x="${x}" y="${y+3}" width="${w}" height="${h}" rx="16" fill="#000" opacity=".3"/><rect class="hr" x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" rx="17"/><rect class="hc" x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/>${inner}`;
     const last=Y0+(rows-1)*(TH+G)+TH/2;
@@ -1632,8 +1633,9 @@ function renderHome(){
 }
 try{document.fonts.ready.then(()=>{if(!$('p-home').classList.contains('hidden'))renderHome()})}catch(e){} // după încărcarea fontului, măsurăm din nou textele
 { const go=k=>{const b=$('t-'+k);if(b)b.click()};
-  $('homeArt').addEventListener('click',e=>{const n=e.target.closest('[data-go]');if(n)go(n.dataset.go)});
-  $('homeArt').addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('[data-go]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(n.dataset.go)}});
+  const reload=()=>{try{ls.set('sectiune','home');location.reload()}catch(e){}}; // sigla din centru = refresh (rămâne pe Acasă)
+  $('homeArt').addEventListener('click',e=>{if(e.target.closest('.hlogo')){reload();return}const n=e.target.closest('[data-go]');if(n)go(n.dataset.go)});
+  $('homeArt').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.hlogo')){e.preventDefault();reload();return}const n=e.target.closest&&e.target.closest('[data-go]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(n.dataset.go)}});
 }
 /* ---------- Scanare la Picking (terminale Zebra: DataWedge trimite codul ca tastare + Enter, într-un câmp ascuns) ---------- */
 function pickVisible(){return !$('p-pick').classList.contains('hidden')}
