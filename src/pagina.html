@@ -144,11 +144,13 @@ td.q.lock{cursor:default}
 @media(max-width:860px){.scanbar{top:var(--mbh,61px)}}
 .homeart{border-radius:18px;overflow:hidden;background:#1A1C21}
 .hmenu{display:none}
-/* Acasă pe telefon: desenul umple ecranul sub bara de sus, fără derulare */
+/* Acasă: pagina nu se mai derulează deloc (nici „arcul” elastic de pe iPhone, nici rotunjirile de câțiva pixeli) */
+html.homed,html.homed body{overflow:hidden;overscroll-behavior:none}
+/* Acasă pe telefon: desenul e fixat pe ecran sub bara de sus, fără derulare */
 @media(max-width:860px){
   body.homed main.band{padding:0}body.homed #topband{padding:0!important}body.homed #partBar{display:none}
   body.homed .shell,body.homed .content{min-height:0}
-  body.homed .homeart{height:calc(var(--vh100,100vh) - var(--mbh,61px));border-radius:0;background:transparent}
+  body.homed .homeart{position:fixed;left:0;right:0;top:var(--mbh,61px);bottom:0;height:auto;border-radius:0;background:transparent;touch-action:none}
   body.homed .homeart svg{width:100%;height:100%;max-height:none}
 }
 /* Acasă pe desktop: fără fundal, meniul din stânga ascuns sub butonul cu 3 linii, sigla și cercurile pe mijlocul ecranului */
@@ -1478,7 +1480,7 @@ function applyAccess(list){
   $('eanBox').classList.toggle('hidden',!isAdmin); // lista de coduri EAN: doar administratorii (în Setări)
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
-function show(t){if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
+function show(t){if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{show(x);if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
