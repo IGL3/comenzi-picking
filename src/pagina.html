@@ -178,6 +178,19 @@ html.homed,html.homed body{overflow:hidden;overscroll-behavior:none}
 .hn:hover .hr,.hn:focus-visible .hr{stroke-width:4;filter:url(#hglow2)}
 .hn:hover .hc,.hn:focus-visible .hc,.hn:active .hc{fill:#fff8ea}
 .hn:hover text.ht,.hn:focus-visible text.ht{fill:#00D8F2}
+/* taburi fără acces: apar pe Acasă, dar estompate, cu lacăt, și nu se deschid */
+.hn.lock{cursor:not-allowed}
+.hn.lock .hc,.hn.lock:hover .hc,.hn.lock:focus-visible .hc,.hn.lock:active .hc{fill:#2c2f35;stroke:#454850;stroke-width:1.5}
+.hn.lock .hr,.hn.lock:hover .hr,.hn.lock:focus-visible .hr{stroke-width:0;filter:none}
+.hn.lock .hl,.hn.lock:hover .hl,.hn.lock:focus-visible .hl{stroke:#4d5058;stroke-opacity:1;stroke-width:1.6;stroke-dasharray:4 7;filter:none}
+.hn.lock .hi{stroke:#6f6c66}
+.hn.lock text,.hn.lock:hover text.ht,.hn.lock:focus-visible text.ht{fill:#77736c}
+.hn.lock .hdot{fill:#4d5058}
+.hn.lock .hin{stroke:#3a3d44}.hn.lock .hdr{stroke:#4d5058}
+.hlk circle{fill:#1A1C21;stroke:#5a5d65;stroke-width:1.5}.hlk path,.hlk rect{fill:none;stroke:#a19c91;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hn.lock:hover .hlk circle,.hn.lock:focus-visible .hlk circle{stroke:#ECE6DA}
+.htoast{position:fixed;left:50%;bottom:26px;z-index:60;width:max-content;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:calc(100% - 32px);box-sizing:border-box;background:#ECE6DA;color:#1A1C21;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 0 0 2px #00D8F2,0 10px 30px rgba(0,0,0,.5);transition:opacity .25s,transform .25s}
+.htoast.show{opacity:1;transform:translate(-50%,0)}
 .scanbar{position:sticky}.scanbar.empty{padding:0;margin:0}.scanhide{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
 .scanmsg{border-radius:10px;padding:10px 14px;font-size:19px;font-weight:700;line-height:1.3;background:#2b2e35;color:#ECE6DA;border:2px solid #3a3d45}
 .scanmsg.ok{background:#dcebdc;color:#1d5c2a;border-color:#3e9a52}
@@ -431,6 +444,7 @@ tr.short td{background:#f4d9d4!important}
     <h2 class="ptitle" hidden>Acasă</h2>
     <button class="hmenu" id="hMenu" aria-label="Deschide meniul cu taburi" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="homeart" id="homeArt"></div>
+    <div class="htoast" id="hToast" role="status" aria-live="polite"></div>
   </section>
 
   <section id="p-dash" class="hidden">
@@ -1565,7 +1579,7 @@ const HOME_T={dash:['Dashboard','<path d="M8 44a24 24 0 0 1 48 0"/><path d="M32 
 const LOGO_URL='__LOGO__';
 function renderHome(){
   const box=$('homeArt');if(!box)return;
-  const keys=['dash','verif','pick','fact','amb','fbe','inv','ret','loc'].filter(k=>canSee(k));
+  const keys=['dash','verif','pick','fact','amb','fbe','inv','ret','loc']; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
   const PH=(box.clientWidth||document.documentElement.clientWidth)<700;
   const others=keys.filter(k=>k!=='dash'),M=16,G=10,TW=(390-2*M-G)/2,rows=Math.ceil(others.length/2);
   // telefon: desenul ia exact înălțimea ecranului (sub bara de sus), iar sigla și cardurile se micșorează ca să încapă totul fără derulare
@@ -1602,8 +1616,10 @@ function renderHome(){
    for(let k=0;k<12;k++){const t=k/11;f+=`<path d="M0 ${HZ+Math.pow(t,1.9)*(H-HZ)}H${W}" opacity="${.3+.7*t}"/>`}o+=f+'</g>'}}
   o+=`<ellipse cx="${C.x}" cy="${C.y}" rx="${PH?230:520}" ry="${PH?200:360}" fill="url(#hamb)"/>`;
   if(false){let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<30;i++)o+=`<circle cx="${(rn()*W).toFixed(1)}" cy="${(rn()*H*.9).toFixed(1)}" r="${(rn()*1.3+.4).toFixed(2)}" fill="${rn()<.5?'#00D8F2':'#ECE6DA'}" opacity="${(.15+rn()*.35).toFixed(2)}"/>`}
-  const icon=(k,x,y,sc,col)=>`<g transform="translate(${x-32*sc} ${y-32*sc}) scale(${sc})" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${HOME_T[k][1]}</g>`;
-  const node=(k,inner)=>`<g class="hn" data-go="${k}" role="link" tabindex="0" aria-label="${esc(HOME_T[k][0])}">${inner}</g>`;
+  const icon=(k,x,y,sc,col)=>`<g class="hi" transform="translate(${x-32*sc} ${y-32*sc}) scale(${sc})" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${HOME_T[k][1]}</g>`;
+  const node=(k,inner)=>canSee(k)?`<g class="hn" data-go="${k}" role="link" tabindex="0" aria-label="${esc(HOME_T[k][0])}">${inner}</g>`
+    :`<g class="hn lock" data-go="${k}" role="link" tabindex="0" aria-disabled="true" aria-label="${esc(HOME_T[k][0])} (fără acces)"><title>Nu ai acces la ${esc(HOME_T[k][0])}</title>${inner}</g>`;
+  const lockB=(cx,cy,r)=>`<g class="hlk"><circle cx="${cx}" cy="${cy}" r="${r}"/><g transform="translate(${cx-r*.62} ${cy-r*.66}) scale(${r*1.24/24})"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></g>`;
   if(!PH){
     // poziții egale pe un cerc turtit: Dashboard sus, apoi dreapta în sensul acelor și stânga invers
     const n=keys.length,rest=keys.filter(k=>k!=='dash'),nl=Math.ceil(rest.length/2),pos={};
@@ -1619,15 +1635,16 @@ function renderHome(){
     keys.forEach((k,i)=>{const a=(-90+pos[k]*360/n)*Math.PI/180,x=Math.round(800+520*Math.cos(a)),y=Math.round(500+372*Math.sin(a));
       const dx=x-800,dy=y-500,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,x1=800+ux*(C.r+18),y1=500+uy*(C.r+18),x2=x-ux*(HR+8),y2=y-uy*(HR+8);
       const path=`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      const ok=canSee(k);
       o+=node(k,`<path class="hl" d="${path}" fill="none"/>
-        <path d="${path}" stroke="#00D8F2" stroke-width="2.4" stroke-dasharray="2 70" stroke-linecap="round" opacity=".9" fill="none"><animate attributeName="stroke-dashoffset" from="0" to="-144" dur="${(2+i*.17).toFixed(2)}s" repeatCount="indefinite"/></path>
-        <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="#00D8F2"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="#00D8F2"/>
+        ${ok?`<path d="${path}" stroke="#00D8F2" stroke-width="2.4" stroke-dasharray="2 70" stroke-linecap="round" opacity=".9" fill="none"><animate attributeName="stroke-dashoffset" from="0" to="-144" dur="${(2+i*.17).toFixed(2)}s" repeatCount="indefinite"/></path>`:''}
+        <circle class="hdot" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="#00D8F2"/><circle class="hdot" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="#00D8F2"/>
         <circle cx="${x}" cy="${y}" r="${HR+6}" fill="#000" opacity=".35" filter="url(#hsh)"/>
         <circle class="hr" cx="${x}" cy="${y}" r="${HR+2}"/>
         <circle class="hc" cx="${x}" cy="${y}" r="${HR}"/>
-        <circle cx="${x}" cy="${y}" r="${HR-9}" fill="none" stroke="#cfc6b5" stroke-width="1.5"/>
-        <circle cx="${x}" cy="${y}" r="${HR+11}" fill="none" stroke="#00D8F2" stroke-width="1" stroke-dasharray="2 7" opacity=".55"/>
-        ${icon(k,x,y,1.2,'#1A1C21')}
+        <circle class="hin" cx="${x}" cy="${y}" r="${HR-9}" fill="none" stroke="#cfc6b5" stroke-width="1.5"/>
+        <circle class="hdr" cx="${x}" cy="${y}" r="${HR+11}" fill="none" stroke="#00D8F2" stroke-width="1" stroke-dasharray="2 7" opacity=".55"/>
+        ${icon(k,x,y,1.2,'#1A1C21')}${ok?'':lockB(x+HR*.7,y-HR*.7,20)}
         <text class="lbl ht" data-max="300" x="${x}" y="${y+HR+46}" text-anchor="middle" font-size="27" fill="#ECE6DA">${esc(HOME_T[k][0])}</text>`)});
   }else{
     // telefon: sigla sus, Dashboard lat, apoi carduri pe 2 coloane
@@ -1646,14 +1663,15 @@ function renderHome(){
     others.forEach((kk,i)=>{const c=i%2,row=Math.floor(i/2),x=M+c*(TW+G),y=Y0+row*(TH+G),cy=y+TH/2,nm=HOME_T[kk][0],w=nm.split(' '),two=w.length>1&&nm.length>9,tx=x+70*k,mx=Math.round(TW-70*k-10);
       const lbl=two?`<text class="lbl ht" data-max="${mx}" x="${tx}" y="${cy-3*kf}" font-size="${18*kf}" fill="#1A1C21">${esc(w[0])}</text><text class="lbl ht" data-max="${mx}" x="${tx}" y="${cy+18*kf}" font-size="${18*kf}" fill="#1A1C21">${esc(w.slice(1).join(' '))}</text>`
         :`<text class="lbl ht" data-max="${mx}" x="${tx}" y="${cy+7*kf}" font-size="${19*kf}" fill="#1A1C21">${esc(nm)}</text>`;
-      o+=`<circle cx="195" cy="${cy}" r="2.6" fill="#00D8F2"/>`+node(kk,card(x,y,TW,TH,badge(kk,x+38*k,cy,22*k,.56*k)+lbl))});
+      o+=`<circle cx="195" cy="${cy}" r="2.6" fill="${canSee(kk)?'#00D8F2':'#4d5058'}"/>`+node(kk,card(x,y,TW,TH,badge(kk,x+38*k,cy,22*k,.56*k)+lbl+(canSee(kk)?'':lockB(x+TW-15*k,y+15*k,11*k))))});
   }
   box.innerHTML=o+'</svg>';box.dataset.ph=String(PH);
   // dacă fontul condensat nu s-a încărcat (sau numele e lung), strângem textul ca să încapă în card/sub cerc
   box.querySelectorAll('text[data-max]').forEach(t=>{try{const m=+t.dataset.max;if(t.getComputedTextLength()>m){t.setAttribute('textLength',m);t.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}});
 }
 try{document.fonts.ready.then(()=>{if(!$('p-home').classList.contains('hidden'))renderHome()})}catch(e){} // după încărcarea fontului, măsurăm din nou textele
-{ const go=k=>{const b=$('t-'+k);if(b)b.click()};
+{ let hT;const hToast=m=>{const e=$('hToast');e.textContent=m;e.classList.add('show');clearTimeout(hT);hT=setTimeout(()=>e.classList.remove('show'),2600)};
+  const go=k=>{if(!canSee(k)){hToast(`Nu ai acces la „${HOME_T[k][0]}”. Cere acces unui administrator.`);return}const b=$('t-'+k);if(b)b.click()};
   const reload=()=>{try{ls.set('sectiune','home');location.reload()}catch(e){}}; // sigla din centru = refresh (rămâne pe Acasă)
   $('homeArt').addEventListener('click',e=>{if(e.target.closest('.hlogo')){reload();return}const n=e.target.closest('[data-go]');if(n)go(n.dataset.go)});
   $('homeArt').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.hlogo')){e.preventDefault();reload();return}const n=e.target.closest&&e.target.closest('[data-go]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(n.dataset.go)}});
