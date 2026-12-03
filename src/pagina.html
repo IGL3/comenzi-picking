@@ -216,6 +216,7 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .tpbtns{display:flex;gap:12px;margin-top:14px;position:sticky;bottom:-20px;background:#ECE6DA;padding:10px 0 20px;margin-bottom:-20px}.tpbtns button{flex:1;min-height:66px;font-size:26px;font-weight:800;border-radius:12px}
 .tpbox button.tpyes{background:#3e9a52;border-color:#3e9a52;color:#fff}
 .tpbox button.tpnoB{background:#fff;border-color:#1A1C21;color:#1A1C21}
+.tpbox button.tpnoR{background:#c0261c;border-color:#c0261c;color:#fff}
 .tplist{display:grid;gap:8px;margin-top:12px;text-align:left}
 .tpbox .tplist button{text-align:left;font-size:15px;font-weight:500;min-height:48px;padding:8px 12px;background:#fff;color:#1A1C21;border:2px solid #cfc6b5;line-height:1.3}
 /* fereastra de la scanare încape mereu în ecran (Zebra TC25): cutia e coloană cu înălțime maximă = ecranul, butoanele Da/Nu stau jos fără „sticky”,
@@ -226,9 +227,13 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .tpbtns{position:static;flex:none;margin:12px 0 0;padding:0;background:none}
 .tpname{max-height:calc(1.35em * 3)}
 .tptxt{font-size:15px;line-height:1.35;margin:8px 0 0}
+/* „Bucăți multiple”: numărul comenzii mare sus, într-un chenar închis */
+.tpord{display:inline-flex;align-items:center;gap:10px;background:#1A1C21;color:#ECE6DA;border-radius:12px;padding:4px 18px 6px;margin:0 0 8px}.tpbox h3.tpwh{margin:0 0 2px}
+.tpord span{font:700 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}.tpord b{font:800 46px/1 "Barlow Condensed",sans-serif;color:#00D8F2}
 @media (max-height:720px){
   .tpwarn,.tpbad{font-size:21px;padding:3px 12px}.tpbox h3{margin:0 0 4px}
-  .tpbig{font-size:40px;margin:4px 0 0}.tpsku{font-size:19px}
+  .tpord{padding:2px 14px 4px;margin:0 0 8px}.tpord span{font-size:18px}.tpord b{font-size:40px}
+  .tpbig{font-size:36px;margin:4px 0 0}.tpsku{font-size:19px}
   .tpname{font-size:15px;line-height:1.3;-webkit-line-clamp:2;max-height:calc(1.3em * 2);margin-top:4px}
   .tpsub{font-size:14px;margin-top:4px}.tpq{font-size:18px;margin:8px 0 0}.tpcode{font-size:22px;margin:4px 0}
   .tpbtns{margin-top:10px}.tpbtns button{min-height:56px;font-size:24px}
@@ -1743,11 +1748,10 @@ function scPick(l){
 function scDlg(kind,data,html){scOpen={kind,data};const i=html.indexOf('<div class="tpbtns">');if(i>0)html=`<div class="tpbody">${html.slice(0,i)}</div>${html.slice(i)}`;$('pDlgBox').innerHTML=html;$('pDlg').classList.remove('hidden');try{if(document.activeElement)document.activeElement.blur()}catch(e){}}
 function scClose(){scOpen=null;$('pDlg').classList.add('hidden');setTimeout(pFocus,60)}
 function scMulti(l){
-  scDlg('multi',l,`<h3><span class="tpwarn">Bucăți multiple</span></h3>
-    <div class="tpbig">${l.qty} buc.</div><div class="tpsku">× ${esc(l.sku)}</div><div class="tpname">${esc(l.prod)}</div>
-    <div class="tpsub">Comanda ${l.nr}${l.loc?` · R${esc(l.loc.c)} A${esc(l.loc.a)}`:''}</div>
-    <p class="tpq">Confirmi că le-ai pus pe toate?</p>
-    <div class="tpbtns"><button class="tpyes" data-dlg="da">Da</button><button class="tpnoB" data-dlg="nu">Nu</button></div>`);
+  scDlg('multi',l,`<div class="tpord"><span>Comanda</span><b>${l.nr}</b></div>
+    <h3 class="tpwh"><span class="tpwarn">Bucăți multiple</span></h3>
+    <div class="tpbig">${l.qty} buc.</div><div class="tpsku">${esc(l.sku)}</div><div class="tpname">${esc(l.prod)}</div>
+    <div class="tpbtns"><button class="tpyes" data-dlg="da">Da</button><button class="tpnoR" data-dlg="nu">Nu</button></div>`);
   pSay(`Comanda ${l.nr}: ${l.qty} bucăți × ${l.sku}. Confirmă.`,'');
   try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}
 }

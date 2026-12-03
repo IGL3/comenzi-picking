@@ -51,8 +51,8 @@ ascuns `pScan` (inputmode none, fără tastatură, refocusat după atingeri/bife
 DataWedge trimite codul ca tastare + Enter; fără Enter, un cod complet (8 sau 12–14 cifre) se ia singur după 450 ms; dacă niciun câmp de text nu e activ,
 tastele rapide sunt prinse la nivel de document. Cod → SKU: EAN-ul liniilor din calup (coloana EAN din export, citită la încărcare în `line.ean`),
 apoi baza `zi/ean`, apoi EAN-urile din listele zilei, apoi SKU scris direct. Se bifează (bifa normală `p`, cu `sc:1`, „· scanat” pe card) prima linie
-neculeasă cu acel SKU (ordinea descrescătoare rând/alveolă). Cantitate 2+ → fereastra „Bucăți multiple … Confirmi că le-ai pus pe toate?” Da = bifează, Nu = nimic
-(Enter de la scaner e ignorat cât e deschisă; Da/Nu lipite jos). Cod necunoscut → poți alege SKU-ul din calup și codul e învățat (src 'scan').
+neculeasă cu acel SKU (ordinea descrescătoare rând/alveolă). Cantitate 2+ → fereastra „Bucăți multiple”: sus chenar închis „Comanda **N**” (cifra mare turcoaz), sub el eticheta galbenă „Bucăți multiple”, apoi „N buc.”, SKU (fără „×”) și denumirea; fără rând/alveolă și fără întrebarea „Confirmi…” (la cererea utilizatorului); Da (verde) = bifează, Nu (roșu plin, `tpnoR`) = nimic
+(Enter de la scaner e ignorat cât e deschisă; Da/Nu jos). Cod necunoscut → poți alege SKU-ul din calup și codul e învățat (src 'scan').
 Calup trimis la facturare → mesaj roșu. Mesaj verde/roșu, bip (WebAudio) și vibrație; linia bifată e derulată în centru și clipește.
 Terminalele: Android 7.1.2, Chrome 101 (nu se mai actualizează); DataWedge: profil pentru com.android.chrome, Keystroke output + Send ENTER key.
 
