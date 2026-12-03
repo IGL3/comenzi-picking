@@ -1901,8 +1901,8 @@ if(window.claude){
     window.__setName=async n=>{const u=auth.currentUser;if(u&&n&&n!==u.displayName){try{await u.updateProfile({displayName:n});team(`Conectat ca ${n}`,true);saveMyName(u)}catch(e){}}};
     // numele conturilor (pentru lista de permisiuni): fiecare își scrie singur numele în zi/nume, unde membrii au voie să scrie
     let names={},namesOff=null;
-    function saveMyName(u){if(!u||!u.displayName)return;const k=u.email.toLowerCase().replace(/\./g,',');if(names[k]&&names[k].n===u.displayName)return;
-      fs.doc(`${ROOT}/zi/nume`).set({tip:'nume',items:{[k]:{n:u.displayName,t:Date.now()}}},{merge:true}).catch(()=>{})}
+    function saveMyName(u){if(!u)return;const n=u.displayName||'',k=u.email.toLowerCase().replace(/\./g,',');if(names[k]&&names[k].n===n)return; // și fără nume: ca administratorul să vadă că s-a conectat
+      fs.doc(`${ROOT}/zi/nume`).set({tip:'nume',items:{[k]:{n,t:Date.now()}}},{merge:true}).catch(()=>{})}
     $('authForm').onsubmit=async e=>{e.preventDefault();const mail=clean($('aMail').value).toLowerCase(),pw=$('aPass').value;$('aGo').disabled=true;
       const prevDay=ls.get('login_day');if(mode!=='reset')ls.set('login_day',today()); // înainte de logare, ca onUser să n-o considere expirată
       try{
@@ -1911,7 +1911,9 @@ if(window.claude){
           const c=await auth.createUserWithEmailAndPassword(mail,pw);await c.user.updateProfile({displayName:nume});await c.user.sendEmailVerification();onUser(c.user)}
         else await auth.signInWithEmailAndPassword(mail,pw);
         if(mode!=='reset'){rememberLogin(mail,pw);ls.set('amb_sel',null);if(amb)renderAmbInv()} // la fiecare logare: inventarul de ambalaje pornește de la ultimul inventar
-      }catch(err){ls.set('login_day',prevDay);aMsg(em(err),'err')}
+      }catch(err){ls.set('login_day',prevDay);
+        if(mode==='up'&&err&&err.code==='auth/email-already-in-use'){setMode('in');$('aMail').value=mail;$('aPass').value='';aMsg(`Există deja un cont cu ${mail} (creat mai demult). Intră cu parola lui; dacă n-o mai știi, apasă „Am uitat parola” și primești pe email un link pentru parolă nouă.`,'err');setTimeout(()=>$('aPass').focus(),50)}
+        else aMsg(em(err),'err')}
       $('aGo').disabled=false};
     // logare o dată pe zi: sesiunea e valabilă doar în ziua în care te-ai logat
     const today=()=>dkey(new Date());
@@ -1958,7 +1960,7 @@ if(window.claude){
     function renderTeam(isAdm){
       if(!members)return;$('c-echipa').textContent=` · ${members.emails.length} ${members.emails.length>1?'persoane':'persoană'}`;$('permCnt').textContent=`· ${members.emails.length} ${members.emails.length>1?'conturi':'cont'}`;
       const nm=m=>(names[akey(m)]||{}).n;
-      $('memBody').innerHTML=`<table class="stack"><thead><tr><th>Nume</th><th>Adresă de email</th><th>Rol</th><th>Permisiuni (Dashboard și Setări le văd toți)</th><th></th></tr></thead><tbody>${members.emails.map(m=>`<tr><td><b>${nm(m)?esc(nm(m)):'<span style="color:var(--mut);font-weight:400">încă nu s-a conectat</span>'}</b></td><td>${esc(m)}</td><td>${members.admini.includes(m)?'administrator':'membru'}</td><td>${members.admini.includes(m)?'<span style="color:var(--mut)">toate (administrator)</span>':ACC.map(([t,lbl])=>{const a=accOf(m);return `<label class="ck" style="margin:2px 12px 2px 0"><input type="checkbox" data-acc="${esc(m)}" data-tab="${t}" ${!a||a.includes(t)||((t==='invp'||t==='inva')&&a.includes('inv'))?'checked':''}${isAdm?'':' disabled'}> ${lbl}</label>`}).join('')}</td><td style="white-space:nowrap">${isAdm&&m!==auth.currentUser.email.toLowerCase()?`<button class="ghost sm" data-adm="${esc(m)}">${members.admini.includes(m)?'Fă-l membru':'Fă-l administrator'}</button> <button class="ghost sm" data-rm="${esc(m)}">Scoate</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+      $('memBody').innerHTML=`<table class="stack"><thead><tr><th>Nume</th><th>Adresă de email</th><th>Rol</th><th>Permisiuni (Dashboard și Setări le văd toți)</th><th></th></tr></thead><tbody>${members.emails.map(m=>`<tr><td><b>${nm(m)?esc(nm(m)):names[akey(m)]?'<span style="color:var(--mut);font-weight:400">conectat, fără nume</span>':'<span style="color:var(--mut);font-weight:400" title="Contul n-a intrat încă în aplicație: fie nu s-a logat, fie n-a confirmat emailul.">încă n-a intrat în aplicație</span>'}</b></td><td>${esc(m)}</td><td>${members.admini.includes(m)?'administrator':'membru'}</td><td>${members.admini.includes(m)?'<span style="color:var(--mut)">toate (administrator)</span>':ACC.map(([t,lbl])=>{const a=accOf(m);return `<label class="ck" style="margin:2px 12px 2px 0"><input type="checkbox" data-acc="${esc(m)}" data-tab="${t}" ${!a||a.includes(t)||((t==='invp'||t==='inva')&&a.includes('inv'))?'checked':''}${isAdm?'':' disabled'}> ${lbl}</label>`}).join('')}</td><td style="white-space:nowrap">${isAdm&&m!==auth.currentUser.email.toLowerCase()?`<button class="ghost sm" data-adm="${esc(m)}">${members.admini.includes(m)?'Fă-l membru':'Fă-l administrator'}</button> <button class="ghost sm" data-rm="${esc(m)}">Scoate</button>`:''}</td></tr>`).join('')}</tbody></table>`;
       const code=ls.get('cod_echipa');
       $('migBox').innerHTML=isAdm&&code?`<div class="confirm" style="margin-top:18px"><span style="flex-basis:100%">Pe acest calculator există date salvate cu vechiul cod de echipă. Le muți în contul echipei (liste, bife, locații)?</span><button id="migGo">Mută datele vechi</button><button class="ghost" id="migNo">Nu, ignoră-le</button></div>`:'';
     }
