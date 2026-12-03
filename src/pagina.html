@@ -218,6 +218,21 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .tpbox button.tpnoB{background:#fff;border-color:#1A1C21;color:#1A1C21}
 .tplist{display:grid;gap:8px;margin-top:12px;text-align:left}
 .tpbox .tplist button{text-align:left;font-size:15px;font-weight:500;min-height:48px;padding:8px 12px;background:#fff;color:#1A1C21;border:2px solid #cfc6b5;line-height:1.3}
+/* fereastra de la scanare încape mereu în ecran (Zebra TC25): cutia e coloană cu înălțime maximă = ecranul, butoanele Da/Nu stau jos fără „sticky”,
+   doar conținutul din mijloc s-ar putea derula; pe ecranele mici totul e mai compact și denumirea are max. 2 rânduri */
+.tpdlg{overflow:hidden;padding:8px}
+.tpbox{display:flex;flex-direction:column;max-height:calc(var(--vh100,100vh) - 16px);padding:14px 14px 12px;box-sizing:border-box}
+.tpbody{flex:1 1 auto;min-height:0;overflow-y:auto}
+.tpbtns{position:static;flex:none;margin:12px 0 0;padding:0;background:none}
+.tpname{max-height:calc(1.35em * 3)}
+.tptxt{font-size:15px;line-height:1.35;margin:8px 0 0}
+@media (max-height:720px){
+  .tpwarn,.tpbad{font-size:21px;padding:3px 12px}.tpbox h3{margin:0 0 4px}
+  .tpbig{font-size:40px;margin:4px 0 0}.tpsku{font-size:19px}
+  .tpname{font-size:15px;line-height:1.3;-webkit-line-clamp:2;max-height:calc(1.3em * 2);margin-top:4px}
+  .tpsub{font-size:14px;margin-top:4px}.tpq{font-size:18px;margin:8px 0 0}.tpcode{font-size:22px;margin:4px 0}
+  .tpbtns{margin-top:10px}.tpbtns button{min-height:56px;font-size:24px}
+}
 .oc-canal{margin-left:auto;font-size:14px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#5a5a62}
 .oc-id{display:block;font-size:16px;margin-top:6px;word-break:break-all}
 .oc-meta{font-size:15px;color:#4a4a52;margin-top:3px;line-height:1.35}.oc-meta b{font-weight:700;color:#1A1C21}
@@ -1723,7 +1738,7 @@ function scPick(l){
   tick('p',k,true,{sc:1});
   pSay(`✓ Comanda ${l.nr}: ${l.qty} × ${l.sku}`,'ok',l.prod);scBeep(true);
 }
-function scDlg(kind,data,html){scOpen={kind,data};$('pDlgBox').innerHTML=html;$('pDlg').classList.remove('hidden');try{if(document.activeElement)document.activeElement.blur()}catch(e){}}
+function scDlg(kind,data,html){scOpen={kind,data};const i=html.indexOf('<div class="tpbtns">');if(i>0)html=`<div class="tpbody">${html.slice(0,i)}</div>${html.slice(i)}`;$('pDlgBox').innerHTML=html;$('pDlg').classList.remove('hidden');try{if(document.activeElement)document.activeElement.blur()}catch(e){}}
 function scClose(){scOpen=null;$('pDlg').classList.add('hidden');setTimeout(pFocus,60)}
 function scMulti(l){
   scDlg('multi',l,`<h3><span class="tpwarn">Bucăți multiple</span></h3>
@@ -1737,7 +1752,7 @@ function scMulti(l){
 function scUnknown(code,b){
   const seen=new Set(),opts=[];for(const l of b.lines)if(!isP(l.nr,l.sku)&&!seen.has(l.sku)){seen.add(l.sku);opts.push(l)}
   scDlg('unk',{code,b},`<h3><span class="tpbad">Cod necunoscut</span></h3><div class="tpcode">${esc(code)}</div>
-    <p class="tpname">Codul nu e în baza de coduri EAN. Dacă știi ce produs e, alege-l din calup și îl țin minte pentru data viitoare:</p>
+    <p class="tptxt">Codul nu e în baza de coduri EAN. Dacă știi ce produs e, alege-l din calup și îl țin minte pentru data viitoare:</p>
     <div class="tplist">${opts.map(l=>`<button data-dlg="sku" data-s="${esc(l.sku)}"><b>${esc(l.sku)}</b> · ${esc(String(l.prod).slice(0,80))}</button>`).join('')||'<p>Toate produsele din calup sunt deja culese.</p>'}</div>
     <div class="tpbtns"><button class="tpnoB" data-dlg="nu">Anulează</button></div>`);
   pSay(`Cod necunoscut: ${code}`,'err');scBeep(false);
