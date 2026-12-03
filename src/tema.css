@@ -41,3 +41,6 @@ tr.short td{background:#f4d9d4!important}
 .acard h2{color:#1A1C21}
 .hz{background:repeating-linear-gradient(135deg,var(--acc) 0 14px,#1A1C21 14px 28px)}
 .auth{background:rgba(26,28,33,.92)}
+
+tr.mp>td{background:#F8EBC0}
+.pcard.mp:not(.done):not(.short){background:#F8EBC0}
