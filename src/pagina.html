@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* mărimea textului aleasă în Setări (per dispozitiv), aplicată înainte de afișare */try{(function(){var z=parseFloat(localStorage.getItem('ui_zoom'))||1,r=document.documentElement.style;if(z!==1)r.zoom=z;r.setProperty('--z',z);r.setProperty('--vh100',innerHeight/z+'px');r.setProperty('--vw100',innerWidth/z+'px')})()}catch(e){}</script>
+<script>/* dacă pornim pe Acasă (sesiune nouă, #acasa sau ultima secțiune = Acasă), marcăm din <head>, ca meniul din stânga să nu apară o clipă la refresh */try{(function(){var d=document.documentElement,h=location.hash,sec=localStorage.getItem('sectiune');d.classList.add('boot');if(h==='#acasa'||h==='#dashboard'||!sessionStorage.getItem('deschis')||!sec||sec==='home')d.classList.add('homed')})()}catch(e){}</script>
 <title>Comenzi și picking</title>
 <!-- iconița aplicației (ecranul de pornire al telefonului, tab-ul browserului) -->
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -145,25 +146,27 @@ td.q.lock{cursor:default}
 .hmenu{display:none}
 /* Acasă: pagina nu se mai derulează deloc (nici „arcul” elastic de pe iPhone, nici rotunjirile de câțiva pixeli) */
 html.homed,html.homed body{overflow:hidden;overscroll-behavior:none}
+html.boot .side,html.boot .side *{transition:none!important}
+html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed #topband{visibility:hidden}
 /* Acasă pe telefon: desenul e fixat pe ecran sub bara de sus, fără derulare */
 @media(max-width:860px){
-  body.homed main.band{padding:0}body.homed #topband{padding:0!important}body.homed #partBar{display:none}
-  body.homed .shell,body.homed .content{min-height:0}
-  body.homed .homeart{position:fixed;left:0;right:0;top:var(--mbh,61px);bottom:0;height:auto;border-radius:0;background:transparent;touch-action:none}
-  body.homed .homeart svg{width:100%;height:100%;max-height:none}
+  html.homed main.band{padding:0}html.homed #topband{padding:0!important}html.homed #partBar{display:none}
+  html.homed .shell,html.homed .content{min-height:0}
+  html.homed .homeart{position:fixed;left:0;right:0;top:var(--mbh,61px);bottom:0;height:auto;border-radius:0;background:transparent;touch-action:none}
+  html.homed .homeart svg{width:100%;height:100%;max-height:none}
 }
 /* Acasă pe desktop: fără fundal, meniul din stânga ascuns sub butonul cu 3 linii, sigla și cercurile pe mijlocul ecranului */
 @media(min-width:861px){
-  body.homed .shell{grid-template-columns:minmax(0,1fr)}
-  body.homed .side{position:fixed;top:0;left:0;bottom:0;width:280px;z-index:45;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
-  body.homed .side.open{transform:none}
-  body.homed .mback.open{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.45)}
-  body.homed main.band{padding:0}body.homed #topband{padding:0!important}body.homed main .wrap{max-width:none}body.homed #partBar{display:none}
-  body.homed .homeart{height:var(--vh100,100vh);border-radius:0;background:transparent}
-  body.homed .homeart svg{width:100%;height:100%;max-height:none}
-  body.homed .hmenu{display:grid;place-items:center;position:fixed;top:18px;left:18px;z-index:40;width:52px;height:48px;padding:0;background:transparent;border:1px solid #3a3d45;border-radius:12px;color:#ECE6DA;cursor:pointer}
-  body.homed .hmenu:hover{border-color:#00D8F2;color:#00D8F2}
-  body.homed .hmenu svg{width:26px;height:26px}
+  html.homed .shell{grid-template-columns:minmax(0,1fr)}
+  html.homed .side{position:fixed;top:0;left:0;bottom:0;width:280px;z-index:45;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  html.homed .side.open{transform:none}
+  html.homed .mback.open{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.45)}
+  html.homed main.band{padding:0}html.homed #topband{padding:0!important}html.homed main .wrap{max-width:none}html.homed #partBar{display:none}
+  html.homed .homeart{height:var(--vh100,100vh);border-radius:0;background:transparent}
+  html.homed .homeart svg{width:100%;height:100%;max-height:none}
+  html.homed .hmenu{display:grid;place-items:center;position:fixed;top:18px;left:18px;z-index:40;width:52px;height:48px;padding:0;background:transparent;border:1px solid #3a3d45;border-radius:12px;color:#ECE6DA;cursor:pointer}
+  html.homed .hmenu:hover{border-color:#00D8F2;color:#00D8F2}
+  html.homed .hmenu svg{width:26px;height:26px}
 }
 .homeart svg{display:block;width:100%;height:auto;max-height:calc(var(--vh100,100vh) - 56px)}
 .homeart .lbl{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
@@ -1499,6 +1502,7 @@ if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din 
 const firstOpen=(()=>{try{if(sessionStorage.getItem('deschis'))return false;sessionStorage.setItem('deschis','1');return true}catch(e){return false}})();
 if(location.hash==='#acasa'||location.hash==='#dashboard'){show('home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 else if(!firstOpen&&tabs.includes(ls.get('sectiune')))show(ls.get('sectiune'));else show('home');
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('boot')));
 // click pe siglă = Acasă + reîncărcarea paginii (ca un refresh); Ctrl/rotița deschid în tab nou
 for(const id of ['brand','brand2'])$(id).addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;e.preventDefault();show('home');
   try{ls.set('sectiune','home');if(location.hash)history.replaceState(null,'',location.pathname+location.search);location.reload()}catch(err){}});
