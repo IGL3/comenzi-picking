@@ -171,15 +171,19 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .homeart svg{display:block;width:100%;height:auto;max-height:calc(var(--vh100,100vh) - 56px)}
 .homeart .lbl{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
 .hn,.hlogo{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
-.hlogo .hring{transition:stroke-width .18s}.hlogo:hover .hring,.hlogo:focus-visible .hring{stroke-width:5;filter:url(#hglow2)}
+.hlogo .hring{transition:stroke-width .18s}@media (hover:hover){.hlogo:hover .hring,.hlogo:focus-visible .hring{stroke-width:5;filter:url(#hglow2)}}
 .hn .hl{stroke:#00D8F2;stroke-opacity:.45;stroke-width:1.6;transition:stroke-opacity .18s,stroke-width .18s}
 .hn .hr{fill:none;stroke:#00D8F2;stroke-width:0;transition:stroke-width .18s}
 .hn .hc{fill:#ECE6DA;transition:fill .18s}
 .hn text{transition:fill .18s}
+/* aprinderea la hover/focus doar pe dispozitive cu mouse: pe ecranele tactile (Zebra, telefon) hover-ul rămânea „lipit” pe ultimul card atins */
+@media (hover:hover){
 .hn:hover .hl,.hn:focus-visible .hl{stroke-opacity:1;stroke-width:3.4;filter:url(#hglow)}
 .hn:hover .hr,.hn:focus-visible .hr{stroke-width:4;filter:url(#hglow2)}
-.hn:hover .hc,.hn:focus-visible .hc,.hn:active .hc{fill:#fff8ea}
+.hn:hover .hc,.hn:focus-visible .hc{fill:#fff8ea}
 .hn:hover text.ht,.hn:focus-visible text.ht{fill:#00D8F2}
+}
+.hn:active .hc{fill:#fff8ea}
 /* taburi fără acces: apar pe Acasă, dar estompate, cu lacăt, și nu se deschid */
 .hn.lock{cursor:not-allowed}
 .hn.lock .hc,.hn.lock:hover .hc,.hn.lock:focus-visible .hc,.hn.lock:active .hc{fill:#2c2f35;stroke:#454850;stroke-width:1.5}
@@ -1678,7 +1682,7 @@ try{document.fonts.ready.then(()=>{if(!$('p-home').classList.contains('hidden'))
 { let hT;const hToast=m=>{const e=$('hToast');e.textContent=m;e.classList.add('show');clearTimeout(hT);hT=setTimeout(()=>e.classList.remove('show'),2600)};
   const go=k=>{if(!canSee(k)){hToast(`Nu ai acces la „${HOME_T[k][0]}”. Cere acces unui administrator.`);return}const b=$('t-'+k);if(b)b.click()};
   const reload=()=>{try{ls.set('sectiune','home');location.reload()}catch(e){}}; // sigla din centru = refresh (rămâne pe Acasă)
-  $('homeArt').addEventListener('click',e=>{if(e.target.closest('.hlogo')){reload();return}const n=e.target.closest('[data-go]');if(n)go(n.dataset.go)});
+  $('homeArt').addEventListener('click',e=>{if(e.target.closest('.hlogo')){reload();return}const n=e.target.closest('[data-go]');if(n){try{n.blur()}catch(x){}go(n.dataset.go)}});
   $('homeArt').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.hlogo')){e.preventDefault();reload();return}const n=e.target.closest&&e.target.closest('[data-go]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(n.dataset.go)}});
 }
 /* ---------- Scanare la Picking (terminale Zebra: DataWedge trimite codul ca tastare + Enter, într-un câmp ascuns) ---------- */
