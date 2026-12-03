@@ -508,7 +508,7 @@ tr.mp>td{background:#F8EBC0}
       <button class="ghost dl" id="dlP">Descarcă Excel</button>
       <button class="ghost dl" id="prP">Printează</button>
     </div>
-    <p class="note" style="margin:0 0 12px">Produsele din fiecare calup sunt ordonate după rând și alveolă (ultimele coloane). Dacă lipsește un produs, ține apăsat pe cantitate (pe telefon, oriunde pe chenar) ca s-o micșorezi: rândul se bifează singur și se face roșu.</p>
+    <p class="note" style="margin:0 0 12px">Produsele din fiecare calup sunt ordonate descrescător după rând și alveolă (ultimele coloane): de la rândul cel mai mare spre cel mai mic. Dacă lipsește un produs, ține apăsat pe cantitate (pe telefon, oriunde pe chenar) ca s-o micșorezi: rândul se bifează singur și se face roșu.</p>
     <div class="scanbar empty hidden" id="pBar">
       <input id="pScan" class="scanhide" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" tabindex="-1" aria-hidden="true">
       <div class="scanmsg hidden" id="pMsg"></div>
@@ -886,7 +886,9 @@ function batches(){
       const ch=os.slice(i,i+n);idx++;
       if(v!=='all'&&v&&String(t)!==v)continue;
       let lines=ch.flatMap(o=>o.lines.map(l=>({...l,nr:o.nr,loc:loc(l.sku)})));
-      lines.sort((a,b)=>(a.loc?0:1)-(b.loc?0:1)||(a.loc&&b.loc?(a.loc.c-b.loc.c)||(a.loc.a-b.loc.a):0)||a.nr-b.nr);
+      // ordine descrescătoare după locație: rândul cel mai mare primul, apoi alveola cea mai mare; fără locație la final
+      const lc=(x,y)=>String(y).localeCompare(String(x),'ro',{numeric:true});
+      lines.sort((a,b)=>(a.loc?0:1)-(b.loc?0:1)||(a.loc&&b.loc?lc(a.loc.c,b.loc.c)||lc(a.loc.a,b.loc.a):0)||a.nr-b.nr);
       out.push({idx,t,from:ch[0].nr,to:ch[ch.length-1].nr,lines});
     }
   });
