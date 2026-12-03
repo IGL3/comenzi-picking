@@ -984,10 +984,11 @@ function renderVerif(){
     return `<div class="bh vbh"><h2>Calup ${b.idx}</h2><span>comenzile ${b.from}–${b.to} · ${A.length} comenzi</span><span class="grow"></span>${st}</div>`};
   const list=BS.filter(b=>!only||prog.s[b.k]).map(b=>({...b,all:b.os,os:only?b.os.filter(o=>!prog.f[o.nr]):b.os})).filter(b=>b.os.length);
   if(!list.length){$('vBody').innerHTML=`<div class="empty">${only?'Nu e nimic de facturat acum.':'Nu sunt comenzi în lista asta.'}</div>`;return}
-  if(isPhone()){$('vBody').innerHTML=list.map(b=>`<div class="batch vb">${head(b)}<div class="pcards">${b.os.map(o=>ocard(o,canF&&!!prog.s[b.k])).join('')}</div></div>`).join('');return}
+  const fall=b=>{const A=b.all||b.os,full=A.every(o=>prog.f[o.nr]);return {full,ck:`<input type="checkbox" data-fall="${esc(b.k)}" ${full?'checked':''}`}};
+  if(isPhone()){$('vBody').innerHTML=list.map(b=>`<div class="batch vb">${head(b)}${canF&&prog.s[b.k]?`<div class="oc-all"><label class="ck">${fall(b).ck}> Toate comenzile din calup facturate</label></div>`:''}<div class="pcards">${b.os.map(o=>ocard(o,canF&&!!prog.s[b.k])).join('')}</div></div>`).join('');return}
   const COLS=[...(canF?['Facturat']:[]),'Canal','Cod fiscal','Id comandă','Nr. crt','Nume client','Cod produs','Comandat','Cules','Denumire produs','Telefon livrare','Nume companie','Nume delegat'],NC=canF?[4,7,8]:[3,6,7];
   $('vBody').innerHTML=list.map(b=>{const sn=!!prog.s[b.k];
-    return `<div class="batch vb">${head(b)}<div class="scroll"><table class="stack"><thead><tr>${COLS.map((h,i)=>`<th class="${NC.includes(i)?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${b.os.map(o=>o.lines.map((l,k)=>{const pk=isP(o.nr,l.sku),q=pq(o.nr,l),sh=pk&&q<l.qty,f=canF&&prog.f[o.nr];
+    return `<div class="batch vb">${head(b)}<div class="scroll"><table class="stack"><thead><tr>${COLS.map((h,i)=>`<th class="${NC.includes(i)?'n':''}">${canF&&i===0&&sn?`<label class="ck" title="Bifează toate comenzile din calup ca facturate">${fall(b).ck} aria-label="Toate comenzile din calup facturate"> Toate</label>`:h}</th>`).join('')}</tr></thead><tbody>${b.os.map(o=>o.lines.map((l,k)=>{const pk=isP(o.nr,l.sku),q=pq(o.nr,l),sh=pk&&q<l.qty,f=canF&&prog.f[o.nr];
       const fc=!canF?'':`<td>${k!==0?'':sn?`<label class="ck" title="${f?esc((f.n||'cineva')+' · '+hhmm(f.t)):'Bifează când e facturată'}"><input type="checkbox" data-k="f" data-key="${o.nr}" ${f?'checked':''} aria-label="Comanda ${o.nr} facturată"></label>`:'<span class="muted" style="font-size:13px;white-space:nowrap">în picking</span>'}</td>`;
       return `<tr data-vnr="${o.nr}" class="${k===0?'fo':''}${f?' done':sh?' short':''}${yel(o)?' mp':''}">${fc}<td>${esc(o.canal)}</td><td>${cfCell(o)}</td><td>${esc(o.id)}</td><td class="nr n">${o.nr}</td><td>${esc(o.client)}</td><td>${esc(l.sku)}</td><td class="n">${l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`}</td><td class="n">${!pk?'<span class="muted">—</span>':q<l.qty?`<span class="qx qbox" title="Cules ${q} din ${l.qty}">${q}${q===0?' · lipsă':''}</span>`:`<b>${q}</b>`}</td><td class="prod">${esc(l.prod)}</td><td style="white-space:nowrap">${esc(o.tel)}</td><td>${esc(o.firma)}</td><td>${esc(o.deleg)}</td></tr>`}).join('')).join('')}</tbody></table></div></div>`}).join('');
 }
@@ -1573,6 +1574,11 @@ $('fBody').addEventListener('click',e=>{const b=e.target.closest('button[data-fo
 $('vBody').addEventListener('click',e=>{if(e.target.closest('button,a,input,label'))return;const c=e.target.closest('.pcard[data-fact]');if(c&&canSee('fact')){const n=c.dataset.fact;tick('f',n,!prog.f[n])}});
 $('vBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-fact]');if(c&&canSee('fact')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('f',c.dataset.fact,!prog.f[c.dataset.fact])}});
 $('vFact').onchange=renderVerif;
+// bifa „Toate” / „Toate comenzile din calup facturate”: tot calupul (și comenzile ascunse de „Doar de facturat”), pentru toți cei cu acces la facturare
+$('vBody').addEventListener('change',e=>{const c=e.target.closest('input[data-fall]');if(!c)return;e.stopPropagation();if(!canSee('fact'))return;
+  const x=sentList().find(y=>y.k===c.dataset.fall);if(!x)return;const st={n:me(),t:Date.now()},f={};
+  for(const o of x.os){if(c.checked){if(!prog.f[o.nr])f[o.nr]=st}else f[o.nr]=null}
+  setProg({f})},true);
 $('fBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-fact]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('f',c.dataset.fact,!prog.f[c.dataset.fact])}});
 $('fBody').addEventListener('change',e=>{const c=e.target.closest('input[data-fall]');if(!c)return;e.stopPropagation();
   const x=sentList().find(y=>y.k===c.dataset.fall);if(!x)return;const st={n:me(),t:Date.now()},f={};
