@@ -28,7 +28,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 .hz{height:10px;background:repeating-linear-gradient(135deg,var(--yel) 0 14px,#17160f 14px 28px)}
 .band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
-.wrap{max-width:1240px;margin:0 auto}
+.wrap{max-width:1240px;margin:0 auto}body.widepg main .wrap,body.widepg #topband .wrap{max-width:1900px}
 h1{font:800 clamp(32px,5vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px;text-wrap:balance}
 h2{font:800 26px/1.1 "Barlow Condensed",sans-serif;margin:0}
 .sub{color:var(--mut);margin:0 0 20px;max-width:70ch}
@@ -347,7 +347,7 @@ td.nr{font:800 20px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
 .miss{color:var(--red);font-weight:600;white-space:nowrap}
 .multi{display:inline-block;background:var(--yel);color:#17160f;font-size:13px;font-weight:600;border-radius:5px;padding:1px 7px;white-space:nowrap}
 tr.grp td{border-top:2px solid var(--ink)}
-@media(min-width:601px){#aBody table{min-width:1000px}#aBody .prod{min-width:360px}#aBody .prod div+div{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}#fBody table{min-width:1250px}#fBody .prod{min-width:320px}#vBody table{min-width:1400px}#vBody .prod{min-width:360px}#vBody td:nth-child(4){white-space:nowrap}}
+@media(min-width:601px){#aBody .prod{min-width:240px}#aBody .prod div+div{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}#fBody table{min-width:1250px}#fBody .prod{min-width:320px}#vBody .prod{min-width:190px;max-width:none;width:36%}#vBody td.vid{white-space:nowrap}#aBody .prod{max-width:none;width:50%}}
 .batch{margin-bottom:26px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .bh{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;padding:12px 14px;background:var(--soft);border-bottom:2px solid var(--ink)}
 .bh span{color:var(--mut)}
@@ -382,6 +382,15 @@ tr.short .ck input{accent-color:#c0261c}
 .bh .bp{margin-left:auto;font-weight:600;color:var(--ink)}
 .hidden{display:none!important}
 .scroll{overflow-x:auto}
+/* Lista comenzi pe ecran îngust: Telefon, Companie, Delegat trec sub numele clientului */
+#vBody .scroll{container-type:inline-size}#vBody .vxtra{display:none;font-size:14px;font-weight:600;line-height:1.35;margin-top:3px;color:var(--mut,#555)}#vBody .vxtra i{font-style:normal;font-weight:500;opacity:.75}
+@container (max-width:1500px){#vBody .vx{display:none}#vBody .vxtra{display:block}#vBody .vnote{white-space:normal}#vBody td.vcl{min-width:150px}}
+#vBody .vnote{white-space:normal}#vBody.vnarrow .vx{display:none}#vBody.vnarrow .vxtra{display:block}#vBody.vnarrow td.vcl{min-width:150px}#vBody.vnarrow2 .vy{display:none}#vBody.vnarrow2 .vxid{display:block}#vBody.vnarrow2 td.vid>.vxid:last-child{margin-top:3px}#vBody .vxid{display:none;white-space:normal}#vBody .vxc{font-size:13px;font-weight:600;color:var(--mut);text-transform:none;margin-bottom:2px}
+@container (max-width:1040px){#vBody .vy{display:none}#vBody .vxid{display:block}#vBody .vxid+.vxid,#vBody td.vid>.vxid:last-child{margin-top:3px}}
+@container (max-width:1150px){#vBody th,#vBody td{padding-left:7px;padding-right:7px}}
+/* bara stânga–dreapta lipită jos pe ecran cât tabelul e la vedere (doar când tabelul nu încape) */
+.batch{overflow:clip}.hsb{position:sticky;bottom:0;z-index:3;overflow-x:auto;overflow-y:hidden;height:16px;background:var(--soft,#e2dccf);border-top:1px solid var(--line)}.hsb>div{height:1px}.hsb{scrollbar-color:#8a8478 transparent}.hsb::-webkit-scrollbar{height:14px}.hsb::-webkit-scrollbar-track{background:transparent}.hsb::-webkit-scrollbar-thumb{background:#8a8478;border-radius:8px;border:3px solid transparent;background-clip:padding-box}.hsb::-webkit-scrollbar-thumb:hover{background-color:#615d55}.hsb.off{display:none}
+.scroll.hsm{scrollbar-width:none}.scroll.hsm::-webkit-scrollbar{display:none}
 @media(max-width:600px){.drop{grid-template-columns:1fr}.locform{grid-template-columns:1fr 1fr}.locform label:first-child{grid-column:1/-1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -991,15 +1000,27 @@ function renderVerif(){
   if(!list.length){$('vBody').innerHTML=`<div class="empty">${only?'Nu e nimic de facturat acum.':'Nu sunt comenzi în lista asta.'}</div>`;return}
   const fall=b=>{const A=b.all||b.os,full=A.every(o=>prog.f[o.nr]);return {full,ck:`<input type="checkbox" data-fall="${esc(b.k)}" ${full?'checked':''}`}};
   if(isPhone()){$('vBody').innerHTML=list.map(b=>`<div class="batch vb">${head(b)}${canF&&prog.s[b.k]?`<div class="oc-all"><label class="ck">${fall(b).ck}> Toate comenzile din calup facturate</label></div>`:''}<div class="pcards">${b.os.map(o=>ocard(o,canF&&!!prog.s[b.k])).join('')}</div></div>`).join('');return}
-  const COLS=[...(canF?['Facturat']:[]),'Canal','Cod fiscal','Id comandă','Nr. crt','Nume client','Cod produs','Comandat','Cules','Denumire produs','Telefon livrare','Nume companie','Nume delegat'],NC=canF?[4,7,8]:[3,6,7];
+  const COLS=[...(canF?['Facturat']:[]),'Canal','Cod fiscal','Id comandă','Nr. crt','Nume client','Cod produs','Comandat','Cules','Denumire produs','Telefon livrare','Nume companie','Nume delegat'],NC=canF?[4,7,8]:[3,6,7],VX=COLS.length-3;
   $('vBody').innerHTML=list.map(b=>{const sn=!!prog.s[b.k];
-    return `<div class="batch vb">${head(b)}<div class="scroll"><table class="stack"><thead><tr>${COLS.map((h,i)=>`<th class="${NC.includes(i)?'n':''}">${canF&&i===0&&sn?`<label class="ck" title="Bifează toate comenzile din calup ca facturate">${fall(b).ck} aria-label="Toate comenzile din calup facturate"> Toate</label>`:h}</th>`).join('')}</tr></thead><tbody>${b.os.map(o=>{const f=canF&&prog.f[o.nr],n=o.lines.length,shO=o.lines.some(l=>isP(o.nr,l.sku)&&pq(o.nr,l)<l.qty),cl=`${f?' done':shO?' short':''}${yel(o)?' mp':''}`,R=`class="amid" rowspan="${n}"`;
+    return `<div class="batch vb">${head(b)}<div class="scroll"><table class="stack"><thead><tr>${COLS.map((h,i)=>`<th class="${NC.includes(i)?'n':''}${i>=VX?' vx':''}${h==='Canal'||h==='Cod fiscal'?' vy':''}">${canF&&i===0&&sn?`<label class="ck" title="Bifează toate comenzile din calup ca facturate">${fall(b).ck} aria-label="Toate comenzile din calup facturate"> Toate</label>`:h}</th>`).join('')}</tr></thead><tbody>${b.os.map(o=>{const f=canF&&prog.f[o.nr],n=o.lines.length,shO=o.lines.some(l=>isP(o.nr,l.sku)&&pq(o.nr,l)<l.qty),cl=`${f?' done':shO?' short':''}${yel(o)?' mp':''}`,R=`class="amid" rowspan="${n}"`;
       // câte un rând pe produs; datele comenzii o singură dată, centrate pe verticală (ca la Ambalare)
       return o.lines.map((l,k)=>{const pk=isP(o.nr,l.sku),q=pq(o.nr,l);
       const fc=!canF||k?'':`<td ${R}>${sn?`<label class="ck" title="${f?esc((f.n||'cineva')+' · '+hhmm(f.t)):'Bifează când e facturată'}"><input type="checkbox" data-k="f" data-key="${o.nr}" ${f?'checked':''} aria-label="Comanda ${o.nr} facturată"></label>`:'<span class="muted" style="font-size:13px;white-space:nowrap">în picking</span>'}</td>`;
-      return `<tr data-vnr="${o.nr}" class="${k?'asub':'fo'}${cl}">${fc}${k?'':`<td ${R}>${esc(o.canal)}</td><td ${R}>${cfCell(o)}</td><td ${R}>${esc(o.id)}</td><td class="nr n amid" rowspan="${n}">${o.nr}</td><td ${R}>${esc(o.client)}</td>`}<td>${esc(l.sku)}</td><td class="n">${l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`}</td><td class="n">${!pk?'<span class="muted">—</span>':q<l.qty?`<span class="qx qbox" title="Cules ${q} din ${l.qty}">${q}${q===0?' · lipsă':''}</span>`:`<b>${q}</b>`}</td><td class="prod">${esc(l.prod)}</td>${k?'':`<td ${R} style="white-space:nowrap">${esc(o.tel)}</td><td ${R}>${esc(o.firma)}</td><td ${R}>${esc(o.deleg)}</td>`}</tr>`}).join('')}).join('')}</tbody></table></div></div>`}).join('');
+      return `<tr data-vnr="${o.nr}" class="${k?'asub':'fo'}${cl}">${fc}${k?'':`<td class="amid vy" rowspan="${n}">${esc(o.canal)}</td><td class="amid vy" rowspan="${n}">${cfCell(o)}</td><td class="amid vid" rowspan="${n}"><div class="vxid vxc">${esc(o.canal)}</div>${esc(o.id)}${o.cf?`<div class="vxid"><span class="vxc">CF </span>${cfCell(o)}</div>`:''}</td><td class="nr n amid" rowspan="${n}">${o.nr}</td><td class="amid vcl" rowspan="${n}">${esc(o.client)}${o.tel||o.firma||o.deleg?`<div class="vxtra">${o.tel?`<div>☎ ${esc(o.tel)}</div>`:''}${o.firma?`<div><i>Companie:</i> ${esc(o.firma)}</div>`:''}${o.deleg?`<div><i>Delegat:</i> ${esc(o.deleg)}</div>`:''}</div>`:''}</td>`}<td>${esc(l.sku)}</td><td class="n">${l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`}</td><td class="n">${!pk?'<span class="muted">—</span>':q<l.qty?`<span class="qx qbox" title="Cules ${q} din ${l.qty}">${q}${q===0?' · lipsă':''}</span>`:`<b>${q}</b>`}</td><td class="prod">${esc(l.prod)}</td>${k?'':`<td class="amid vx" rowspan="${n}" style="white-space:nowrap">${esc(o.tel)}</td><td class="amid vx" rowspan="${n}">${esc(o.firma)}</td><td class="amid vx" rowspan="${n}">${esc(o.deleg)}</td>`}</tr>`}).join('')}).join('')}</tbody></table></div><div class="hsb off"><div></div></div></div>`}).join('');hsbSync('vBody');
 }
 const bkey=b=>`${b.from}-${b.to}`;
+/* bara de derulare stânga–dreapta lipită jos pe ecran: oglindește .scroll-ul de dinaintea ei */
+function hsbSync(id){const B=$(id);if(!B)return;
+  // Lista comenzi: dacă un calup tot nu încape cu toate coloanele, toate calupurile trec pe varianta strânsă (Telefon/Companie/Delegat sub client)
+  // și dacă tot nu încape, Canalul și Codul fiscal trec la Id comandă
+  if(id==='vBody'&&B.offsetParent){B.classList.remove('vnarrow','vnarrow2');const over=()=>[...B.querySelectorAll('.scroll')].some(s=>s.scrollWidth>s.clientWidth+1),shown=c=>{const th=B.querySelector('th.'+c);return th&&getComputedStyle(th).display!=='none'};
+    if(over()&&shown('vx'))B.classList.add('vnarrow');if(over()&&shown('vy'))B.classList.add('vnarrow2')}
+  B.querySelectorAll('.hsb').forEach(h=>{const s=h.previousElementSibling;if(!s||!s.classList.contains('scroll'))return;
+  const fit=()=>{const over=s.scrollWidth>s.clientWidth+1;h.classList.toggle('off',!over);s.classList.toggle('hsm',over);if(over){h.firstElementChild.style.width=s.scrollWidth+'px';h.scrollLeft=s.scrollLeft}};
+  if(!h._on){h._on=1;h.addEventListener('scroll',()=>{if(s.scrollLeft!==h.scrollLeft)s.scrollLeft=h.scrollLeft});s.addEventListener('scroll',()=>{if(h.scrollLeft!==s.scrollLeft)h.scrollLeft=s.scrollLeft});
+    if(window.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe(s);if(s.firstElementChild)ro.observe(s.firstElementChild)}}
+  fit()})}
+let hsbT=0;addEventListener('resize',()=>{clearTimeout(hsbT);hsbT=setTimeout(()=>{hsbSync('vBody');hsbSync('aBody')},150)});
 const pq=(nr,l)=>{const x=prog.q[nr+'_'+l.sku];return x&&x.q!=null?x.q:l.qty};
 function qcell(l,lock){
   const key=l.nr+'_'+l.sku,q=pq(l.nr,l);
@@ -1122,7 +1143,7 @@ function renderAmb(){
     ${o.lines.map(l=>{const q=pq(o.nr,l);return `<div class="pc-line"><span class="pc-q">${q<l.qty?`<span class="qx">${q} <s>${l.qty}</s></span>`:q>=2?`<span class="qb">${q}</span>`:`<b>${q}</b>`}</span><span class="pc-x"> × </span><span class="pc-sku">${esc(l.sku)}</span> <span class="pc-name">${esc(l.prod)}</span></div>`}).join('')}
     ${sh?'<div class="pc-who" style="color:#c0261c">Atenție: are produse lipsă</div>':''}${v?`<div class="pc-who">✓ Ambalată de ${esc(v.n||'cineva')} · ${hhmm(v.t)}</div>`:''}</div>`}).join('')}</div>`;return}
   $('aBody').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>${isAdmin?`<label class="ck" title="Bifează toate comenzile din listă"><input type="checkbox" id="aAllCk" ${allOn?'checked':''} aria-label="Toate comenzile trimise"> Toate</label>`:'Trimis'}</th><th class="n">Nr.</th><th>Id comandă</th><th>Nume client</th><th>Produse</th><th>Denumire produse</th></tr></thead><tbody>${L.map(o=>{const cl=`${isA(o)?' done':''}${yel(o)?' mp':''}`,n=o.lines.length; // câte un rând pe produs (cantitate × cod în dreptul denumirii); bifa, Nr., Id și clientul o singură dată, pe mijlocul comenzii
-    return o.lines.map((l,k)=>{const q=pq(o.nr,l);return `<tr class="${k?'asub':'fo'}${cl}">${k?'':`<td class="amid" rowspan="${n}">${ck('a',o.nr,prog.a[o.nr],'Comanda '+o.nr+' ambalată și trimisă')}</td><td class="nr n amid" rowspan="${n}">${o.nr}</td><td class="amid" rowspan="${n}" style="white-space:nowrap">${esc(o.id)}</td><td class="amid" rowspan="${n}">${esc(o.client)}${o.tel?`<div class="a-tel">${esc(o.tel)}</div>`:''}</td>`}<td style="white-space:nowrap">${q>=2?`<span class="qb">${q}</span>`:`<b>${q}</b>`} × ${esc(l.sku)}${q<l.qty?` <span class="qx">(din ${l.qty}${q===0?', lipsă':''})</span>`:''}</td><td class="prod">${esc(l.prod)}</td></tr>`}).join('')}).join('')}</tbody></table></div>`;
+    return o.lines.map((l,k)=>{const q=pq(o.nr,l);return `<tr class="${k?'asub':'fo'}${cl}">${k?'':`<td class="amid" rowspan="${n}">${ck('a',o.nr,prog.a[o.nr],'Comanda '+o.nr+' ambalată și trimisă')}</td><td class="nr n amid" rowspan="${n}">${o.nr}</td><td class="amid" rowspan="${n}" style="white-space:nowrap">${esc(o.id)}</td><td class="amid" rowspan="${n}">${esc(o.client)}${o.tel?`<div class="a-tel">${esc(o.tel)}</div>`:''}</td>`}<td style="white-space:nowrap">${q>=2?`<span class="qb">${q}</span>`:`<b>${q}</b>`} × ${esc(l.sku)}${q<l.qty?` <span class="qx">(din ${l.qty}${q===0?', lipsă':''})</span>`:''}</td><td class="prod">${esc(l.prod)}</td></tr>`}).join('')}).join('')}</tbody></table></div><div class="hsb off"><div></div></div>`;hsbSync('aBody');
 }
 function sentList(){return Object.entries(prog.s).filter(([,v])=>v).map(([k,v])=>{const [from,to]=k.split('-').map(Number);return {k,from,to,...v,os:orders.filter(o=>o.nr>=from&&o.nr<=to)}}).filter(x=>x.os.length).sort((a,b)=>a.from-b.from)}
 let openF=null;
@@ -1563,7 +1584,7 @@ function applyAccess(list){
   $('eanBox').classList.toggle('hidden',!isAdmin); // lista de coduri EAN: doar administratorii (în Setări)
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
-function show(t){if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
+function show(t){if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{show(x);if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
