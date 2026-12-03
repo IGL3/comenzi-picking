@@ -79,6 +79,7 @@ input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:2
 .bhead h2{margin:0}.bhead span{color:var(--mut)}.bhead .bp{margin-left:auto;font-weight:600;color:var(--ink)}
 .bhead .arr{font-size:20px;transition:transform .15s}.batch.open .bhead .arr{transform:rotate(90deg)}
 .batch.open .bhead{border-bottom:2px solid var(--ink)}
+.vbh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.vbh .grow{flex:1}.batch.vb{margin-bottom:22px}#vFactL.hidden{display:none}
 /* pagina unui calup la Picking */
 #p-pick.bview #pickDay,#p-pick.bview .pnote{display:none}
 .bvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}.bvbar #pBInfo{color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
@@ -456,7 +457,7 @@ tr.mp>td{background:#F8EBC0}
   <button role="tab" id="t-dash" aria-selected="false">Dashboard<span class="cnt" id="c-dash"></span></button>
   <button role="tab" id="t-verif" aria-selected="true">Lista comenzi<span class="cnt" id="c-verif"></span></button>
   <button role="tab" id="t-pick" aria-selected="false">Picking<span class="cnt" id="c-pick"></span></button>
-  <button role="tab" id="t-fact" aria-selected="false">Facturare<span class="cnt" id="c-fact"></span></button>
+  <button role="tab" id="t-fact" aria-selected="false" class="hidden">Facturare<span class="cnt" id="c-fact"></span></button>
   <button role="tab" id="t-amb" aria-selected="false">Ambalare<span class="cnt" id="c-amb"></span></button>
   <button role="tab" id="t-fbe" aria-selected="false">FBE<span class="cnt" id="c-fbe"></span></button>
   <button role="tab" id="t-inv" aria-selected="false">Inventar<span class="cnt" id="c-inv"></span></button>
@@ -504,7 +505,7 @@ tr.mp>td{background:#F8EBC0}
   </div>
   <div class="confirm hidden" id="repl"><span id="replTxt" style="flex-basis:100%"></span><button id="replAdd">Adaugă în continuare</button><button class="ghost" id="replYes">Înlocuiește lista</button><button class="ghost" id="replNo">Anulează</button></div>
     </div>
-    <div class="bar"><span class="grow" id="vInfo"></span>
+    <div class="bar"><label class="ck" id="vFactL"><input type="checkbox" id="vFact"> Doar de facturat</label><span class="grow" id="vInfo"></span>
       <button class="ghost dl" id="dlV">Descarcă Excel</button>
       <button class="ghost dl" id="prV">Printează</button></div>
     <div id="vBody"></div>
@@ -959,22 +960,36 @@ function ocard(o,fact){
   const f=fact&&prog.f[o.nr],sh=o.lines.some(l=>pq(o.nr,l)<l.qty),mp=yel(o);
   const cls=`pcard${mp?' mp':''}${fact?(f?' done':sh?' short':''):' lock'}`;
   const att=fact?`data-ford="${o.nr}" data-fact="${o.nr}" role="button" tabindex="0" aria-pressed="${!!f}"`:'';
-  const extra=fact?'':[o.firma&&o.firma!==o.client?`<div class="oc-meta">Companie: <b>${esc(o.firma)}</b></div>`:'',o.deleg&&o.deleg!==o.client?`<div class="oc-meta">Delegat: <b>${esc(o.deleg)}</b></div>`:'',clean(o.cf)?`<div class="oc-cf">Cod fiscal: ${cfCell(o)}</div>`:''].join('');
+  const extra=[o.firma&&o.firma!==o.client?`<div class="oc-meta">Companie: <b>${esc(o.firma)}</b></div>`:'',o.deleg&&o.deleg!==o.client?`<div class="oc-meta">Delegat: <b>${esc(o.deleg)}</b></div>`:'',clean(o.cf)?`<div class="oc-cf">Cod fiscal: ${cfCell(o)}</div>`:''].join('');
   const lines=o.lines.map(l=>{const q=pq(o.nr,l);return `<div class="pc-line"><span class="pc-q">${qH(l.qty)}</span><span class="pc-x"> × </span><span class="pc-sku">${esc(l.sku)}</span>${fact?(q<l.qty?` <span class="oc-cul">cules <span class="qx qbox" title="Cules ${q} din ${l.qty}">${q}${q===0?' · lipsă':''}</span></span>`:''):''} <span class="pc-name">${esc(l.prod)}</span></div>`}).join('');
-  return `<div class="${cls}" ${att}>
+  return `<div class="${cls}" data-vnr="${o.nr}" ${att}>
     <div class="pc-row"><span class="pc-nr">${o.nr}</span>${f?'<span class="chip green">Facturată</span>':''}<span class="oc-canal">${esc(o.canal)}</span></div>
     <span class="pc-sku oc-id">${esc(o.id)}</span>
     <div class="pc-name" style="margin-top:4px">${esc(o.client)}</div>${o.tel?`<div class="pc-tel">☎ ${esc(o.tel)}</div>`:''}${extra}
     ${lines}${fact&&sh?'<div class="pc-who" style="color:#c0261c">Atenție: are produse culese cu cantitate mai mică</div>':''}${f?`<div class="pc-who">✓ Facturată de ${esc(f.n||'cineva')} · ${hhmm(f.t)}</div>`:''}</div>`;
 }
 const verifRows=()=>vis().flatMap(o=>o.lines.map((l,k)=>({o,l,k})));
+/* Lista comenzi pe calupuri, cu facturarea inclusă (fostul tab „Facturare”): coloana Facturat apare celor cu acces „Facturare”
+   și se poate bifa doar la calupurile trimise de la Picking; coloana Cules arată ce s-a cules (roșu = lipsă, — = încă nu) */
+function verifBatches(){const O=vis();return batches().map(b=>({...b,k:bkey(b),os:O.filter(o=>o.nr>=b.from&&o.nr<=b.to&&(o.t||0)===b.t)})).filter(b=>b.os.length)}
 function renderVerif(){
+  const canF=canSee('fact');$('vFactL').classList.toggle('hidden',!canF);
   if(!orders.length){$('vBody').innerHTML=EMPTY;$('vInfo').textContent='';return}
-  const O=vis(),multi=O.filter(yel).length;
-  $('vInfo').textContent=`${O.length} comenzi sortate după canal`+(multi?` · ${multi} cu 2+ bucăți (evidențiate cu galben)`:'');
-  if(isPhone()){$('vBody').innerHTML=O.length?`<div class="pcards">${O.map(o=>ocard(o,false)).join('')}</div>`:'<div class="empty">Nu sunt comenzi în lista asta.</div>';return}
-  const rows=verifRows();
-  $('vBody').innerHTML=rows.length?`<div class="scroll"><table class="stack"><thead><tr>${VCOLS.map((h,i)=>`<th class="${i===3||i===6?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(({o,l,k})=>`<tr class="${k===0&&o.nr>1?'grp':''}${hl(o)?' mlt':''}${yel(o)?' mp':''}"><td>${esc(o.canal)}</td><td>${cfCell(o)}</td><td>${esc(o.id)}</td><td class="nr n">${o.nr}</td><td>${esc(o.client)}</td><td>${esc(l.sku)}</td><td class="n">${l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`}</td><td class="prod">${esc(l.prod)}</td><td style="white-space:nowrap">${esc(o.tel)}</td><td>${esc(o.firma)}</td><td>${esc(o.deleg)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Nu sunt comenzi în lista asta.</div>';
+  const O=vis(),only=canF&&$('vFact').checked,BS=verifBatches();
+  const sent=BS.filter(b=>prog.s[b.k]),nO=sent.reduce((a,b)=>a+b.os.length,0),nF=sent.reduce((a,b)=>a+b.os.filter(o=>prog.f[o.nr]).length,0);
+  $('vInfo').textContent=`${O.length} comenzi · ${BS.length} ${BS.length===1?'calup':'calupuri'}`+(canF&&sent.length?` · facturate ${nF}/${nO} din calupurile trimise`:'');
+  if(canF)$('c-verif').textContent=`${O.length} comenzi`+(nO-nF?` · ${nO-nF} de facturat`:'');
+  const head=b=>{const A=b.all||b.os,s2=prog.s[b.k],fd=A.filter(o=>prog.f[o.nr]).length,ln=b.lines.length,pd=b.lines.filter(l=>isP(l.nr,l.sku)).length;
+    const st=!s2?`<span class="chip">În picking · ${pd}/${ln} linii culese</span>`:!canF?`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span>`:fd===A.length?'<span class="chip green">Facturat complet</span>':`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span> <span class="chip">${fd}/${A.length} facturate</span>`;
+    return `<div class="bh vbh"><h2>Calup ${b.idx}</h2><span>comenzile ${b.from}–${b.to} · ${A.length} comenzi</span><span class="grow"></span>${st}</div>`};
+  const list=BS.filter(b=>!only||prog.s[b.k]).map(b=>({...b,all:b.os,os:only?b.os.filter(o=>!prog.f[o.nr]):b.os})).filter(b=>b.os.length);
+  if(!list.length){$('vBody').innerHTML=`<div class="empty">${only?'Nu e nimic de facturat acum.':'Nu sunt comenzi în lista asta.'}</div>`;return}
+  if(isPhone()){$('vBody').innerHTML=list.map(b=>`<div class="batch vb">${head(b)}<div class="pcards">${b.os.map(o=>ocard(o,canF&&!!prog.s[b.k])).join('')}</div></div>`).join('');return}
+  const COLS=[...(canF?['Facturat']:[]),'Canal','Cod fiscal','Id comandă','Nr. crt','Nume client','Cod produs','Comandat','Cules','Denumire produs','Telefon livrare','Nume companie','Nume delegat'],NC=canF?[4,7,8]:[3,6,7];
+  $('vBody').innerHTML=list.map(b=>{const sn=!!prog.s[b.k];
+    return `<div class="batch vb">${head(b)}<div class="scroll"><table class="stack"><thead><tr>${COLS.map((h,i)=>`<th class="${NC.includes(i)?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${b.os.map(o=>o.lines.map((l,k)=>{const pk=isP(o.nr,l.sku),q=pq(o.nr,l),sh=pk&&q<l.qty,f=canF&&prog.f[o.nr];
+      const fc=!canF?'':`<td>${k!==0?'':sn?`<label class="ck" title="${f?esc((f.n||'cineva')+' · '+hhmm(f.t)):'Bifează când e facturată'}"><input type="checkbox" data-k="f" data-key="${o.nr}" ${f?'checked':''} aria-label="Comanda ${o.nr} facturată"></label>`:'<span class="muted" style="font-size:13px;white-space:nowrap">în picking</span>'}</td>`;
+      return `<tr data-vnr="${o.nr}" class="${k===0?'fo':''}${f?' done':sh?' short':''}${yel(o)?' mp':''}">${fc}<td>${esc(o.canal)}</td><td>${cfCell(o)}</td><td>${esc(o.id)}</td><td class="nr n">${o.nr}</td><td>${esc(o.client)}</td><td>${esc(l.sku)}</td><td class="n">${l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`}</td><td class="n">${!pk?'<span class="muted">—</span>':q<l.qty?`<span class="qx qbox" title="Cules ${q} din ${l.qty}">${q}${q===0?' · lipsă':''}</span>`:`<b>${q}</b>`}</td><td class="prod">${esc(l.prod)}</td><td style="white-space:nowrap">${esc(o.tel)}</td><td>${esc(o.firma)}</td><td>${esc(o.deleg)}</td></tr>`}).join('')).join('')}</tbody></table></div></div>`}).join('');
 }
 const bkey=b=>`${b.from}-${b.to}`;
 const pq=(nr,l)=>{const x=prog.q[nr+'_'+l.sku];return x&&x.q!=null?x.q:l.qty};
@@ -1524,14 +1539,14 @@ function menu(o){const was=$('side').classList.contains('open');$('side').classL
 syncTitle();
 $('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('hMenu').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare'],['amb','Ambalare'],['fbe','FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse']];
+const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare (în Lista comenzi)'],['amb','Ambalare'],['fbe','FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse']];
 let isAdmin=true;
 var allowed=null; // (var + function: folosite și de invSub, care rulează mai sus în fișier) null = toate; altfel Set cu secțiunile permise (Dashboard și Setări sunt mereu permise)
 // Inventar are acces separat pe subsecțiuni (invp = produse, inva = ambalaje); vechea cheie „inv” = amândouă
-function canSee(t){return t==='home'||t==='dash'||t==='setari'||!allowed||allowed.has(t)||((t==='invp'||t==='inva')&&allowed.has('inv'))||(t==='inv'&&(allowed.has('invp')||allowed.has('inva')))}
+function canSee(t){return t==='home'||t==='dash'||t==='setari'||!allowed||allowed.has(t)||(t==='verif'&&allowed.has('fact'))||((t==='invp'||t==='inva')&&allowed.has('inv'))||(t==='inv'&&(allowed.has('invp')||allowed.has('inva')))}
 function applyAccess(list){
   allowed=list?new Set(list):null;
-  for(const t of tabs)$('t-'+t).classList.toggle('hidden',!canSee(t));
+  for(const t of tabs)$('t-'+t).classList.toggle('hidden',!canSee(t)||t==='fact'); // Facturare e acum în Lista comenzi
   $('st-prod').classList.toggle('hidden',!canSee('invp'));$('st-amb').classList.toggle('hidden',!canSee('inva'));
   $('st-prod').parentElement.classList.toggle('hidden',!(canSee('invp')&&canSee('inva'))); // cu o singură subsecțiune, butoanele nu mai au rost
   invSub(ls.get('inv_sub')==='amb'?'amb':'prod');
@@ -1539,7 +1554,7 @@ function applyAccess(list){
   $('eanBox').classList.toggle('hidden',!isAdmin); // lista de coduri EAN: doar administratorii (în Setări)
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
-function show(t){if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
+function show(t){if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{show(x);if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
@@ -1555,6 +1570,9 @@ $('bsize').onchange=()=>{if(store&&meta)merge(store.col('zi').doc('meta'),{bsize
 $('pHide').onchange=renderPick;$('fHide').onchange=renderFact;
 $('fBody').addEventListener('click',e=>{const b=e.target.closest('button[data-fopen]');if(b){openF=openF===b.dataset.fopen?null:b.dataset.fopen;renderFact();return}
   if(e.target.closest('button,a,input,label'))return;const c=e.target.closest('.pcard[data-fact]');if(c){const n=c.dataset.fact;tick('f',n,!prog.f[n])}});
+$('vBody').addEventListener('click',e=>{if(e.target.closest('button,a,input,label'))return;const c=e.target.closest('.pcard[data-fact]');if(c&&canSee('fact')){const n=c.dataset.fact;tick('f',n,!prog.f[n])}});
+$('vBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-fact]');if(c&&canSee('fact')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('f',c.dataset.fact,!prog.f[c.dataset.fact])}});
+$('vFact').onchange=renderVerif;
 $('fBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-fact]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('f',c.dataset.fact,!prog.f[c.dataset.fact])}});
 $('fBody').addEventListener('change',e=>{const c=e.target.closest('input[data-fall]');if(!c)return;e.stopPropagation();
   const x=sentList().find(y=>y.k===c.dataset.fall);if(!x)return;const st={n:me(),t:Date.now()},f={};
@@ -1567,13 +1585,13 @@ function goProb(){
   const PB=orders.filter(o=>o.lines.some(l=>pq(o.nr,l)<l.qty)).sort((a,b)=>a.nr-b.nr);if(!PB.length)return;
   probI=(probI+1)%PB.length;const o=PB[probI],x=sentList().find(x=>o.nr>=x.from&&o.nr<=x.to);
   let sel,where;
-  if(x&&canSee('fact')){openF=x.k;if($('fHide').checked&&prog.f[o.nr])$('fHide').checked=false;show('fact');renderFact();sel=`#fBody [data-ford="${o.nr}"]`;where='fact'}
+  if(x&&canSee('fact')){show('verif');if($('vFact').checked&&prog.f[o.nr])$('vFact').checked=false;renderVerif();sel=`#vBody [data-vnr="${o.nr}"]`;where='fact'}
   else if(canSee('pick')){const b=batches().find(b=>b.lines.some(l=>l.nr===o.nr));if(b)setOpenB(bkey(b));if($('pHide')&&$('pHide').checked)$('pHide').checked=false;show('pick');renderPick();sel=`#pBody [data-lnr="${o.nr}"]`;where='pick'}
   else return;
   requestAnimationFrame(()=>{const els=[...document.querySelectorAll(sel)];if(!els.length)return;
     els[0].scrollIntoView({behavior:'smooth',block:'center'});
     for(const el of els){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
-    const m=where==='fact'?$('fInfo'):null;if(m&&PB.length>1)m.textContent=m.textContent.replace(/ · comanda cu probleme .*$/,'')+` · comanda cu probleme ${probI+1} din ${PB.length}`;
+    const m=where==='fact'?$('vInfo'):null;if(m&&PB.length>1)m.textContent=m.textContent.replace(/ · comanda cu probleme .*$/,'')+` · comanda cu probleme ${probI+1} din ${PB.length}`;
   });
 }
 $('dBody').addEventListener('click',goDash);
@@ -1635,7 +1653,7 @@ const HOME_T={dash:['Dashboard','<path d="M8 44a24 24 0 0 1 48 0"/><path d="M32 
 const LOGO_URL='__LOGO__';
 function renderHome(){
   const box=$('homeArt');if(!box)return;
-  const keys=['dash','verif','pick','fact','amb','fbe','inv','ret','loc']; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
+  const keys=['dash','verif','pick','amb','fbe','inv','ret','loc']; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
   const PH=(box.clientWidth||document.documentElement.clientWidth)<700;
   const others=keys.filter(k=>k!=='dash'),M=16,G=10,TW=(390-2*M-G)/2,rows=Math.ceil(others.length/2);
   // telefon: desenul ia exact înălțimea ecranului (sub bara de sus), iar sigla și cardurile se micșorează ca să încapă totul fără derulare
@@ -1678,17 +1696,17 @@ function renderHome(){
   const lockB=(cx,cy,r)=>`<g class="hlk"><circle cx="${cx}" cy="${cy}" r="${r}"/><g transform="translate(${cx-r*.62} ${cy-r*.66}) scale(${r*1.24/24})"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></g>`;
   if(!PH){
     // poziții egale pe un cerc turtit: Dashboard sus, apoi dreapta în sensul acelor și stânga invers
-    const n=keys.length,rest=keys.filter(k=>k!=='dash'),nl=Math.ceil(rest.length/2),pos={};
+    const n=keys.length,rest=keys.filter(k=>k!=='dash'),nl=Math.ceil(rest.length/2),pos={},RY=n%2?372:336; // cu număr par de taburi unul stă jos: orbita e mai joasă ca să-i încapă eticheta
     let p0=0;if(keys.includes('dash'))pos.dash=p0++;
     rest.slice(0,nl).forEach((k,i)=>pos[k]=(n-1-i+n)%n);rest.slice(nl).forEach((k,i)=>pos[k]=p0+i);
-    o+=`<ellipse cx="800" cy="500" rx="520" ry="372" fill="none" stroke="#00D8F2" stroke-width="1.2" stroke-dasharray="2 10" opacity=".35"/>`;
+    o+=`<ellipse cx="800" cy="500" rx="520" ry="${RY}" fill="none" stroke="#00D8F2" stroke-width="1.2" stroke-dasharray="2 10" opacity=".35"/>`;
     // sigla
     o+=`<g class="hlogo" role="button" tabindex="0" aria-label="Reîncarcă aplicația"><circle class="hring" cx="800" cy="500" r="${C.r+12}" fill="#1A1C21" stroke="#00D8F2" stroke-width="2.5" filter="url(#hglow)"/><image href="${LOGO_URL}" x="${800-C.r*.86}" y="${500-C.r*.86}" width="${C.r*1.72}" height="${C.r*1.72}" filter="url(#hlogo)"/></g>
       <circle cx="800" cy="500" r="${C.r+24}" fill="none" stroke="#ECE6DA" stroke-width="1.5" stroke-dasharray="3 9" opacity=".35"><animateTransform attributeName="transform" type="rotate" from="0 800 500" to="360 800 500" dur="40s" repeatCount="indefinite"/></circle>
       <circle cx="800" cy="500" r="${C.r+36}" fill="none" stroke="#00D8F2" stroke-width="1" stroke-dasharray="40 14 4 14" opacity=".5"><animateTransform attributeName="transform" type="rotate" from="360 800 500" to="0 800 500" dur="60s" repeatCount="indefinite"/></circle>
 `;
     const HR=72;
-    keys.forEach((k,i)=>{const a=(-90+pos[k]*360/n)*Math.PI/180,x=Math.round(800+520*Math.cos(a)),y=Math.round(500+372*Math.sin(a));
+    keys.forEach((k,i)=>{const a=(-90+pos[k]*360/n)*Math.PI/180,x=Math.round(800+520*Math.cos(a)),y=Math.round(500+RY*Math.sin(a));
       const dx=x-800,dy=y-500,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,x1=800+ux*(C.r+18),y1=500+uy*(C.r+18),x2=x-ux*(HR+8),y2=y-uy*(HR+8);
       const path=`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
       const ok=canSee(k);
@@ -1716,10 +1734,11 @@ function renderHome(){
       <path d="M195 ${C.y+C.r+30}V${top}" stroke="#00D8F2" stroke-width="2" stroke-dasharray="2 40" opacity=".9"><animate attributeName="stroke-dashoffset" from="0" to="-84" dur="2.2s" repeatCount="indefinite"/></path>
       ${rows?`<path d="M195 ${top+DH}V${last}" stroke="#00D8F2" stroke-width="1.2" opacity=".45" stroke-dasharray="3 5"/>`:''}`;
     if(DH){const cy=dy+DH/2;o+=node('dash',card(M,dy,390-2*M,DH,badge('dash',M+42*kd,cy,24*kd,.62*kd)+`<text class="lbl ht" data-max="${390-2*M-90*kd-40}" x="${M+82*kd}" y="${cy+8*kdf}" font-size="${24*kdf}" fill="#1A1C21">Dashboard</text><path d="M${390-M-34} ${cy-8*kd}l${8*kd} ${8*kd}-${8*kd} ${8*kd}" fill="none" stroke="#1A1C21" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`))}
-    others.forEach((kk,i)=>{const c=i%2,row=Math.floor(i/2),x=M+c*(TW+G),y=Y0+row*(TH+G),cy=y+TH/2,nm=HOME_T[kk][0],w=nm.split(' '),two=w.length>1&&nm.length>9,tx=x+70*k,mx=Math.round(TW-70*k-10);
+    others.forEach((kk,i)=>{const full=others.length%2===1&&i===others.length-1,CW=full?390-2*M:TW; // cu număr impar, ultimul card ia toată lățimea
+      const c=i%2,row=Math.floor(i/2),x=full?M:M+c*(TW+G),y=Y0+row*(TH+G),cy=y+TH/2,nm=HOME_T[kk][0],w=nm.split(' '),two=!full&&w.length>1&&nm.length>9,tx=x+70*k,mx=Math.round(CW-70*k-10);
       const lbl=two?`<text class="lbl ht" data-max="${mx}" x="${tx}" y="${cy-3*kf}" font-size="${18*kf}" fill="#1A1C21">${esc(w[0])}</text><text class="lbl ht" data-max="${mx}" x="${tx}" y="${cy+18*kf}" font-size="${18*kf}" fill="#1A1C21">${esc(w.slice(1).join(' '))}</text>`
         :`<text class="lbl ht" data-max="${mx}" x="${tx}" y="${cy+7*kf}" font-size="${19*kf}" fill="#1A1C21">${esc(nm)}</text>`;
-      o+=`<circle cx="195" cy="${cy}" r="2.6" fill="${canSee(kk)?'#00D8F2':'#4d5058'}"/>`+node(kk,card(x,y,TW,TH,badge(kk,x+38*k,cy,22*k,.56*k)+lbl+(canSee(kk)?'':lockB(x+TW-15*k,y+15*k,11*k))))});
+      o+=(full?'':`<circle cx="195" cy="${cy}" r="2.6" fill="${canSee(kk)?'#00D8F2':'#4d5058'}"/>`)+node(kk,card(x,y,CW,TH,badge(kk,x+38*k,cy,22*k,.56*k)+lbl+(canSee(kk)?'':lockB(x+CW-15*k,y+15*k,11*k))))});
   }
   box.innerHTML=o+'</svg>';box.dataset.ph=String(PH);
   // dacă fontul condensat nu s-a încărcat (sau numele e lung), strângem textul ca să încapă în card/sub cerc
@@ -1870,7 +1889,7 @@ document.addEventListener('click',e=>{
   else if(b.classList.contains('edl')){const l=loc(sku);$('lSku').value=sku;$('lC').value=l?l.c:'';$('lA').value=l?l.a:'';$('lC').focus();window.scrollTo({top:$('locForm').offsetTop-20})}
   else if(b.classList.contains('dell'))act(()=>delLoc(sku),'Am șters locația adăugată pentru '+sku+(base.has(sku)?' (rămâne cea din fișierul inițial).':'.'));
 });
-$('dlV').onclick=()=>{if(!orders.length)return;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(verifAoa(),[14,14,24,7,28,12,9,60,16,26,24]),'Verificare');save(`verificare_${stamp()}.xlsx`,xbuf(wb))};
+$('dlV').onclick=()=>{if(!orders.length)return;const wb=XLSX.utils.book_new();const canF=canSee('fact'),aoa=[['Calup',...VCOLS.slice(0,6),'Comandat','Cules',...VCOLS.slice(7),...(canF?['Facturat']:[])],...verifBatches().flatMap(b=>b.os.flatMap(o=>o.lines.map(l=>[b.idx,o.canal,o.cf,o.id,o.nr,o.client,l.sku,l.qty,isP(o.nr,l.sku)?pq(o.nr,l):'',l.prod,o.tel,o.firma,o.deleg,...(canF?[prog.f[o.nr]?'da':(prog.s[b.k]?'nu':'în picking')]:[])])))];XLSX.utils.book_append_sheet(wb,sheet(aoa,[7,14,14,24,7,28,12,9,7,60,16,26,24,10]),'Lista comenzi');save(`verificare_${stamp()}.xlsx`,xbuf(wb))};
 $('dlP').onclick=()=>{if(!orders.length)return;const wb=XLSX.utils.book_new();for(const b of batches())XLSX.utils.book_append_sheet(wb,sheet(pickAoa(b),[12,12,10,70,8,9]),`${b.from}-${b.to}`);save(`picking_${stamp()}.xlsx`,xbuf(wb))};
 $('prV').onclick=()=>{if(!orders.length)return;printNow(`verificare_${stamp()}.html`,printDoc('Lista comenzi',`<h2>Lista comenzi · ${vis().length} comenzi · ${esc(meta?.file||'')}</h2>`+tbl(verifAoa(),[3,6],6)))};
 function printBatches(bs){if(!bs.length)return;printNow(`picking_${stamp()}.html`,printDoc('Picking',bs.map(b=>`<div class="pb"><h2>Calup ${b.idx} · comenzile ${b.from}–${b.to} · ${esc(dshort(curDay))}</h2>${tbl(pickAoa(b),[0,2,4,5],2)}</div>`).join('')))}
