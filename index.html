@@ -481,7 +481,8 @@ tr.mp>td{background:#F8EBC0}
   </section>
 
   <section id="p-pick" class="hidden">
-    <h2 class="ptitle">Picking<span class="pday"></span></h2>
+    <h2 class="ptitle">Picking</h2>
+    <div id="pickDay"></div>
     <div class="bar">
       <label class="ck"><input type="checkbox" id="pHide"> Doar ce nu e cules</label>
       <span class="grow"></span>
@@ -506,7 +507,8 @@ tr.mp>td{background:#F8EBC0}
   </section>
 
   <section id="p-amb" class="hidden">
-    <h2 class="ptitle">Ambalare<span class="pday"></span></h2>
+    <h2 class="ptitle">Ambalare</h2>
+    <div id="ambDay"></div>
     <p class="note" style="margin:0 0 12px">Aici apar comenzile bifate „Facturat”. După ce o comandă e ambalată, bifeaz-o „Trimis”.</p>
     <div class="bar"><span class="grow" id="aInfo"></span>
       <label class="ck"><input type="checkbox" id="aHide" checked> Doar ce nu e trimis</label>
@@ -754,7 +756,7 @@ async function append(list,name){
 let wantPart=null;
 function placeDay(t){const b=$('dayBlock');
   if(t==='verif'){$('p-verif').querySelector('.ptitle').after(b);b.classList.remove('compact','hidden')}
-  else if(t==='dash'){$('dashDay').append(b);b.classList.add('compact');b.classList.remove('hidden')}
+  else if(t==='dash'||t==='pick'||t==='amb'){$({dash:'dashDay',pick:'pickDay',amb:'ambDay'}[t]).append(b);b.classList.add('compact');b.classList.remove('hidden')} // Picking și Ambalare: doar navigarea pe zile (‹ › Azi Calendar), ca la Dashboard
   else b.classList.add('hidden')}
 
 /* ---------- zile și calendar ---------- */
@@ -789,7 +791,7 @@ function renderDay(){
   if(orders.length){const m=meta||{},nt=(m.tranches||[]).length;$('dropT').textContent=nt>1?`${dshort(curDay)}: ${nt} liste, comenzile 1–${m.tranches[nt-1].to}`:`${dshort(curDay)}: ${m.file||'listă fără nume'}`;
     const lt=nt?m.tranches[nt-1]:m;$('dropS').textContent=`${nt>1?'ultima adăugată':'încărcată'}${lt.by?' de '+lt.by:''}${lt.at?' la '+hhmm(lt.at):''} · trage următorul fișier ca să-l adaugi în continuare`}
   else{$('dropT').textContent=`Trage aici exportul de comenzi pentru ${dshort(curDay)}`;$('dropS').textContent='sau apasă butonul ca să alegi fișierul (.xlsx)'}
-  document.querySelectorAll('.pday').forEach(e=>e.textContent=' · '+dshort(curDay));
+  document.querySelectorAll('.ptitle .pday').forEach(e=>e.textContent=' · '+dshort(curDay));
   if(!$('cal').classList.contains('hidden'))renderCal();
 }
 function renderCal(){
