@@ -79,6 +79,12 @@ input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:2
 .bhead h2{margin:0}.bhead span{color:var(--mut)}.bhead .bp{margin-left:auto;font-weight:600;color:var(--ink)}
 .bhead .arr{font-size:20px;transition:transform .15s}.batch.open .bhead .arr{transform:rotate(90deg)}
 .batch.open .bhead{border-bottom:2px solid var(--ink)}
+/* pagina unui calup la Picking */
+#p-pick.bview #pickDay,#p-pick.bview .pnote{display:none}
+.bvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}.bvbar #pBInfo{color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.bvbar.hidden{display:none}
+.ptitle .prange{color:inherit}
+.pdone{background:#dff1e2;color:#1d5c2a;border:2px solid #3e9a52;border-radius:12px;padding:12px 16px;font-weight:700;margin:0 0 14px}.pdone.hidden{display:none}
 .batch.sent .bhead{background:light-dark(#dde9f7,#1b2636)}
 .chip{display:inline-block;font:600 13px Barlow,sans-serif;border-radius:20px;padding:2px 10px;background:var(--ink);color:var(--bg);white-space:nowrap}
 .chip.blue{background:#2f63b5;color:#fff}.chip.green{background:#2f8f3a;color:#fff}
@@ -505,19 +511,21 @@ tr.mp>td{background:#F8EBC0}
   </section>
 
   <section id="p-pick" class="hidden">
-    <h2 class="ptitle">Picking</h2>
+    <h2 class="ptitle" id="pTitle">Picking</h2>
     <div id="pickDay"></div>
+    <div class="bvbar hidden" id="pBack"><button class="ghost" id="pBackBtn">← Toate calupurile</button><span id="pBInfo"></span></div>
     <div class="bar">
       <label class="ck"><input type="checkbox" id="pHide"> Doar ce nu e cules</label>
       <span class="grow"></span>
       <button class="ghost dl" id="dlP">Descarcă Excel</button>
       <button class="ghost dl" id="prP">Printează</button>
     </div>
-    <p class="note" style="margin:0 0 12px">Produsele din fiecare calup sunt ordonate descrescător după rând și alveolă (ultimele coloane): de la rândul cel mai mare spre cel mai mic. Dacă lipsește un produs, ține apăsat pe cantitate (pe telefon, oriunde pe chenar) ca s-o micșorezi: rândul se bifează singur și se face roșu.</p>
+    <p class="note pnote" style="margin:0 0 12px">Produsele din fiecare calup sunt ordonate descrescător după rând și alveolă (ultimele coloane): de la rândul cel mai mare spre cel mai mic. Dacă lipsește un produs, ține apăsat pe cantitate (pe telefon, oriunde pe chenar) ca s-o micșorezi: rândul se bifează singur și se face roșu.</p>
     <div class="scanbar empty hidden" id="pBar">
       <input id="pScan" class="scanhide" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" tabindex="-1" aria-hidden="true">
       <div class="scanmsg hidden" id="pMsg"></div>
     </div>
+    <div class="pdone hidden" id="pDone" role="status"></div>
     <div id="pBody"></div>
     <div class="tpdlg hidden" id="pDlg" role="dialog" aria-modal="true"><div class="tpbox" id="pDlgBox"></div></div>
   </section>
@@ -683,7 +691,7 @@ let orders=[];                // lista comună a zilei
 let meta=null;                // {listId,file,at,by,n,parts,bsize}
 let prog={v:{},p:{},q:{},s:{},f:{},a:{},x:{}};         // bife: v[nr] = verificat, p["nr_sku"] = cules; valoare {n,t} sau null
 let store=null;               // {kind:'claude'|'fb', col(name)}
-let dl=null,pending=null,bifeOff=null,openB=null,editQ=null,editV=0,pressT=null;
+let dl=null,pending=null,bifeOff=null,openB=null,openBDay=null,editQ=null,editV=0,pressT=null; // calupul deschis rămâne deschis la refresh
 const P0=()=>({v:{},p:{},q:{},s:{},f:{},a:{},x:{}});
 // eanDb = baza de coduri EAN (zi/ean), folosită la scanarea din Picking
 let scOpen=null,pLast=null,pLastT=0,pScroll=false; // scanare la Picking
@@ -695,6 +703,8 @@ const dshort=k=>k.split('-').reverse().join('.');
 const LUNI=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
 const ZILE=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'];
 let curDay=dkey(new Date()),dayIdx={},localDays={},dayOff=null,calMonth=null;
+// la refresh rămâne deschis calupul din aceeași zi
+try{const v=sessionStorage.getItem('pick_open');if(v){const i=v.indexOf('|');openBDay=v.slice(0,i);openB=v.slice(i+1)}}catch(e){}
 
 const loc=sku=>extra.get(sku)||base.get(sku)||null;
 const tag=l=>l?`<span class="tag">R ${esc(l.c)} · A ${esc(l.a)}</span>`:'<span class="miss">fără locație</span>';
@@ -815,7 +825,7 @@ function renderDay(){
   if(orders.length){const m=meta||{},nt=(m.tranches||[]).length;$('dropT').textContent=nt>1?`${dshort(curDay)}: ${nt} liste, comenzile 1–${m.tranches[nt-1].to}`:`${dshort(curDay)}: ${m.file||'listă fără nume'}`;
     const lt=nt?m.tranches[nt-1]:m;$('dropS').textContent=`${nt>1?'ultima adăugată':'încărcată'}${lt.by?' de '+lt.by:''}${lt.at?' la '+hhmm(lt.at):''} · trage următorul fișier ca să-l adaugi în continuare`}
   else{$('dropT').textContent=`Trage aici exportul de comenzi pentru ${dshort(curDay)}`;$('dropS').textContent='sau apasă butonul ca să alegi fișierul (.xlsx)'}
-  document.querySelectorAll('.ptitle .pday').forEach(e=>e.textContent=' · '+dshort(curDay));
+  document.querySelectorAll('.ptitle .pday:not(.prange)').forEach(e=>e.textContent=' · '+dshort(curDay));
   if(!$('cal').classList.contains('hidden'))renderCal();
 }
 function renderCal(){
@@ -985,10 +995,14 @@ function pcard(l,sent){
     <div class="pc-name">${esc(l.prod)}</div>${val?`<div class="pc-who">✓ ${esc(val.n||'cineva')} · ${hhmm(val.t)}${val.sc?' · scanat':''}</div>`:''}</div>`;
 }
 function renderPick(){
+  if(openB&&openBDay&&openBDay!==curDay)setOpenB(null); // altă zi: înapoi la lista de calupuri
   const ob=orders.length?batches().find(b=>bkey(b)===openB):null;$('prP').textContent=ob?`Printează calupul ${ob.idx}`:'Printează toate calupurile';$('pBar').classList.toggle('hidden',!ob);
+  // calupul deschis are pagina lui: titlu cu intervalul de comenzi, „← Toate calupurile”, doar liniile lui
+  $('p-pick').classList.toggle('bview',!!ob);$('pBack').classList.toggle('hidden',!ob);
+  const tt=ob?`Calup ${ob.idx}<span class="pday prange"> · Comenzile ${ob.from}–${ob.to}</span>`:'Picking';if($('pTitle').innerHTML!==tt){$('pTitle').innerHTML=tt;if(typeof syncTitle==='function'&&!$('p-pick').classList.contains('hidden'))syncTitle()}
   if(!orders.length){$('pBody').innerHTML=EMPTY;return}
   const hide=$('pHide').checked;
-  $('pBody').innerHTML=batches().map(b=>{
+  $('pBody').innerHTML=batches().filter(b=>!ob||bkey(b)===openB).map(b=>{
     const k=bkey(b),sent=prog.s[k],open=openB===k,buc=b.lines.reduce((s,l)=>s+l.qty,0),dn=b.lines.filter(l=>isP(l.nr,l.sku)).length,full=dn===b.lines.length;
     const lips=b.lines.filter(l=>pq(l.nr,l)<l.qty).length;
     const st=sent?`<span class="chip blue">Trimis la facturare${sent.n?' de '+esc(sent.n):''} · ${hhmm(sent.t)}</span>`:full?'<span class="chip green">Cules complet</span>':dn?`<span class="chip">${dn}/${b.lines.length} culese</span>`:'';
@@ -998,7 +1012,8 @@ function renderPick(){
       body=(isPhone()?`<div class="pcards">${ls.map(l=>pcard(l,!!sent)).join('')}</div>`:`<div class="scroll"><table class="stack"><thead><tr><th>Cules</th><th class="n">Nr. comandă</th><th>SKU</th><th class="n">Cantitate</th><th>Denumire</th><th>Rând</th><th>Alveolă</th></tr></thead><tbody>${ls.map(l=>{const key=l.nr+'_'+l.sku;return `<tr data-lnr="${l.nr}" data-pkey="${esc(key)}" class="${pq(l.nr,l)<l.qty?'short':isP(l.nr,l.sku)?'done':''}${isFl(key)?' flash':''}"><td>${sent?(isP(l.nr,l.sku)?'✓':''):ck('p',key,prog.p[key],'Cules')}</td><td class="nr n">${l.nr}</td><td>${esc(l.sku)}</td>${qcell(l,!!sent)}<td class="prod">${esc(l.prod)}</td>${l.loc?`<td><span class="tag">R ${esc(l.loc.c)}</span></td><td><span class="tag">A ${esc(l.loc.a)}</span></td>`:`<td colspan="2"><span class="miss">fără locație</span> <button class="ghost sm addl" data-sku="${esc(l.sku)}">Adaugă</button></td>`}</tr>`}).join('')}</tbody></table></div>`)+`
       <div class="bfoot"><button class="ghost sm" data-print="${k}">Printează calupul</button>${isAdmin&&!sent?`<button class="ghost sm" data-pall="${k}" data-on="${full?0:1}">${full?'Debifează tot calupul':'Bifează tot calupul'}</button>`:''}${sent?`<span class="grow">Calupul e la facturare. Dacă trebuie corectat ceva, redeschide-l.</span><button class="ghost sm" data-reopen="${k}">Redeschide calupul</button>`:`<span class="grow">${full?`Totul e cules${lips?` · ${lips} ${lips>1?'linii au':'linie are'} cantitate mai mică`:''}. Trimite calupul la facturare.`:`Mai ai ${b.lines.length-dn} ${b.lines.length-dn>1?'linii':'linie'} de bifat.`}</span><button data-send="${k}" data-from="${b.from}" data-to="${b.to}" ${full?'':'disabled'}>Trimite la facturare</button>`}</div>`;
     }
-    return `<div class="batch${open?' open':''}${sent?' sent':''}"><button class="bhead" data-open="${k}" aria-expanded="${open}"><span class="arr">›</span><h2>Calup ${b.idx}</h2><span>comenzile ${b.from}–${b.to} · ${b.lines.length} linii · ${buc} bucăți</span><span class="bp">${st}</span></button>${body}</div>`;
+    if(open){$('pBInfo').innerHTML=`<span>${b.lines.length} linii · ${buc} bucăți</span> ${st}`;return `<div class="batch open bpage${sent?' sent':''}">${body}</div>`}
+    return `<div class="batch${sent?' sent':''}"><button class="bhead" data-open="${k}"><span class="arr">›</span><h2>Calup ${b.idx}</h2><span>comenzile ${b.from}–${b.to} · ${b.lines.length} linii · ${buc} bucăți</span><span class="bp">${st}</span></button></div>`;
   }).join('');
   if(pScroll&&pLast){pScroll=false;const el=document.querySelector(`#pBody [data-pkey="${CSS.escape(pLast)}"]`);if(el)try{el.scrollIntoView({block:'center'})}catch(e){}}
 }
@@ -1553,7 +1568,7 @@ function goProb(){
   probI=(probI+1)%PB.length;const o=PB[probI],x=sentList().find(x=>o.nr>=x.from&&o.nr<=x.to);
   let sel,where;
   if(x&&canSee('fact')){openF=x.k;if($('fHide').checked&&prog.f[o.nr])$('fHide').checked=false;show('fact');renderFact();sel=`#fBody [data-ford="${o.nr}"]`;where='fact'}
-  else if(canSee('pick')){const b=batches().find(b=>b.lines.some(l=>l.nr===o.nr));if(b)openB=bkey(b);if($('pHide')&&$('pHide').checked)$('pHide').checked=false;show('pick');renderPick();sel=`#pBody [data-lnr="${o.nr}"]`;where='pick'}
+  else if(canSee('pick')){const b=batches().find(b=>b.lines.some(l=>l.nr===o.nr));if(b)setOpenB(bkey(b));if($('pHide')&&$('pHide').checked)$('pHide').checked=false;show('pick');renderPick();sel=`#pBody [data-lnr="${o.nr}"]`;where='pick'}
   else return;
   requestAnimationFrame(()=>{const els=[...document.querySelectorAll(sel)];if(!els.length)return;
     els[0].scrollIntoView({behavior:'smooth',block:'center'});
@@ -1568,18 +1583,28 @@ $('aAll').onclick=()=>{if(!isAdmin)return;const all=orders.filter(isF);ambAll(al
 $('aBody').addEventListener('change',e=>{if(e.target.id!=='aAllCk')return;e.stopPropagation();const all=orders.filter(isF),L=$('aHide').checked?all.filter(o=>!isA(o)):all;ambAll(e.target.checked,L)},true);
 $('pBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.open){openB=openB===b.dataset.open?null:b.dataset.open;editQ=null;renderPick();pSay('');if(openB)setTimeout(pFocus,60);return}
+  if(b.dataset.open){openBatch(b.dataset.open);return}
   if(b.dataset.print){printBatches(batches().filter(x=>bkey(x)===b.dataset.print));return}
   if(b.dataset.pall){if(!isAdmin)return;const bt=batches().find(x=>bkey(x)===b.dataset.pall);if(!bt)return;const on=b.dataset.on==='1',st={n:me(),t:Date.now()},p={};
     const f={},a={};for(const l of bt.lines){const k=l.nr+'_'+l.sku;if(on){if(!prog.p[k])p[k]=st}else{if(prog.p[k])p[k]=null;if(prog.f[l.nr])f[l.nr]=null;if(prog.a[l.nr])a[l.nr]=null}}
     const u={p};if(Object.keys(f).length)u.f=f;if(Object.keys(a).length)u.a=a;if(Object.keys(p).length)setProg(u);return}
-  if(b.dataset.send){tick('s',b.dataset.send,true);return}
+  if(b.dataset.send){const bt=batches().find(x=>bkey(x)===b.dataset.send);tick('s',b.dataset.send,true);closeBatch(bt?`Calupul ${bt.idx} (comenzile ${bt.from}–${bt.to}) a fost trimis la facturare.`:'');return}
   if(b.dataset.reopen){tick('s',b.dataset.reopen,false);return}
   if(b.classList.contains('qm')){editV=Math.max(0,editV-1);renderPick();return}
   if(b.classList.contains('qp')){editV=Math.min(qMax,editV+1);renderPick();return}
   if(b.classList.contains('qno')){editQ=null;renderPick();return}
   if(b.classList.contains('qok')){const k=editQ,mx=qMax,st={n:me(),t:Date.now()};editQ=null;setProg(editV<mx?{q:{[k]:{...st,q:editV}},p:{[k]:st}}:{q:{[k]:null}});return}
 });
+// pagina calupului: deschidere/închidere, cu „înapoi” al telefonului / Zebrei
+function setOpenB(k){openB=k;openBDay=k?curDay:null;try{k?sessionStorage.setItem('pick_open',curDay+'|'+k):sessionStorage.removeItem('pick_open')}catch(e){}}
+function openBatch(k){setOpenB(k);editQ=null;$('pDone').classList.add('hidden');try{history.pushState({calup:k},'')}catch(e){}renderPick();pSay('');scrollTo(0,0);setTimeout(pFocus,60)}
+let pDoneT=null;
+function closeBatch(msg){
+  if(msg){const d=$('pDone');d.textContent='✓ '+msg;d.classList.remove('hidden');clearTimeout(pDoneT);pDoneT=setTimeout(()=>d.classList.add('hidden'),6000)}
+  if(history.state&&history.state.calup){history.back();return} // popstate închide pagina
+  setOpenB(null);editQ=null;renderPick();scrollTo(0,0)}
+addEventListener('popstate',()=>{if(!openB)return;setOpenB(null);editQ=null;if(typeof scClose==='function'&&scOpen)try{scClose()}catch(e){}renderPick();scrollTo(0,0)});
+$('pBackBtn').onclick=()=>closeBatch('');
 let qMax=0;
 let px=0,py=0;
 let pressFired=0;
