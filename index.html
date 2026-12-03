@@ -167,18 +167,21 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
   html.homed .homeart{position:fixed;left:0;right:0;top:var(--mbh,61px);bottom:0;height:auto;border-radius:0;background:transparent;touch-action:none}
   html.homed .homeart svg{width:100%;height:100%;max-height:none}
 }
-/* Acasă pe desktop: fără fundal, meniul din stânga ascuns sub butonul cu 3 linii, sigla și cercurile pe mijlocul ecranului */
+/* Desktop: meniul din stânga e ascuns în toate secțiunile (la cererea utilizatorului); se deschide ca sertar din butonul cu 3 linii, fix sus-stânga.
+   Acasă: în plus fără fundal, sigla și cercurile pe mijlocul ecranului */
 @media(min-width:861px){
-  html.homed .shell{grid-template-columns:minmax(0,1fr)}
-  html.homed .side{position:fixed;top:0;left:0;bottom:0;width:280px;z-index:45;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
-  html.homed .side.open{transform:none}
-  html.homed .mback.open{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.45)}
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;top:0;left:0;bottom:0;height:auto;width:280px;z-index:45;overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  .side.open{transform:none}
+  .mback.open{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.45)}
+  html:not(.homed) .band{padding-left:max(4vw,88px);padding-right:max(4vw,88px)}
   html.homed main.band{padding:0}html.homed #topband{padding:0!important}html.homed main .wrap{max-width:none}html.homed #partBar{display:none}
   html.homed .homeart{height:var(--vh100,100vh);border-radius:0;background:transparent}
   html.homed .homeart svg{width:100%;height:100%;max-height:none}
-  html.homed .hmenu{display:grid;place-items:center;position:fixed;top:18px;left:18px;z-index:40;width:52px;height:48px;padding:0;background:transparent;border:1px solid #3a3d45;border-radius:12px;color:#ECE6DA;cursor:pointer}
-  html.homed .hmenu:hover{border-color:#00D8F2;color:#00D8F2}
-  html.homed .hmenu svg{width:26px;height:26px}
+  .hmenu{display:grid;place-items:center;position:fixed;top:18px;left:18px;z-index:40;width:52px;height:48px;padding:0;background:#1A1C21;border:1px solid #3a3d45;border-radius:12px;color:#ECE6DA;cursor:pointer}
+  html.homed .hmenu{background:transparent}
+  .hmenu:hover{border-color:#00D8F2;color:#00D8F2}
+  .hmenu svg{width:26px;height:26px}
 }
 .homeart svg{display:block;width:100%;height:auto;max-height:calc(var(--vh100,100vh) - 56px)}
 .homeart .lbl{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
@@ -481,6 +484,7 @@ tr.mp>td{background:#F8EBC0}
   <div class="foot" id="sideFoot"></div>
 </aside>
 <div class="content">
+<button class="hmenu" id="hMenu" aria-label="Deschide meniul cu taburi" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <header class="band" id="topband" style="padding-top:12px;padding-bottom:0"><div class="wrap">
   <div class="msg" id="msg"></div>
 </div></header>
@@ -490,7 +494,6 @@ tr.mp>td{background:#F8EBC0}
 
   <section id="p-home" class="hidden">
     <h2 class="ptitle" hidden>Acasă</h2>
-    <button class="hmenu" id="hMenu" aria-label="Deschide meniul cu taburi" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="homeart" id="homeArt"></div>
     <div class="htoast" id="hToast" role="status" aria-live="polite"></div>
   </section>
