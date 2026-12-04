@@ -147,6 +147,7 @@ td.q.lock{cursor:default}
 .pc-loc{font-size:18px}
 .pc-sku{font-size:19px;font-weight:500;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .pc-qs{display:inline-flex;align-items:center;gap:6px}
+.pc-ed{margin-top:10px}.pc-ed .qed{display:flex;flex-wrap:wrap;align-items:center;gap:8px;white-space:normal}.pc-ed .qed button{min-width:44px;min-height:44px}.pc-ed .qed{justify-content:center}.pc-ed .qedb{display:flex;justify-content:center;gap:10px;flex-basis:100%}.pc-ed .qedb button{padding:0 14px;font-size:16px}
 .pc-q{font-size:22px;font-weight:800;padding:2px 2px;touch-action:manipulation}.pc-q b{font-weight:800}.pc-x{font-size:18px;color:#615d55}
 .pc-q .qb{font-size:20px;padding:2px 10px}
 .pc-name{font-size:18.5px;font-weight:600;line-height:1.4;margin-top:8px;color:#1A1C21}
@@ -1153,11 +1154,12 @@ const isPhone=()=>window.matchMedia('(max-width:700px)').matches;
 function pcard(l,sent){
   const key=l.nr+'_'+l.sku,q=pq(l.nr,l),done=isP(l.nr,l.sku),short=q<l.qty,val=prog.p[key];
   const locH=l.loc?`<span class="tag pc-loc">R${esc(l.loc.c)} A${esc(l.loc.a)}</span>`:`<span class="miss">fără locație</span> <button class="ghost sm addl" data-sku="${esc(l.sku)}">Adaugă</button>`;
-  let qH;
-  if(editQ===key&&!sent)qH=`<span class="qed"><button class="ghost qm" aria-label="Mai puțin" ${editV<=0?'disabled':''}>−</button><b>${editV}</b><button class="ghost qp" aria-label="Mai mult" ${editV>=l.qty?'disabled':''}>+</button><button class="sm qok">OK</button><button class="ghost sm qno">Renunță</button></span>`;
-  else qH=`<span class="q pc-q${sent?' lock':''}" data-q="${esc(key)}" data-max="${l.qty}">${short?`<span class="qx">${q} <s>${l.qty}</s>${q===0?' · lipsă':''}</span>`:l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`}</span>`;
+  let qH,edH='';
+  // editorul de cantitate stă pe rândul lui, sub comandă/locație/SKU (pe ecranele mici, ex. Zebra, nu mai încăpea pe același rând)
+  if(editQ===key&&!sent)edH=`<div class="pc-ed"><span class="qed"><button class="ghost qm" aria-label="Mai puțin" ${editV<=0?'disabled':''}>−</button><b>${editV}</b><button class="ghost qp" aria-label="Mai mult" ${editV>=l.qty?'disabled':''}>+</button><span class="qedb"><button class="sm qok">OK</button><button class="ghost sm qno">Renunță</button></span></span></div>`;
+  qH=`<span class="q pc-q${sent?' lock':''}" data-q="${esc(key)}" data-max="${l.qty}">${short?`<span class="qx">${q} <s>${l.qty}</s>${q===0?' · lipsă':''}</span>`:l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`}</span>`;
   return `<div data-lnr="${l.nr}" data-pkey="${esc(key)}" class="pcard${short?' short':done?' done':''}${sent?' lock':''}${isFl(key)?' flash':''}" ${sent?'':`data-tick="${esc(key)}" role="button" tabindex="0" aria-pressed="${done}"`}>
-    <div class="pc-row"><span class="pc-nr">${l.nr}</span>${locH}<span class="pc-qs">${qH}<span class="pc-x">×</span><span class="pc-sku">${esc(l.sku)}</span></span></div>
+    <div class="pc-row"><span class="pc-nr">${l.nr}</span>${locH}<span class="pc-qs">${qH}<span class="pc-x">×</span><span class="pc-sku">${esc(l.sku)}</span></span></div>${edH}
     <div class="pc-name">${esc(l.prod)}</div>${val?`<div class="pc-who">✓ ${esc(val.n||'cineva')} · ${hhmm(val.t)}${val.sc?' · scanat':''}</div>`:''}</div>`;
 }
 function addBatch(){const lines=[];for(const o of vis())for(const l of addL(o))lines.push({...l,nr:o.nr,loc:loc(l.sku)});if(!lines.length)return null;
