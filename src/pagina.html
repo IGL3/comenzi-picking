@@ -449,6 +449,15 @@ tr.mp>td{background:#F8EBC0}
 #locForm input[readonly]{background:#d9d4c9;color:#5f5b54;cursor:not-allowed}
 .lean{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:2px 8px;border-radius:8px;background:#fff;border:1px solid #cfc8ba;font-weight:700}
 @media(max-width:900px){#locForm{grid-template-columns:1fr 1fr}#locForm .lnm,#locForm .lbtns{grid-column:1/-1}#locForm label:first-child{grid-column:auto}}
+/* Locații: paginile listei */
+.pager{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px 10px;margin-top:-1px;background:#ECE6DA;color:#1A1C21;border:1px solid #cfc8ba;border-radius:0 0 12px 12px}
+#locBody .pager button.ghost{background:transparent;color:#1A1C21;border:2px solid #1A1C21}#locBody .pager button:disabled{opacity:.3}
+.pager button{min-width:44px;min-height:42px;font-size:20px;padding:0 10px}.pager span{font-weight:700;display:flex;align-items:center;gap:6px}
+.pager input{width:64px;text-align:center;min-height:40px;font-weight:700}.pager small{flex-basis:100%;text-align:center;color:#5f5b54;font-size:14px}
+@media(max-width:600px){.pager button{min-width:52px;min-height:48px}}
+/* Fără conexiune */
+.offbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:95;width:max-content;max-width:min(94vw,620px);box-sizing:border-box;padding:10px 16px;border-radius:12px;background:#c0261c;color:#fff;font-size:15px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center}
+@media(max-width:860px){.offbar{top:calc(var(--mbh,64px) + 8px)}}
 /* Acces: doar vizualizare */
 .robar{margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px dashed #8f8a80;color:#ECE6DA;background:rgba(236,230,218,.06);font-size:14px;font-weight:600}
 .rotoast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);z-index:90;width:max-content;max-width:min(92vw,560px);box-sizing:border-box;padding:12px 16px;border-radius:12px;background:#ECE6DA;color:#1A1C21;font-weight:700;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -459,7 +468,7 @@ body.no-pick #pBody [data-send],body.no-pick #pBody [data-reopen],body.no-pick #
 body.no-pick #pBody .ck input{opacity:.55;pointer-events:none}body.no-pick #pBody .pcard[data-tick],body.no-pick #pBody .q{cursor:default}
 body.no-amb #aBody .ck input,body.no-amb #aAll{opacity:.55;pointer-events:none}
 body.no-ack .anb-b{display:none!important}
-body.no-loc .addl,body.no-loc #locForm,body.no-loc #impBtn,body.no-loc #missBox input,body.no-loc #missBox button,body.no-loc #locBody button:not(.dl){display:none!important}
+body.no-loc .addl,body.no-loc #locForm,body.no-loc #impBtn,body.no-loc #missBox input,body.no-loc #missBox button,body.no-loc #locBody button:not(.dl):not([data-lpg]){display:none!important}
 body.no-ret #retForm,body.no-ret #rImpBtn,body.no-ret [data-red],body.no-ret [data-rdel]{display:none!important}
 body.no-inva #ambNew,body.no-inva #ambAddP,body.no-inva #ambNewF,body.no-inva #ambPF,body.no-inva [data-adel],body.no-inva [data-ape],body.no-inva [data-apd]{display:none!important}
 body.no-inva #ambBody input.ai{background:transparent;border-color:transparent;pointer-events:none}
@@ -565,6 +574,7 @@ body.rzopen{overflow:hidden}
 <div class="content">
 <button class="hmenu" id="hMenu" aria-label="Deschide meniul cu taburi" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div class="rotoast" id="roToast" role="status" aria-live="polite"></div>
+<div class="offbar hidden" id="offBar" role="alert"><b>Fără conexiune</b> — datele pot fi vechi. Se reîncearcă singur când revine internetul.</div>
 <div class="tpdlg hidden" id="rDlg" role="dialog" aria-modal="true" aria-labelledby="rzT"><div class="tpbox rzbox" id="rDlgBox"></div></div>
 <header class="band" id="topband" style="padding-top:12px;padding-bottom:0"><div class="wrap">
   <div class="msg" id="msg"></div>
@@ -914,14 +924,34 @@ function setDay(d){
   if(!store){const x=localDays[d];meta=null;applyDay(x?.meta,x?.orders);if(x)prog=x.prog;renderAll();return}
   if(dayOff)dayOff();
   orders=[];applyDay(null,[]);
-  dayOff=store.col('zi').where('day','==',d).onSnapshot(s=>{
+  dayOff=store.col('zi').where('day','==',d).onSnapshot(daySnap(d),e=>say($('msg'),'Nu pot citi lista zilei: '+(e.code||e.message),'err'));
+}
+function daySnap(d){return s=>{
     if(d!==curDay)return;
     const docs=new Map(s.docs.map(x=>[x.id,x.data()]));const m=docs.get('m_'+d);
     if(!m)return applyDay(null,[]);
     const parts=[];for(let i=0;i<m.parts;i++){const p=docs.get(`p_${d}_${i}`);if(!p||p.listId!==m.listId||p.rev!==m.rev)return;parts.push(...p.orders)}
     applyDay(m,parts);
-  },e=>say($('msg'),'Nu pot citi lista zilei: '+(e.code||e.message),'err'));
-}
+  }}
+/* Reîmprospătare la deschiderea unei secțiuni (decembrie 2026, la cererea utilizatorului): fără reîncărcarea paginii, datele se cer din nou de pe server.
+   Firebase: rețeaua se repornește (disable/enableNetwork), deci toate ascultările se resincronizează; apoi o citire de probă de pe server.
+   Fără mesaj „actualizat”; doar „Fără conexiune” cât nu răspunde serverul. */
+let rfBusy=false,rfLast=0;
+function netState(ok){$('offBar').classList.toggle('hidden',!!ok)}
+function resubDay(){if(!store)return;const d=curDay;if(dayOff)dayOff();dayOff=store.col('zi').where('day','==',d).onSnapshot(daySnap(d),()=>{});
+  if(bifeOff&&meta){const id=meta.listId;bifeOff();bifeOff=store.col('bife').doc(id).onSnapshot(b=>{if(!meta||meta.listId!==id)return;const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{},r:x.r||{}};renderAll()},()=>{})}}
+async function softRefresh(){
+  renderAll();
+  if(navigator.onLine===false){netState(false);return}
+  if(!store||rfBusy||Date.now()-rfLast<1500)return;rfBusy=true;rfLast=Date.now();
+  try{
+    if(store.kind==='fb'&&window.__fs){const f=window.__fs;try{await f.disableNetwork();await f.enableNetwork()}catch(e){}
+      const ok=await Promise.race([f.doc('echipa/membri').get({source:'server'}).then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),7000))]);netState(ok);if(!ok)setTimeout(()=>{rfLast=0;softRefresh()},15000)}
+    else{resubDay();netState(true)}
+  }finally{rfBusy=false}}
+addEventListener('offline',()=>netState(false));
+addEventListener('online',()=>{rfLast=0;softRefresh()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){rfLast=0;softRefresh()}});
 function renderDay(){
   const dt=pdate(curDay),td=dkey(new Date()),info=dayIdx[curDay];
   $('dTitle').textContent=`${ZILE[dt.getDay()].replace(/^./,c=>c.toUpperCase())}, ${dt.getDate()} ${LUNI[dt.getMonth()]} ${dt.getFullYear()}`;
@@ -1330,11 +1360,17 @@ function renderLoc(){
   const nE=all.filter(p=>!p.E.length).length,nM=all.filter(p=>p.E.length>1).length;
   $('locInfo').textContent=`${all.length} produse · ${all.length-nE} cu EAN · ${nE} fără EAN${nM?` · ${nM} cu mai multe EAN-uri`:''} · ${base.size} locații din fișierul inițial, ${extra.size} adăugate sau modificate`;
   let list=all.filter(p=>(!fe||!p.E.length)&&(!q||p.s.toLowerCase().includes(q)||p.E.some(e=>e.includes(q))||p.d.toLowerCase().includes(q)));
-  list.sort((a,b)=>(b.t-a.t)||a.s.localeCompare(b.s,'ro',{numeric:true}));
-  const tot=list.length;list=list.slice(0,200);
+  list.sort((a,b)=>a.s.localeCompare(b.s,'ro',{numeric:true}));
+  const tot=list.length,pages=Math.max(1,Math.ceil(tot/LOC_PG));locPage=Math.min(Math.max(1,locPage),pages);list=list.slice((locPage-1)*LOC_PG,locPage*LOC_PG);
+  const pager=pages>1?`<div class="pager"><button class="ghost" data-lpg="1" ${locPage===1?'disabled':''} aria-label="Prima pagină">«</button><button class="ghost" data-lpg="${locPage-1}" ${locPage===1?'disabled':''} aria-label="Pagina anterioară">‹</button><span>Pagina <input type="number" id="lPg" min="1" max="${pages}" value="${locPage}" aria-label="Numărul paginii"> din ${pages}</span><button class="ghost" data-lpg="${locPage+1}" ${locPage===pages?'disabled':''} aria-label="Pagina următoare">›</button><button class="ghost" data-lpg="${pages}" ${locPage===pages?'disabled':''} aria-label="Ultima pagină">»</button><small>${(locPage-1)*LOC_PG+1}–${(locPage-1)*LOC_PG+list.length} din ${tot}</small></div>`:'';
   const eanH=p=>!p.E.length?'<span class="miss">fără EAN</span>':p.E.map(e=>`<b>${esc(e)}</b>`).join('<br>')+(p.E.length>1?`<div><span class="rzc wait">${p.E.length} EAN-uri, verifică</span></div>`:'');
-  $('locBody').innerHTML=list.length?`<table class="stack"><thead><tr><th>SKU</th><th>EAN</th><th>Denumire</th><th>Locație</th><th>Sursă</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.s)}</b></td><td>${eanH(x)}</td><td class="prod">${x.d?esc(x.d):'<span class="muted">—</span>'}</td><td>${tag(x.l)}</td><td>${x.l?(x.added?(base.has(x.s)?'modificată':'adăugată')+(x.x.n?' de '+esc(x.x.n):''):'fișierul inițial'):'<span class="muted">—</span>'}</td><td style="white-space:nowrap"><button class="ghost sm edl" data-sku="${esc(x.s)}">Modifică</button>${x.added?` <button class="ghost sm dell" data-sku="${esc(x.s)}">Șterge locația</button>`:''}</td></tr>`).join('')}</tbody></table>${tot>list.length?`<p class="msg">Se văd primele ${list.length} din ${tot}. Caută ca să găsești restul.</p>`:''}`:`<div class="empty">${q||fe?'Niciun produs găsit.':'Încă nu e niciun produs.'}</div>`;
+  $('locBody').innerHTML=list.length?`<table class="stack"><thead><tr><th>SKU</th><th>EAN</th><th>Denumire</th><th>Locație</th><th>Sursă</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.s)}</b></td><td>${eanH(x)}</td><td class="prod">${x.d?esc(x.d):'<span class="muted">—</span>'}</td><td>${tag(x.l)}</td><td>${x.l?(x.added?(base.has(x.s)?'modificată':'adăugată')+(x.x.n?' de '+esc(x.x.n):''):'fișierul inițial'):'<span class="muted">—</span>'}</td><td style="white-space:nowrap"><button class="ghost sm edl" data-sku="${esc(x.s)}">Modifică</button>${x.added?` <button class="ghost sm dell" data-sku="${esc(x.s)}">Șterge locația</button>`:''}</td></tr>`).join('')}</tbody></table>${pager}`:`<div class="empty">${q||fe?'Niciun produs găsit.':'Încă nu e niciun produs.'}</div>`;
 }
+const LOC_PG=20;let locPage=1;
+function locGo(n){locPage=n;renderLoc();const b=$('locBody');if(b)window.scrollTo({top:Math.max(0,b.getBoundingClientRect().top+window.scrollY-90)})}
+$('locBody').addEventListener('click',e=>{const b=e.target.closest('button[data-lpg]');if(b&&!b.disabled)locGo(+b.dataset.lpg)});
+$('locBody').addEventListener('change',e=>{if(e.target.id==='lPg')locGo(parseInt(e.target.value)||1)});
+$('locBody').addEventListener('keydown',e=>{if(e.target.id==='lPg'&&e.key==='Enter'){e.preventDefault();locGo(parseInt(e.target.value)||1)}});
 /* formularul: produsul încărcat (după EAN sau SKU) */
 let lf=null;
 function lfLocks(){const P=canEditP(),has=!!lf&&lf.has;
@@ -1791,7 +1827,7 @@ function applyAccess(list){
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
 function show(t){dashSub=null;if(t==='dash')setTimeout(renderDash,0);if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
-for(const x of tabs)$('t-'+x).onclick=()=>{show(x);if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80)};
+for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();show(x);softRefresh();if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
 const firstOpen=(()=>{try{if(sessionStorage.getItem('deschis'))return false;sessionStorage.setItem('deschis','1');return true}catch(e){return false}})();
@@ -2201,12 +2237,12 @@ $('aBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.clo
 $('dlF').onclick=()=>{const L=sentList();if(!L.length)return;const idx=new Map(batches().map(b=>[bkey(b),b.idx]));const aoa=[['Calup','Nr.','Canal','Id comandă','Nume client','SKU','Comandat','Cules','Denumire produs','Facturat']];
   for(const x of L)for(const o of x.os)for(const l of o.lines)aoa.push([`${idx.get(x.k)||''} (${x.from}-${x.to})`,o.nr,o.canal,o.id,o.client,l.sku,l.qty,pq(o.nr,l),l.prod,prog.f[o.nr]?'da':'']);
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(aoa,[12,6,14,24,28,12,10,8,60,9]),'Facturare');save(`facturare_${curDay}.xlsx`,xbuf(wb))};
-$('lq').oninput=renderLoc;
+$('lq').oninput=()=>{locPage=1;renderLoc()};
 $('me').value=ls.get('nume')||'';$('me').oninput=()=>{ls.set('nume',me());if($('team').classList.contains('live'))$('sideFoot').textContent=`● Conectat${me()?' ca '+me():''}`};$('me').onchange=()=>{if(window.__setName)window.__setName(me())};
 document.addEventListener('change',e=>{const c=e.target;if(c.matches('input[data-k]')){tick(c.dataset.k,c.dataset.key,c.checked);if(c.dataset.k==='p')setTimeout(pFocus,60)}});
 $('locForm').onsubmit=async e=>{e.preventDefault();try{const m=await lfSave();if(m){say($('locMsg'),m,'ok');lfClear();renderAll();$('lEan').focus()}}catch(err){say($('locMsg'),'Nu s-a salvat: '+(err.message||err.code||err),'err')}};
 $('lClr').onclick=()=>{lfClear();$('locMsg').textContent='';$('lEan').focus()};
-$('lNoEan').onchange=renderLoc;
+$('lNoEan').onchange=()=>{locPage=1;renderLoc()};
 $('lEan').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(lfFromEan())$('lC').focus();else $('lSku').focus()});
 $('lEan').addEventListener('input',()=>{const v=$('lEan').value.replace(/\D/g,'');if(!lf&&/^(\d{8}|\d{12,14})$/.test(v)&&eanDb[v])lfFromEan()});
 $('lSku').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=clean($('lSku').value);if(v&&(!lf||!lf.has))lfLoad(v,$('lEan').value.replace(/\D/g,''));$(lf&&lf.has&&!lf.eans.length&&!$('lEan').value?'lEan':'lC').focus()});
@@ -2291,7 +2327,7 @@ if(window.claude){
   (async()=>{
     try{await ld(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);await Promise.all([ld(`https://www.gstatic.com/firebasejs/${V}/firebase-auth-compat.js`),ld(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore-compat.js`)])}
     catch(e){panel('authForm');aMsg('Nu am putut încărca logarea. Verifică internetul și reîncarcă pagina.','err');return}
-    const app=firebase.apps[0]||firebase.initializeApp(FIREBASE_CONFIG);auth=app.auth();fs=app.firestore();
+    const app=firebase.apps[0]||firebase.initializeApp(FIREBASE_CONFIG);auth=app.auth();fs=app.firestore();window.__fs=fs;
     auth.languageCode='ro';
     try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
     window.__setName=async n=>{const u=auth.currentUser;if(u&&n&&n!==u.displayName){try{await u.updateProfile({displayName:n});team(`Conectat ca ${n}`,true);saveMyName(u)}catch(e){}}};
