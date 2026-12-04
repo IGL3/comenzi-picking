@@ -88,6 +88,8 @@ input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:2
 /* pagina unui calup la Picking */
 #p-pick.bview #pickDay,#p-pick.bview .pnote,#p-pick.bview #pBInfo,#p-pick.bview #dlP,#p-pick.bview #prP{display:none}
 body.pickpg.pbopen #partBar,#p-pick.bview #pTools{display:none}
+#p-verif #dCal,#p-verif #cal{display:none}
+#partBar #vFactL{margin-left:4px}
 .bfinfo{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--mut);font-weight:600}.bfbtns{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px}
 .bvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}.bvbar #pBInfo{color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .bvbar.hidden{display:none}
@@ -586,7 +588,7 @@ body.rzopen{overflow:hidden}
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap">
-  <div class="bar hidden" id="partBar"><label>Arată<select id="part"></select></label><span class="grow" id="partInfo"></span></div>
+  <div class="bar hidden" id="partBar"><select id="part" aria-label="Arată listele"></select><span class="grow hidden" id="partInfo"></span></div>
 
   <section id="p-home" class="hidden">
     <h2 class="ptitle" hidden>Acasă</h2>
@@ -1049,9 +1051,11 @@ function batches(){
   });
   return out;
 }
+function syncVF(){const l=$('vFactL'),inV=!$('p-verif').classList.contains('hidden')&&!$('partBar').classList.contains('hidden'),dst=inV?$('partBar'):$('vInfo').parentNode;
+  if(l.parentNode!==dst)dst.insertBefore(l,inV?$('partInfo'):dst.firstChild)}
 function renderParts(){
   const tr=tranches(),sel=$('part');
-  $('partBar').classList.toggle('hidden',tr.length<2);
+  $('partBar').classList.toggle('hidden',tr.length<2);syncVF();
   if(wantPart!==null&&wantPart<tr.length+''){sel.dataset.v=wantPart;wantPart=null}
   const cur=sel.dataset.v??sel.value??'all';
   sel.innerHTML=`<option value="all">Toate listele (1–${maxNr()})</option>`+tr.map((x,i)=>`<option value="${i}">Lista ${i+1}${x.at?' · '+hhmm(x.at):''} (${x.from}–${x.to})</option>`).join('');
@@ -1116,7 +1120,7 @@ function renderVerif(){
   if(!orders.length){$('vBody').innerHTML=EMPTY;$('vInfo').textContent='';return}
   const O=vis(),only=canF&&$('vFact').checked,BS=verifBatches();
   const sent=BS.filter(b=>prog.s[b.k]),nO=sent.reduce((a,b)=>a+b.os.filter(o=>!isAnul(o)).length,0),nF=sent.reduce((a,b)=>a+b.os.filter(o=>prog.f[o.nr]&&!isAnul(o)).length,0);
-  $('vInfo').textContent=`${O.length} comenzi · ${BS.length} ${BS.length===1?'calup':'calupuri'}`+(canF&&sent.length?` · facturate ${nF}/${nO} din calupurile trimise`:'');
+  $('vInfo').textContent='';
   if(canF)$('c-verif').textContent=`${O.length} comenzi`+(nO-nF?` · ${nO-nF} de facturat`:'');
   const head=b=>{const A=(b.all||b.os).filter(o=>!isAnul(o)),s2=prog.s[b.k],fd=A.filter(o=>prog.f[o.nr]).length,ln=b.lines.length,pd=b.lines.filter(l=>isP(l.nr,l.sku)).length;
     const st=!s2?`<span class="chip">În picking · ${pd}/${ln} linii culese</span>`:!canF?`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span>`:fd===A.length?'<span class="chip green">Facturat complet</span>':`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span> <span class="chip">${fd}/${A.length} facturate</span>`;
@@ -1821,7 +1825,7 @@ let roT=0;function roMsg(){const el=$('roToast');el.textContent=RO_TXT;el.classL
 const RO_SEC=[['p-verif',()=>!canEdit('verif')&&!canEdit('fact')],['p-pick',()=>!canEdit('pick')],['p-amb',()=>!canEdit('amb')],['inv-prod',()=>!canEdit('invp')],['inv-amb',()=>!canEdit('inva')],['p-ret',()=>!canEdit('ret')],['p-loc',()=>!canEdit('loc')]];
 function applyRO(){for(const k of ['verif','fact','pick','amb','invp','inva','ret','loc'])document.body.classList.toggle('no-'+k,!canEdit(k));
   document.body.classList.toggle('no-ack',!canEdit('pick')&&!canEdit('amb'));
-  for(const [id,f] of RO_SEC){const sec=$(id);if(!sec)continue;let b=sec.querySelector(':scope>.robar');if(!b){b=document.createElement('div');b.className='robar';b.textContent=RO_TXT;const h=sec.querySelector(':scope>.ptitle');if(h)h.after(b);else sec.prepend(b)}b.classList.toggle('hidden',!f())}}
+  /* banda „Doar vizualizare” a fost scoasă la cererea utilizatorului; rămâne mesajul de jos (roMsg) la încercarea de modificare */}
 function applyAccess(list){
   allowed=list?new Set(list):null;
   for(const t of tabs)$('t-'+t).classList.toggle('hidden',!canSee(t)||t==='fact'); // Facturare e acum în Lista comenzi
@@ -1832,7 +1836,7 @@ function applyAccess(list){
   $('eanBox').classList.toggle('hidden',!isAdmin); // lista de coduri EAN: doar administratorii (în Setări)
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
-function show(t){dashSub=null;if(t==='dash')setTimeout(renderDash,0);if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
+function show(t){dashSub=null;if(t==='dash')setTimeout(renderDash,0);if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();show(x);softRefresh();if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
@@ -1875,7 +1879,7 @@ function goProb(){
   requestAnimationFrame(()=>{const els=[...document.querySelectorAll(sel)];if(!els.length)return;
     els[0].scrollIntoView({behavior:'smooth',block:'center'});
     for(const el of els){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
-    const m=where==='fact'?$('vInfo'):null;if(m&&PB.length>1)m.textContent=m.textContent.replace(/ · comanda cu probleme .*$/,'')+` · comanda cu probleme ${probI+1} din ${PB.length}`;
+    const m=where==='fact'?$('vInfo'):null;if(m&&PB.length>1)m.textContent=`Comanda cu probleme ${probI+1} din ${PB.length}`;
   });
 }
 $('dBody').addEventListener('click',goDash);
