@@ -50,7 +50,7 @@ Sigla din centrul desenului (`.hlogo`, și pe telefon) = refresh: rămâne pe Ac
 
 ## Scanare la Picking (terminalele Zebra TC25)
 A fost testată întâi într-un tab separat „Test picking” (scos după ce a mers; vechile câmpuri `tpp`/`tpq` din `bife` nu mai sunt folosite).
-Deschizi un calup la Picking → sus apare doar mesajul ultimei scanări (lipicios, ascuns până la prima scanare); codul se primește într-un câmp
+Deschizi un calup la Picking → sus apare doar mesajul ultimei scanări (lipicios, ascuns până la prima scanare; `.scanbar.empty` n-are contur/fundal — altfel lua chenarul punctat al `.empty` și apărea o dungă); codul se primește într-un câmp
 ascuns `pScan` (inputmode none, fără tastatură, refocusat după atingeri/bife) — fără câmp vizibil de căutare/scris cod, la cererea utilizatorului.
 DataWedge trimite codul ca tastare + Enter; fără Enter, un cod complet (8 sau 12–14 cifre) se ia singur după 450 ms; dacă niciun câmp de text nu e activ,
 tastele rapide sunt prinse la nivel de document. Cod → SKU: EAN-ul liniilor din calup (coloana EAN din export, citită la încărcare în `line.ean`),
