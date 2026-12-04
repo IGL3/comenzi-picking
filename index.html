@@ -443,6 +443,12 @@ tr.short td{background:#f4d9d4!important}
 .auth{background:rgba(26,28,33,.92)}
 
 tr.mp>td{background:#F8EBC0}
+/* Locații: EAN + SKU + denumire + locație */
+#locForm{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,2.6fr) minmax(0,.6fr) minmax(0,.6fr) auto}
+#locForm .lbtns{display:flex;gap:8px}#locForm .lhint{grid-column:1/-1;font-size:14px;color:var(--mut,#5f5b54);line-height:1.45}
+#locForm input[readonly]{background:#d9d4c9;color:#5f5b54;cursor:not-allowed}
+.lean{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:2px 8px;border-radius:8px;background:#fff;border:1px solid #cfc8ba;font-weight:700}
+@media(max-width:900px){#locForm{grid-template-columns:1fr 1fr}#locForm .lnm,#locForm .lbtns{grid-column:1/-1}#locForm label:first-child{grid-column:auto}}
 /* Acces: doar vizualizare */
 .robar{margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px dashed #8f8a80;color:#ECE6DA;background:rgba(236,230,218,.06);font-size:14px;font-weight:600}
 .rotoast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);z-index:90;width:max-content;max-width:min(92vw,560px);box-sizing:border-box;padding:12px 16px;border-radius:12px;background:#ECE6DA;color:#1A1C21;font-weight:700;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -687,16 +693,20 @@ body.rzopen{overflow:hidden}
 
   <section id="p-loc" class="hidden">
     <h2 class="ptitle">Locații produse</h2>
-    <form class="locform" id="locForm">
-      <label>SKU<input id="lSku" required autocomplete="off" inputmode="numeric"></label>
-      <label>Rând<input id="lC" required type="number" min="0"></label>
-      <label>Alveolă<input id="lA" required type="number" min="0"></label>
-      <button type="submit">Salvează</button>
+    <form class="locform" id="locForm" autocomplete="off">
+      <label>EAN<input id="lEan" autocomplete="off" inputmode="numeric" placeholder="scanează sau scrie"></label>
+      <label>SKU<input id="lSku" autocomplete="off" inputmode="numeric"></label>
+      <label class="lnm">Denumire<input id="lNm" autocomplete="off"></label>
+      <label>Rând<input id="lC" type="number" min="0"></label>
+      <label>Alveolă<input id="lA" type="number" min="0"></label>
+      <div class="lbtns"><button type="submit">Salvează</button><button type="button" class="ghost" id="lClr">Golește</button></div>
+      <div class="lhint" id="lHint">Scanează sau scrie EAN-ul ori SKU-ul: produsul, EAN-ul, denumirea și locația se completează singure.</div>
     </form>
     <div class="msg" id="locMsg"></div>
     <div id="missBox"></div>
     <div class="bar">
-      <input id="lq" placeholder="Caută SKU…" class="grow" style="max-width:260px">
+      <input id="lq" placeholder="Caută SKU, EAN sau denumire…" class="grow" style="max-width:320px">
+      <label class="ck"><input type="checkbox" id="lNoEan"> Doar fără EAN</label>
       <span class="grow" id="locInfo"></span>
       <button class="ghost sm" id="impBtn">Importă locații (.xlsx)</button>
       <input type="file" id="impFile" accept=".xlsx,.xls,.csv" class="hidden">
@@ -1299,15 +1309,72 @@ function renderMiss(){
   if(!m.length){$('missBox').innerHTML='<p class="msg ok">Toate produsele din toate listele au locație.</p>';return}
   $('missBox').innerHTML=`<div class="batch"><div class="bh"><h2>Fără locație în toate listele</h2><span>${m.length} SKU — completează rândul și alveola și apasă Salvează</span></div><div class="scroll"><table class="stack"><thead><tr><th>SKU</th><th>Denumire</th><th>Din lista</th><th>Rând</th><th>Alveolă</th><th></th></tr></thead><tbody>${m.map(x=>`<tr class="mrow"><td><b>${esc(x.sku)}</b></td><td class="prod">${esc(x.prod)}</td><td style="white-space:nowrap">${x.day?esc(dshort(x.day))+(x.day===curDay?' (ziua deschisă)':''):''}</td><td><input type="number" min="0" aria-label="Rând"></td><td><input type="number" min="0" aria-label="Alveolă"></td><td><button class="sm savem" data-sku="${esc(x.sku)}">Salvează</button></td></tr>`).join('')}</tbody></table></div></div>`;
 }
+/* Produse în Locații (decembrie 2026): fiecare produs are un singur EAN (din `zi/ean`); denumirile modificate și SKU-urile redenumite stau în `zi/produse`.
+   Completarea unui EAN/a unei denumiri care lipsește: acces Locații; modificarea celor existente și a SKU-ului: acces special „prod”. */
+let prodDb=(()=>{try{return JSON.parse(ls.get('produse_db')||'{}')||{}}catch(e){return {}}})();
+const canEditP=()=>isAdmin||(!!allowed&&allowed.has('prod'));
+async function prodPut(sku,v){const x=v?{...v,t:Date.now(),n:me()}:null;prodDb={...prodDb,[sku]:x};if(!store)ls.set('produse_db',JSON.stringify(prodDb));else await merge(store.col('zi').doc('produse'),{tip:'produse',items:{[sku]:x}})}
+async function eanDel(code){eanDb={...eanDb,[code]:null};eanSave();if(store)await merge(store.col('zi').doc('ean'),{items:{[code]:null}})}
+function catalog(){
+  const EM=new Map();for(const [e,v] of Object.entries(eanDb))if(v&&v.s){const k=String(v.s);if(!EM.has(k))EM.set(k,[]);EM.get(k).push(e)}
+  const ON=new Map();for(const o of orders)for(const l of o.lines)if(l.sku&&!ON.has(l.sku))ON.set(l.sku,l.prod||'');
+  const S=new Set([...base.keys(),...extra.keys(),...EM.keys(),...ON.keys(),...Object.keys(farLoc||{})]);
+  for(const [k,v] of Object.entries(prodDb))if(v){if(v.del)S.delete(k);else S.add(k)}
+  const name=k=>{const pv=prodDb[k];if(pv&&pv.d)return pv.d;for(const e of EM.get(k)||[]){const v=eanDb[e];if(v&&v.d)return v.d}return ON.get(k)||((farLoc||{})[k]||{}).p||''};
+  return {EM,S,name}}
+function prodInfo(sku,C){C=C||catalog();return {sku,eans:C.EM.get(sku)||[],d:C.name(sku),has:C.S.has(sku)}}
 function renderLoc(){
-  const q=$('lq').value.trim();
-  const added=[...extra.entries()].map(([s,l])=>({s,...l,added:true}));
-  let list;
-  if(q){const all=new Map([...base].map(([s,l])=>[s,{s,...l,added:false}]));for(const a of added)all.set(a.s,a);list=[...all.values()].filter(x=>x.s.includes(q)).slice(0,200)}
-  else list=added.sort((a,b)=>(b.t||0)-(a.t||0));
-  $('locInfo').textContent=`${base.size} locații din fișierul inițial · ${extra.size} adăugate sau modificate`;
-  $('locBody').innerHTML=list.length?`<table class="stack"><thead><tr><th>SKU</th><th>Locație</th><th>Sursă</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.s)}</b></td><td>${tag(x)}</td><td>${x.added?(base.has(x.s)?'modificată':'adăugată')+(x.n?' de '+esc(x.n):''):'fișierul inițial'}</td><td style="white-space:nowrap"><button class="ghost sm edl" data-sku="${esc(x.s)}">Modifică</button>${x.added?` <button class="ghost sm dell" data-sku="${esc(x.s)}">Șterge</button>`:''}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${q?'Niciun SKU găsit.':'Încă nu s-au adăugat locații. Cele noi apar aici.'}</div>`;
+  const q=$('lq').value.trim().toLowerCase(),fe=$('lNoEan').checked,C=catalog();
+  const all=[...C.S].map(s=>{const E=C.EM.get(s)||[],x=extra.get(s),pv=prodDb[s];
+    const t=Math.max(x&&x.t||0,pv&&pv.t||0,...E.map(e=>eanDb[e]&&eanDb[e].t||0));return {s,E,d:C.name(s),l:loc(s),added:!!x,x,t}});
+  const nE=all.filter(p=>!p.E.length).length,nM=all.filter(p=>p.E.length>1).length;
+  $('locInfo').textContent=`${all.length} produse · ${all.length-nE} cu EAN · ${nE} fără EAN${nM?` · ${nM} cu mai multe EAN-uri`:''} · ${base.size} locații din fișierul inițial, ${extra.size} adăugate sau modificate`;
+  let list=all.filter(p=>(!fe||!p.E.length)&&(!q||p.s.toLowerCase().includes(q)||p.E.some(e=>e.includes(q))||p.d.toLowerCase().includes(q)));
+  list.sort((a,b)=>(b.t-a.t)||a.s.localeCompare(b.s,'ro',{numeric:true}));
+  const tot=list.length;list=list.slice(0,200);
+  const eanH=p=>!p.E.length?'<span class="miss">fără EAN</span>':p.E.map(e=>`<b>${esc(e)}</b>`).join('<br>')+(p.E.length>1?`<div><span class="rzc wait">${p.E.length} EAN-uri, verifică</span></div>`:'');
+  $('locBody').innerHTML=list.length?`<table class="stack"><thead><tr><th>SKU</th><th>EAN</th><th>Denumire</th><th>Locație</th><th>Sursă</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.s)}</b></td><td>${eanH(x)}</td><td class="prod">${x.d?esc(x.d):'<span class="muted">—</span>'}</td><td>${tag(x.l)}</td><td>${x.l?(x.added?(base.has(x.s)?'modificată':'adăugată')+(x.x.n?' de '+esc(x.x.n):''):'fișierul inițial'):'<span class="muted">—</span>'}</td><td style="white-space:nowrap"><button class="ghost sm edl" data-sku="${esc(x.s)}">Modifică</button>${x.added?` <button class="ghost sm dell" data-sku="${esc(x.s)}">Șterge locația</button>`:''}</td></tr>`).join('')}</tbody></table>${tot>list.length?`<p class="msg">Se văd primele ${list.length} din ${tot}. Caută ca să găsești restul.</p>`:''}`:`<div class="empty">${q||fe?'Niciun produs găsit.':'Încă nu e niciun produs.'}</div>`;
 }
+/* formularul: produsul încărcat (după EAN sau SKU) */
+let lf=null;
+function lfLocks(){const P=canEditP(),has=!!lf&&lf.has;
+  $('lSku').readOnly=has&&!P;$('lEan').readOnly=has&&lf.eans.length>0&&!P;$('lNm').readOnly=has&&!!lf.d&&!P;
+  const h=[];
+  if(!lf)h.push('Scanează sau scrie EAN-ul ori SKU-ul: produsul, EAN-ul, denumirea și locația se completează singure.');
+  else if(!lf.has)h.push(`<b>Produs nou: ${esc(lf.sku)}.</b> Completează EAN-ul, denumirea și locația.`);
+  else{h.push(`<b>Produs găsit: ${esc(lf.sku)}.</b> Pentru alt produs apasă „Golește”.`);
+    if(lf.eans.length>1)h.push(`Are ${lf.eans.length} EAN-uri: ${lf.eans.map(e=>`<span class="lean">${esc(e)}${P?` <button type="button" class="ghost sm" data-xean="${esc(e)}" aria-label="Scoate EAN-ul ${esc(e)}">✕</button>`:''}</span>`).join(' ')} — ${P?'păstrează unul singur (✕ pe celelalte).':'cine are acces special trebuie să păstreze unul singur.'}`);
+    if(!P&&(lf.eans.length||lf.d))h.push('🔒 EAN-ul, SKU-ul și denumirea existente se pot modifica doar cu acces special („Modificare EAN, SKU, denumire”).');
+    if(!lf.eans.length)h.push('Nu are EAN: îl poți completa acum.')}
+  $('lHint').innerHTML=h.join(' ')}
+function lfLoad(sku,keepEan){const C=catalog();sku=clean(sku);if(!sku)return;const i=prodInfo(sku,C);lf=i;
+  $('lSku').value=sku;$('lEan').value=i.eans[0]||(keepEan||'');$('lNm').value=i.d||'';const L=loc(sku);$('lC').value=L?L.c:'';$('lA').value=L?L.a:'';lfLocks()}
+function lfClear(){lf=null;for(const id of ['lEan','lSku','lNm','lC','lA'])$(id).value='';lfLocks()}
+function lfFromEan(){const e=$('lEan').value.replace(/\D/g,'');if(!e)return false;const v=eanDb[e];if(v&&v.s){lfLoad(v.s);return true}
+  if(!lf)$('lHint').innerHTML=`<b>EAN nou: ${esc(e)}.</b> Scrie SKU-ul produsului căruia îi aparține.`;return false}
+async function lfSave(){
+  if(!canEdit('loc'))return roMsg();
+  const P=canEditP(),C=catalog(),sku=clean($('lSku').value),ean=$('lEan').value.replace(/\D/g,''),nm=clean($('lNm').value),c=$('lC').value,a=$('lA').value;
+  if(!sku)throw new Error('Scrie SKU-ul produsului.');
+  if(!lf&&C.S.has(sku))lf=prodInfo(sku,C);
+  const cur=lf||{sku,eans:[],d:'',has:false},old=cur.sku,ren=!!lf&&lf.has&&old!==sku;
+  if(ren){if(!P)throw new Error('SKU-ul se poate modifica doar cu acces special.');if(C.S.has(sku))throw new Error(`SKU-ul ${sku} există deja.`)}
+  if((c==='')!==(a===''))throw new Error('Completează și rândul, și alveola (sau lasă-le pe amândouă goale).');
+  if(ean){const ow=eanDb[ean]&&eanDb[ean].s;if(ow&&String(ow)!==old)throw new Error(`EAN-ul ${ean} e deja la produsul ${ow}.`);
+    if(cur.eans.length&&!cur.eans.includes(ean)&&!P)throw new Error('Produsul are deja EAN; se poate modifica doar cu acces special.')}
+  else if(cur.eans.length&&!P)throw new Error('EAN-ul existent se poate șterge doar cu acces special.');
+  if(cur.d&&nm!==cur.d&&!P)throw new Error('Denumirea existentă se poate modifica doar cu acces special.');
+  const done=[];
+  // EAN: unul singur pe produs
+  if(ean&&!cur.eans.includes(ean)){await eanPut(ean,{s:sku,d:nm||cur.d||'',src:'loc'});done.push(cur.eans.length?'EAN schimbat':'EAN adăugat')}
+  for(const e of cur.eans){if(e===ean){if(ren||(nm&&nm!==cur.d))await eanPut(e,{...eanDb[e],s:sku,d:nm||eanDb[e].d||''})}else if(P&&(ean||!ean)){await eanDel(e);if(!ean)done.push('EAN șters')}}
+  // denumire
+  if(nm&&nm!==cur.d||ren&&(nm||cur.d)){await prodPut(sku,{d:nm||cur.d});if(nm!==cur.d)done.push(cur.d?'denumire modificată':'denumire adăugată')}
+  // locație (și mutarea ei la SKU-ul nou)
+  const L0=loc(old);
+  if(c!==''){await putLoc(sku,c,a);done.push('locație salvată')}else if(ren&&L0)await putLoc(sku,L0.c,L0.a);
+  if(ren){if(extra.has(old))await delLoc(old);await prodPut(old,{del:1,to:sku});done.push(`SKU schimbat din ${old} în ${sku}`)}
+  return done.length?`${sku}: ${done.join(', ')}.`:`${sku}: nimic de schimbat.`}
 function renderAll(){setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan()}
 
 /* ---------- bife ---------- */
@@ -1700,7 +1767,7 @@ function menu(o){const was=$('side').classList.contains('open');$('side').classL
 syncTitle();
 $('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('hMenu').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare (în Lista comenzi)'],['amb','Ambalare'],['fbe','FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse']];
+const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare (în Lista comenzi)'],['amb','Ambalare'],['fbe','FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse'],['prod','Modificare EAN, SKU, denumire']];
 let isAdmin=true;
 var allowed=null; // (var + function: folosite și de invSub, care rulează mai sus în fișier) null = toate; altfel Set cu secțiunile permise (Dashboard și Setări sunt mereu permise)
 // Inventar are acces separat pe subsecțiuni (invp = produse, inva = ambalaje); vechea cheie „inv” = amândouă
@@ -1719,7 +1786,7 @@ function applyAccess(list){
   $('st-prod').classList.toggle('hidden',!canSee('invp'));$('st-amb').classList.toggle('hidden',!canSee('inva'));
   $('st-prod').parentElement.classList.toggle('hidden',!(canSee('invp')&&canSee('inva'))); // cu o singură subsecțiune, butoanele nu mai au rost
   invSub(ls.get('inv_sub')==='amb'?'amb':'prod');
-  if(!$('p-home').classList.contains('hidden'))setTimeout(renderHome,0);applyRO();
+  if(!$('p-home').classList.contains('hidden'))setTimeout(renderHome,0);applyRO();try{lfLocks()}catch(e){}
   $('eanBox').classList.toggle('hidden',!isAdmin); // lista de coduri EAN: doar administratorii (în Setări)
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
@@ -2137,12 +2204,19 @@ $('dlF').onclick=()=>{const L=sentList();if(!L.length)return;const idx=new Map(b
 $('lq').oninput=renderLoc;
 $('me').value=ls.get('nume')||'';$('me').oninput=()=>{ls.set('nume',me());if($('team').classList.contains('live'))$('sideFoot').textContent=`● Conectat${me()?' ca '+me():''}`};$('me').onchange=()=>{if(window.__setName)window.__setName(me())};
 document.addEventListener('change',e=>{const c=e.target;if(c.matches('input[data-k]')){tick(c.dataset.k,c.dataset.key,c.checked);if(c.dataset.k==='p')setTimeout(pFocus,60)}});
-$('locForm').onsubmit=e=>{e.preventDefault();const s=$('lSku').value;act(()=>putLoc(s,$('lC').value,$('lA').value),'Locație salvată pentru '+clean(s)+'.');$('lSku').value=$('lC').value=$('lA').value='';$('lSku').focus()};
+$('locForm').onsubmit=async e=>{e.preventDefault();try{const m=await lfSave();if(m){say($('locMsg'),m,'ok');lfClear();renderAll();$('lEan').focus()}}catch(err){say($('locMsg'),'Nu s-a salvat: '+(err.message||err.code||err),'err')}};
+$('lClr').onclick=()=>{lfClear();$('locMsg').textContent='';$('lEan').focus()};
+$('lNoEan').onchange=renderLoc;
+$('lEan').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(lfFromEan())$('lC').focus();else $('lSku').focus()});
+$('lEan').addEventListener('input',()=>{const v=$('lEan').value.replace(/\D/g,'');if(!lf&&/^(\d{8}|\d{12,14})$/.test(v)&&eanDb[v])lfFromEan()});
+$('lSku').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=clean($('lSku').value);if(v&&(!lf||!lf.has))lfLoad(v,$('lEan').value.replace(/\D/g,''));$(lf&&lf.has&&!lf.eans.length&&!$('lEan').value?'lEan':'lC').focus()});
+$('lSku').addEventListener('change',()=>{const v=clean($('lSku').value);if(v&&(!lf||!lf.has))lfLoad(v,$('lEan').value.replace(/\D/g,''))});
+$('locForm').addEventListener('click',async e=>{const b=e.target.closest('button[data-xean]');if(!b)return;if(!canEditP())return roMsg();const sk=lf&&lf.sku;await eanDel(b.dataset.xean);say($('locMsg'),`Am scos EAN-ul ${b.dataset.xean}.`,'ok');renderAll();if(sk)lfLoad(sk)});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const sku=b.dataset.sku;
-  if(b.classList.contains('addl')){show('loc');$('lSku').value=sku;$('lC').focus()}
+  if(b.classList.contains('addl')){show('loc');lfLoad(sku);$('lC').focus()}
   else if(b.classList.contains('savem')){const ins=b.closest('tr').querySelectorAll('input');if(ins[0].value===''||ins[1].value===''){say($('locMsg'),'Completează rândul și alveola pentru '+sku+'.','err');return}act(()=>putLoc(sku,ins[0].value,ins[1].value),'Locație salvată pentru '+sku+'.')}
-  else if(b.classList.contains('edl')){const l=loc(sku);$('lSku').value=sku;$('lC').value=l?l.c:'';$('lA').value=l?l.a:'';$('lC').focus();window.scrollTo({top:$('locForm').offsetTop-20})}
+  else if(b.classList.contains('edl')){lfLoad(sku);$('lC').focus();window.scrollTo({top:$('locForm').offsetTop-20})}
   else if(b.classList.contains('dell'))act(()=>delLoc(sku),'Am șters locația adăugată pentru '+sku+(base.has(sku)?' (rămâne cea din fișierul inițial).':'.'));
 });
 $('dlV').onclick=()=>{if(!orders.length)return;const wb=XLSX.utils.book_new();const canF=canSee('fact'),aoa=[['Calup',...VCOLS.slice(0,6),'Comandat','Cules',...VCOLS.slice(7),...(canF?['Facturat']:[])],...verifBatches().flatMap(b=>b.os.flatMap(o=>o.lines.map(l=>[b.idx,o.canal,o.cf,o.id,o.nr,o.client,l.sku,l.qty,isP(o.nr,l.sku)?pq(o.nr,l):'',l.prod,o.tel,o.firma,o.deleg,...(canF?[prog.f[o.nr]?'da':(prog.s[b.k]?'nu':'în picking')]:[])])))];XLSX.utils.book_append_sheet(wb,sheet(aoa,[7,14,14,24,7,28,12,9,7,60,16,26,24,10]),'Lista comenzi');save(`verificare_${stamp()}.xlsx`,xbuf(wb))};
@@ -2150,7 +2224,7 @@ $('dlP').onclick=()=>{if(!orders.length)return;const wb=XLSX.utils.book_new();fo
 $('prV').onclick=()=>{if(!orders.length)return;printNow(`verificare_${stamp()}.html`,printDoc('Lista comenzi',`<h2>Lista comenzi · ${vis().length} comenzi · ${esc(meta?.file||'')}</h2>`+tbl(verifAoa(),[3,6],6)))};
 function printBatches(bs){if(!bs.length)return;printNow(`picking_${stamp()}.html`,printDoc('Picking',bs.map(b=>`<div class="pb"><h2>${b.add?'Produse adăugate (call center)':`Calup ${b.idx} · comenzile ${b.from}–${b.to}`} · ${esc(dshort(curDay))}</h2>${tbl(pickAoa(b),[0,2,4,5],2)}</div>`).join('')))}
 $('prP').onclick=()=>{if(!orders.length)return;const bs=batches(),c=curPB();printBatches(c?[c]:bs)};
-$('dlL').onclick=()=>{const all=new Map([...base].map(([s,l])=>[s,l]));for(const [s,l] of extra)all.set(s,l);const aoa=[['Cod','Culoar','Alveola'],...[...all].map(([s,l])=>[/^\d+$/.test(s)?Number(s):s,l.c,l.a])];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(aoa,[14,8,8]),'Locatii');save(`locatii_${stamp()}.xlsx`,xbuf(wb))};
+$('dlL').onclick=()=>{const all=new Map([...base].map(([s,l])=>[s,l]));for(const [s,l] of extra)all.set(s,l);const C=catalog();const aoa=[['Cod','Culoar','Alveola','EAN','Denumire'],...[...all].filter(([s])=>C.S.has(s)).map(([s,l])=>[/^\d+$/.test(s)?Number(s):s,l.c,l.a,(C.EM.get(s)||[]).join(', '),C.name(s)])];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(aoa,[14,8,8,16,70]),'Locatii');save(`locatii_${stamp()}.xlsx`,xbuf(wb))};
 $('impBtn').onclick=()=>$('impFile').click();
 $('impFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -2185,7 +2259,8 @@ function connect(st,label){
   let bfDone=false;
   amb=null;renderAmbInv();
   ambDoc().onSnapshot(d=>{if(!d.exists){if(!ambSeeded){ambSeeded=true;merge(ambDoc(),{tip:'invamb',...JSON.parse(JSON.stringify(AMB_SEED))}).catch(()=>{})}amb=JSON.parse(JSON.stringify(AMB_SEED));renderAmbInv();return}ambLoad(d.data()||{})},()=>{});
-  store.col('zi').doc('ean').onSnapshot(d=>{const x=d.exists?d.data():{};eanDb=x.items||{};renderEan()},()=>{});
+  store.col('zi').doc('ean').onSnapshot(d=>{const x=d.exists?d.data():{};eanDb=x.items||{};renderEan();renderLoc()},()=>{});
+  store.col('zi').doc('produse').onSnapshot(d=>{const x=d.exists?d.data():{};prodDb=x.items||{};renderLoc()},()=>{});
   store.col('zi').doc('faraloc').onSnapshot(d=>{const x=d.exists?d.data():{};farLoc=x.items||{};if(!x.bf&&!bfDone){bfDone=true;backfillMissing()}renderStats();renderMiss()},()=>{});
   store.col('zi').doc('index').onSnapshot(s=>{
     if(!s.metadata.fromCache){clearTimeout(timer);team(label,true)}
@@ -2281,7 +2356,7 @@ if(window.claude){
     function renderTeam(isAdm){
       if(!members)return;$('c-echipa').textContent=` · ${members.emails.length} ${members.emails.length>1?'persoane':'persoană'}`;$('permCnt').textContent=`· ${members.emails.length} ${members.emails.length>1?'conturi':'cont'}`;
       const nm=m=>(names[akey(m)]||{}).n;
-      $('memBody').innerHTML=`<table class="stack"><thead><tr><th>Nume</th><th>Adresă de email</th><th>Rol</th><th>Poate modifica (toți văd toate secțiunile)</th><th></th></tr></thead><tbody>${members.emails.map(m=>`<tr><td><b>${nm(m)?esc(nm(m)):names[akey(m)]?'<span style="color:var(--mut);font-weight:400">conectat, fără nume</span>':'<span style="color:var(--mut);font-weight:400" title="Contul n-a intrat încă în aplicație: fie nu s-a logat, fie n-a confirmat emailul.">încă n-a intrat în aplicație</span>'}</b></td><td>${esc(m)}</td><td>${members.admini.includes(m)?'administrator':'membru'}</td><td>${members.admini.includes(m)?'<span style="color:var(--mut)">toate (administrator)</span>':ACC.map(([t,lbl])=>{const a=accOf(m);return `<label class="ck" style="margin:2px 12px 2px 0"><input type="checkbox" data-acc="${esc(m)}" data-tab="${t}" ${!a||a.includes(t)||((t==='invp'||t==='inva')&&a.includes('inv'))?'checked':''}${isAdm?'':' disabled'}> ${lbl}</label>`}).join('')}</td><td style="white-space:nowrap">${isAdm&&m!==auth.currentUser.email.toLowerCase()?`<button class="ghost sm" data-adm="${esc(m)}">${members.admini.includes(m)?'Fă-l membru':'Fă-l administrator'}</button> <button class="ghost sm" data-rm="${esc(m)}">Scoate</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+      $('memBody').innerHTML=`<table class="stack"><thead><tr><th>Nume</th><th>Adresă de email</th><th>Rol</th><th>Poate modifica (toți văd toate secțiunile)</th><th></th></tr></thead><tbody>${members.emails.map(m=>`<tr><td><b>${nm(m)?esc(nm(m)):names[akey(m)]?'<span style="color:var(--mut);font-weight:400">conectat, fără nume</span>':'<span style="color:var(--mut);font-weight:400" title="Contul n-a intrat încă în aplicație: fie nu s-a logat, fie n-a confirmat emailul.">încă n-a intrat în aplicație</span>'}</b></td><td>${esc(m)}</td><td>${members.admini.includes(m)?'administrator':'membru'}</td><td>${members.admini.includes(m)?'<span style="color:var(--mut)">toate (administrator)</span>':ACC.map(([t,lbl])=>{const a=accOf(m);return `<label class="ck" style="margin:2px 12px 2px 0"><input type="checkbox" data-acc="${esc(m)}" data-tab="${t}" ${t==='prod'?(a&&a.includes('prod')?'checked':''):!a||a.includes(t)||((t==='invp'||t==='inva')&&a.includes('inv'))?'checked':''}${isAdm?'':' disabled'}> ${lbl}</label>`}).join('')}</td><td style="white-space:nowrap">${isAdm&&m!==auth.currentUser.email.toLowerCase()?`<button class="ghost sm" data-adm="${esc(m)}">${members.admini.includes(m)?'Fă-l membru':'Fă-l administrator'}</button> <button class="ghost sm" data-rm="${esc(m)}">Scoate</button>`:''}</td></tr>`).join('')}</tbody></table>`;
       const code=ls.get('cod_echipa');
       $('migBox').innerHTML=isAdm&&code?`<div class="confirm" style="margin-top:18px"><span style="flex-basis:100%">Pe acest calculator există date salvate cu vechiul cod de echipă. Le muți în contul echipei (liste, bife, locații)?</span><button id="migGo">Mută datele vechi</button><button class="ghost" id="migNo">Nu, ignoră-le</button></div>`:'';
     }
