@@ -87,7 +87,7 @@ input,select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border:2
 .vbh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.vbh .grow{flex:1}.batch.vb{margin-bottom:22px}#vFactL.hidden{display:none}
 /* pagina unui calup la Picking */
 #p-pick.bview #pickDay,#p-pick.bview .pnote,#p-pick.bview #pBInfo,#p-pick.bview #dlP,#p-pick.bview #prP{display:none}
-body.pickpg.pbopen #partBar{display:none}
+body.pickpg.pbopen #partBar,#p-pick.bview #pTools{display:none}
 .bfinfo{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--mut);font-weight:600}.bfbtns{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px}
 .bvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}.bvbar #pBInfo{color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .bvbar.hidden{display:none}
@@ -625,8 +625,8 @@ body.rzopen{overflow:hidden}
     <h2 class="ptitle" id="pTitle">Picking</h2>
     <div id="pickDay"></div>
     <div class="bvbar hidden" id="pBack"><button class="ghost" id="pBackBtn">← Toate calupurile</button><span id="pBInfo"></span></div>
-    <div class="bar">
-      <label class="ck"><input type="checkbox" id="pHide"> Doar ce nu e cules</label>
+    <div class="bar" id="pTools">
+      <label class="ck" id="pHideL"><input type="checkbox" id="pHide"> Doar ce nu e cules</label>
       <span class="grow"></span>
       <button class="ghost dl" id="dlP">Descarcă Excel</button>
       <button class="ghost dl" id="prP">Printează</button>
@@ -1170,7 +1170,7 @@ function renderPick(){$('pAnul').innerHTML=anulBar();
   if(openB&&openBDay&&openBDay!==curDay)setOpenB(null); // altă zi: înapoi la lista de calupuri
   let ob=curPB();if(openB==='add'&&!ob)setOpenB(null);$('prP').textContent=ob?(ob.add?'Printează produsele adăugate':`Printează calupul ${ob.idx}`):'Printează toate calupurile';$('pBar').classList.toggle('hidden',!ob);
   // calupul deschis are pagina lui: titlu cu intervalul de comenzi, „← Toate calupurile”, doar liniile lui
-  $('p-pick').classList.toggle('bview',!!ob);document.body.classList.toggle('pbopen',!!ob);$('pBack').classList.toggle('hidden',!ob);
+  $('p-pick').classList.toggle('bview',!!ob);{const hl=$('pHideL'),dst=ob?$('pBack'):$('pTools');if(hl.parentNode!==dst)dst.insertBefore(hl,ob?$('pBInfo'):dst.firstChild)}document.body.classList.toggle('pbopen',!!ob);$('pBack').classList.toggle('hidden',!ob);
   const tt=ob?(ob.add?'Produse adăugate<span class="pday prange"> · de la call center</span>':`Calup ${ob.idx}<span class="pday prange"> · Comenzile ${ob.from}–${ob.to}</span>`):'Picking';if($('pTitle').innerHTML!==tt){$('pTitle').innerHTML=tt;if(typeof syncTitle==='function'&&!$('p-pick').classList.contains('hidden'))syncTitle()}
   if(!orders.length){$('pBody').innerHTML=EMPTY;return}
   const hide=$('pHide').checked;
