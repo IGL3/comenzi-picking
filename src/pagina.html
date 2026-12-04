@@ -171,7 +171,37 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
   html.homed .shell,html.homed .content{min-height:0}
   html.homed .homeart{position:fixed;left:0;right:0;top:var(--mbh,61px);bottom:0;height:auto;border-radius:0;background:transparent;touch-action:none}
   html.homed .homeart svg{width:100%;height:100%;max-height:none}
+  html.homed .homeart.hmode{background:#1A1C21;overflow:hidden}
+  html.homed .mout:not([hidden]){display:inline-flex}
 }
+.mout{display:none;align-items:center;gap:7px;flex:none;margin-left:auto;min-height:40px;padding:6px 12px;border:1.5px solid #3a3d45;border-radius:12px;background:#1f2228;color:#ECE6DA;font:700 15px Barlow,sans-serif;cursor:pointer}
+.mout svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mout:active{border-color:#00D8F2;color:#00D8F2}
+.mbar .mtitle .msub{display:block;font:500 14.5px Barlow,sans-serif;letter-spacing:0;color:#b9b4aa;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Acasă pe telefon (decembrie 2026, după modelul trimis de utilizator): umple exact ecranul, fără derulare; --k = scara după ecran (pusă de renderHome) */
+.hm{--k:1;--kf:1;box-sizing:border-box;height:100%;display:flex;flex-direction:column;gap:calc(var(--k)*14px);padding:calc(var(--k)*16px);font-family:Barlow,sans-serif}
+.hm [data-go]{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.hm [data-go]:active{transform:scale(.985)}
+.hm [data-go]:focus-visible{box-shadow:0 0 0 2px #00D8F2}
+.hmi{flex:none;display:grid;place-items:center;width:calc(var(--k)*52px);height:calc(var(--k)*52px);border-radius:calc(var(--k)*15px);border:1.5px solid #27464d;background:#1b2a2f}
+.hmi svg{width:62%;height:62%;fill:none;stroke:#4fc6dc;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.hmd{flex:1.45 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:calc(var(--k)*12px);background:linear-gradient(160deg,#1f2b30,#1c1f25 60%);border:1.5px solid #24434a;border-radius:calc(var(--k)*22px);padding:calc(var(--k)*16px)}
+.hmd-top{flex:1;display:flex;align-items:center;gap:calc(var(--k)*14px);padding-bottom:calc(var(--k)*12px);border-bottom:1px solid #2c3338}
+.hmd-top .hmt{flex:1;min-width:0}
+.hmd-top b{display:block;font:800 calc(var(--kf)*24px) "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#ECE6DA;text-transform:uppercase}
+.hmd-top small{display:block;font-size:calc(var(--kf)*15px);color:#b3aea5;margin-top:2px;line-height:1.25}
+.hmarr{flex:none;display:grid;place-items:center;width:calc(var(--k)*40px);height:calc(var(--k)*40px);border-radius:calc(var(--k)*12px);background:#242a31;color:#ECE6DA;font-size:calc(var(--kf)*24px);line-height:1}
+.hmk{flex:1.1;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--k)*8px)}
+.hmk>div{display:flex;flex-direction:column;justify-content:center;background:#181a1f;border-radius:calc(var(--k)*14px);padding:calc(var(--k)*8px) 4px;text-align:center;min-width:0}
+.hmk b{display:block;font:800 calc(var(--kf)*26px) "Barlow Condensed",sans-serif;line-height:1.1}
+.hmk span{display:block;font-size:calc(var(--kf)*13.5px);color:#c7c2b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmk .k1{color:#4fc6dc}.hmk .k2{color:#f2c14e}.hmk .k3{color:#6fd49a}.hmk .k3.bad{color:#ff7a66}
+.hmg{flex:3 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:calc(var(--k)*12px)}
+.hmc{display:flex;align-items:center;gap:calc(var(--k)*10px);min-height:0;padding:calc(var(--k)*12px);background:#1d2026;border:1.5px solid #2b2f37;border-radius:calc(var(--k)*20px);min-width:0}
+.hmc b{font:800 calc(var(--kf)*19px) "Barlow Condensed",sans-serif;letter-spacing:.03em;color:#ECE6DA;text-transform:uppercase;line-height:1.1;min-width:0}
+.hmc.wide{flex:1 1 0}.hmc.wide .hmt{flex:1;min-width:0}.hmc.wide small{display:block;font-size:calc(var(--kf)*14px);color:#b3aea5;margin-top:3px}
+.hmc.wide .hmarr{background:none;color:#b3aea5}
+@media(max-width:360px){.mout{padding:4px 9px;font-size:13.5px;gap:5px;min-height:36px}.mout svg{width:16px;height:16px}.mbar .mtitle .msub{font-size:12.5px}}
 /* Desktop: meniul din stânga e ascuns în toate secțiunile (la cererea utilizatorului); se deschide ca sertar din butonul cu 3 linii, fix sus-stânga.
    Acasă: în plus fără fundal, sigla și cercurile pe mijlocul ecranului */
 @media(min-width:861px){
@@ -559,7 +589,7 @@ body.rzopen{overflow:hidden}
   <div id="aWait" class="hidden"><p id="aWaitTxt"></p><div class="alinks"><button id="aCheck">Am confirmat</button><button class="ghost sm" id="aResend">Retrimite emailul</button><button class="ghost sm" id="aOut1">Ieși din cont</button></div></div>
   <div id="aNoAcc" class="hidden"><p id="aNoTxt"></p><div class="alinks"><button id="aRetry">Verifică din nou</button><button class="ghost sm" id="aBoot">Sunt administratorul: creează echipa</button><button class="ghost sm" id="aOut2">Ieși din cont</button></div></div>
 </div></div>
-<div class="mbar" id="mbar"><button id="menuBtn" aria-label="Deschide meniul" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="mlogo" id="brand2" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a><div class="mtitle ptitle" id="mTitle"></div></div>
+<div class="mbar" id="mbar"><button id="menuBtn" aria-label="Deschide meniul" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="mlogo" id="brand2" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a><div class="mtitle ptitle" id="mTitle"></div><button class="mout" id="mOut" hidden aria-label="Ieși din cont"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Ieși</button></div>
 <div class="mback" id="mback"></div>
 <div class="shell">
 <aside class="side" id="side" role="tablist" aria-label="Secțiuni">
@@ -591,7 +621,7 @@ body.rzopen{overflow:hidden}
   <div class="bar hidden" id="partBar"><select id="part" aria-label="Arată listele"></select><span class="grow hidden" id="partInfo"></span></div>
 
   <section id="p-home" class="hidden">
-    <h2 class="ptitle" hidden>Acasă</h2>
+    <h2 class="ptitle" hidden>Acasă<span class="msub">Quasar &amp; Co. • Depozit</span></h2>
     <div class="homeart" id="homeArt"></div>
     <div class="htoast" id="hToast" role="status" aria-live="polite"></div>
   </section>
@@ -1421,7 +1451,7 @@ async function lfSave(){
   if(c!==''){await putLoc(sku,c,a);done.push('locație salvată')}else if(ren&&L0)await putLoc(sku,L0.c,L0.a);
   if(ren){if(extra.has(old))await delLoc(old);await prodPut(old,{del:1,to:sku});done.push(`SKU schimbat din ${old} în ${sku}`)}
   return done.length?`${sku}: ${done.join(', ')}.`:`${sku}: nimic de schimbat.`}
-function renderAll(){setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan()}
+function renderAll(){setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan();homeNumsUpd()}
 
 /* ---------- bife ---------- */
 async function setProg(upd){
@@ -1789,7 +1819,7 @@ const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','loc','s
 // cu meniul deschis pe telefon, pagina din spate e blocată (altfel derularea trece în fundal, mai ales pe iPhone)
 /* bara de sus de pe telefon copiază titlul secțiunii deschise (și se actualizează când se schimbă data) */
 function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');const m=$('mTitle');m.classList.remove('two');m.innerHTML=t?t.innerHTML:'';
-  if(m.offsetHeight>parseFloat(getComputedStyle(m).fontSize)*1.6){m.classList.add('two');const d=m.querySelector('.pday');if(d)d.textContent=d.textContent.replace(/^\s*·\s*/,'')}setMbh()}
+  if(!m.querySelector('.msub')&&m.offsetHeight>parseFloat(getComputedStyle(m).fontSize)*1.6){m.classList.add('two');const d=m.querySelector('.pday');if(d)d.textContent=d.textContent.replace(/^\s*·\s*/,'')}setMbh()}
 function setMbh(){try{document.documentElement.style.setProperty('--mbh',($('mbar').offsetHeight||61)+'px')}catch(e){}}window.addEventListener('resize',setMbh);
 /* mărimea textului și a imaginii: zoom CSS pe toată pagina (se reface aranjarea, nu se întinde imaginea), ținut per dispozitiv în localStorage ui_zoom */
 const zNow=()=>parseFloat(ls.get('ui_zoom'))||1;
@@ -1941,10 +1971,23 @@ const HOME_T={dash:['Dashboard','<path d="M8 44a24 24 0 0 1 48 0"/><path d="M32 
  ret:['Retururi','<path d="M14 26l18-9 18 9v20L32 55 14 46z"/><path d="M14 26l18 9 18-9M32 35v20"/><path d="M56 30a20 20 0 0 1-8 18"/><path d="M8 34a20 20 0 0 1 8-18"/><path d="M47 44l1 4.5 4.5-1M17 20l-1-4.5-4.5 1"/>'],
  loc:['Locații produse','<path d="M8 58V30M56 58V30M8 42h48M8 56h48"/><rect x="13" y="47" width="10" height="9"/><rect x="27" y="47" width="10" height="9"/><rect x="41" y="33" width="10" height="9"/><rect x="14" y="33" width="10" height="9"/><path d="M32 30c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z"/><circle cx="32" cy="15" r="3"/>']};
 const LOGO_URL='__LOGO__';
+const hIco=k=>`<span class="hmi"><svg viewBox="0 0 64 64" aria-hidden="true">${HOME_T[k][1]}</svg></span>`;
+function homeNums(){const O=vis(),st=dayStats(O),miss=allMissing().length;return {n:st.n,dp:st.dp,miss}}
+function phoneHome(){const x=homeNums();
+  const c=k=>`<div class="hmc" data-go="${k}" role="link" tabindex="0">${hIco(k)}<b>${esc(HOME_T[k][0])}</b></div>`;
+  return `<div class="hm">
+  <div class="hmd" data-go="dash" role="link" tabindex="0"><div class="hmd-top">${hIco('dash')}<div class="hmt"><b>Dashboard</b><small>Sumar activitate și status comenzi</small></div><span class="hmarr">›</span></div>
+    <div class="hmk"><div><b class="k1" id="hk1">${x.n}</b><span>Total comenzi</span></div><div><b class="k2" id="hk2">${x.dp}</b><span>De pickuit</span></div><div><b class="k3${x.miss?' bad':''}" id="hk3">${x.miss}</b><span>Fără locație</span></div></div></div>
+  <div class="hmg">${['verif','pick','amb','fbe','inv','ret'].map(c).join('')}</div>
+  <div class="hmc wide" data-go="loc" role="link" tabindex="0">${hIco('loc')}<div class="hmt"><b>${esc(HOME_T.loc[0])}</b><small>SKU, EAN, rânduri și alveole</small></div><span class="hmarr">›</span></div>
+</div>`}
+function homeNumsUpd(){const mo=$('mOut');if(mo)mo.hidden=!$('logout')||$('userBox').classList.contains('hidden');const a=$('hk1');if(!a)return;const x=homeNums();a.textContent=x.n;$('hk2').textContent=x.dp;const m=$('hk3');m.textContent=x.miss;m.classList.toggle('bad',!!x.miss)}
 function renderHome(){
   const box=$('homeArt');if(!box)return;
   const keys=['dash','verif','pick','amb','fbe','inv','ret','loc']; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
   const PH=(box.clientWidth||document.documentElement.clientWidth)<700;
+  box.classList.toggle('hmode',PH);
+  if(PH){box.innerHTML=phoneHome();homeNumsUpd();box.dataset.ph='true';const hm=box.querySelector('.hm'),bw=box.clientWidth||390,bh=box.clientHeight||700;const k=Math.max(.6,Math.min(1.45,bw/390,bh/700));hm.style.setProperty('--k',k.toFixed(3));hm.style.setProperty('--kf',Math.max(.82,Math.min(1.4,bw/390,bh/700*1.12)).toFixed(3));if(hm.scrollHeight>bh+1)hm.style.setProperty('--kf',Math.max(.7,k).toFixed(3));return} // telefon: carduri (modelul trimis de utilizator); desenul SVG rămâne pe calculator
   const others=keys.filter(k=>k!=='dash'),M=16,G=10,TW=(390-2*M-G)/2,rows=Math.ceil(others.length/2);
   // telefon: desenul ia exact înălțimea ecranului (sub bara de sus), iar sigla și cardurile se micșorează ca să încapă totul fără derulare
   const bw=box.clientWidth,bh=box.clientHeight;
@@ -2034,7 +2077,8 @@ function renderHome(){
   // dacă fontul condensat nu s-a încărcat (sau numele e lung), strângem textul ca să încapă în card/sub cerc
   box.querySelectorAll('text[data-max]').forEach(t=>{try{const m=+t.dataset.max;if(t.getComputedTextLength()>m){t.setAttribute('textLength',m);t.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}});
 }
-try{document.fonts.ready.then(()=>{if(!$('p-home').classList.contains('hidden'))renderHome()})}catch(e){} // după încărcarea fontului, măsurăm din nou textele
+try{document.fonts.ready.then(()=>{if(!$('p-home').classList.contains('hidden'))renderHome()})}catch(e){}
+$('mOut').onclick=()=>{const b=$('logout');if(b)b.click()}; // Acasă pe telefon: Ieși din cont (același buton ca în Setări) // după încărcarea fontului, măsurăm din nou textele
 { let hT;const hToast=m=>{const e=$('hToast');e.textContent=m;e.classList.add('show');clearTimeout(hT);hT=setTimeout(()=>e.classList.remove('show'),2600)};
   const go=k=>{if(!canSee(k)){hToast(`Nu ai acces la „${HOME_T[k][0]}”. Cere acces unui administrator.`);return}const b=$('t-'+k);if(b)b.click()};
   const reload0=()=>{try{ls.set('sectiune','home');location.reload()}catch(e){}}; // sigla din centru = refresh (rămâne pe Acasă)
