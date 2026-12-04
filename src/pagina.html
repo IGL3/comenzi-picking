@@ -174,8 +174,8 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
   html.homed .homeart.hmode{background:#1A1C21;overflow:hidden}
   html.homed .mout:not([hidden]){display:inline-flex}
 }
-.mout{display:none;align-items:center;gap:7px;flex:none;margin-left:auto;min-height:40px;padding:6px 12px;border:1.5px solid #3a3d45;border-radius:12px;background:#1f2228;color:#ECE6DA;font:700 15px Barlow,sans-serif;cursor:pointer}
-.mout svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mbar .mout{display:none;align-items:center;justify-content:center;gap:7px;flex:none;margin-left:auto;height:42px;min-height:0;padding:0 14px;line-height:1;border:1.5px solid #3a3d45;border-radius:12px;background:#1f2228;color:#ECE6DA;font:700 15px Barlow,sans-serif;cursor:pointer}
+.mbar .mout svg{display:block;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mout:active{border-color:#00D8F2;color:#00D8F2}
 .mbar .mtitle .msub{display:block;font:500 14.5px Barlow,sans-serif;letter-spacing:0;color:#b9b4aa;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Acasă pe telefon (decembrie 2026, după modelul trimis de utilizator): umple exact ecranul, fără derulare; --k = scara după ecran (pusă de renderHome) */
@@ -201,7 +201,7 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .hmc b{font:800 calc(var(--kf)*19px) "Barlow Condensed",sans-serif;letter-spacing:.03em;color:#ECE6DA;text-transform:uppercase;line-height:1.1;min-width:0}
 .hmc.wide{flex:1 1 0}.hmc.wide .hmt{flex:1;min-width:0}.hmc.wide small{display:block;font-size:calc(var(--kf)*14px);color:#b3aea5;margin-top:3px}
 .hmc.wide .hmarr{background:none;color:#b3aea5}
-@media(max-width:360px){.mout{padding:4px 9px;font-size:13.5px;gap:5px;min-height:36px}.mout svg{width:16px;height:16px}.mbar .mtitle .msub{font-size:12.5px}}
+@media(max-width:360px){.mbar .mout{padding:0 10px;font-size:13.5px;gap:5px;height:36px}.mbar .mout svg{width:16px;height:16px}.mbar .mtitle .msub{font-size:12.5px}}
 /* Desktop: meniul din stânga e ascuns în toate secțiunile (la cererea utilizatorului); se deschide ca sertar din butonul cu 3 linii, fix sus-stânga.
    Acasă: în plus fără fundal, sigla și cercurile pe mijlocul ecranului */
 @media(min-width:861px){
@@ -621,7 +621,7 @@ body.rzopen{overflow:hidden}
   <div class="bar hidden" id="partBar"><select id="part" aria-label="Arată listele"></select><span class="grow hidden" id="partInfo"></span></div>
 
   <section id="p-home" class="hidden">
-    <h2 class="ptitle" hidden>Acasă<span class="msub">Quasar &amp; Co. • Depozit</span></h2>
+    <h2 class="ptitle" hidden>Acasă<span class="msub">Quasar &amp; Co.</span></h2>
     <div class="homeart" id="homeArt"></div>
     <div class="htoast" id="hToast" role="status" aria-live="polite"></div>
   </section>
