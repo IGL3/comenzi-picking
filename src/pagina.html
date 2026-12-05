@@ -2623,8 +2623,10 @@ function renderEs(){const b=$('esBody');if(!b)return;const pb=$('esPl');if(!esOr
   const cnt=new Map();for(const o of esOrders){const k=esPlat(o);cnt.set(k,(cnt.get(k)||0)+1)}
   const P=[...cnt.keys()].sort((a,c)=>a.localeCompare(c,'ro'));
   pb.innerHTML=`<b>Platforme:</b>${P.map(k=>`<label class="ck"><input type="checkbox" data-espl="${esc(k)}" ${esHide.has(k)?'':'checked'}> ${esc(k)} <small>(${cnt.get(k)})</small></label>`).join('')}<button data-esall="1">Toate</button><button data-esall="0">Niciuna</button>`;
-  const vis=esOrders.map((o,i)=>[o,i]).filter(([o])=>!esHide.has(esPlat(o)));
-  {const c=$('esCnt');if(c)c.textContent=vis.length===esOrders.length?'':` · ${vis.length} afișate pe platformele bifate`}
+  // „Doar cu AWB”: easySales pare să ignore has_awb, așa că verificăm și aici (awb_id sau un AWB la shipments)
+  const wantAwb=$('esAwb').checked,noAwb=wantAwb?esOrders.filter(o=>!esRow(o).awb).length:0;
+  const vis=esOrders.map((o,i)=>[o,i]).filter(([o])=>!esHide.has(esPlat(o))&&(!wantAwb||esRow(o).awb));
+  {const c=$('esCnt');if(c)c.textContent=(noAwb?` · ${noAwb} fără AWB ascunse`:'')+(vis.length===esOrders.length?'':` · ${vis.length} afișate`)}
   if(!vis.length){b.innerHTML='<div class="empty">Nicio comandă pe platformele bifate.</div>';return}
   b.innerHTML=`<div class="batch"><div class="scroll"><table class="stack"><thead><tr><th>Nr. comandă</th><th>Platformă</th><th>Data</th><th>Status</th><th>Client</th><th>Produse</th><th>AWB</th><th>Factură</th></tr></thead><tbody>${vis.map(([o,i])=>{const x=esRow(o);
     return `<tr class="esr" data-esi="${i}" tabindex="0" title="Apasă ca să vezi datele brute"><td><b>${esc(x.nr)}</b></td><td>${esc(x.pl)}</td><td>${esc(x.dt)}</td><td>${esc(x.st)}</td><td>${esc(x.cl)}</td><td>${x.pr.map(esc).join('<br>')||'—'}</td><td>${x.awb?esc(x.awb):'<span class="muted">—</span>'}</td><td>${x.inv?esc(x.inv):'<span class="muted">—</span>'}</td></tr>`+
@@ -2645,7 +2647,7 @@ async function esLoad(next){if(esBusy)return;esBusy=true;const m=$('esMsg');
 {const c=esCfg();$('esUrl').value=c.u;$('esKey').value=c.k;const d=new Date(),y=new Date(Date.now()-864e5),f=x=>x.toISOString().slice(0,10);$('esFrom').value=f(y);$('esTo').value=f(d)}
 $('esSave').onclick=async()=>{ls.set('es_proxy',$('esUrl').value.trim()===ES_PROXY?null:$('esUrl').value.trim());ls.set('es_key',$('esKey').value.trim()||null);const m=$('esCfgMsg');
   try{say(m,'Verific legătura…','');await esCall({action:'ping'});say(m,'Legătura merge: intermediarul a acceptat cheia.','ok')}catch(e){say(m,e.message||String(e),'err')}};
-$('esGo').onclick=()=>esLoad(false);
+$('esGo').onclick=()=>esLoad(false);$('esAwb').onchange=()=>renderEs();
 $('esPl').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.espl;if(k==null)return;e.target.checked?esHide.delete(k):esHide.add(k);ls.set('es_hide',JSON.stringify([...esHide]));renderEs()});
 $('esPl').addEventListener('click',e=>{const b=e.target.closest('button[data-esall]');if(!b)return;const P=[...new Set(esOrders.map(esPlat))];if(b.dataset.esall==='1')P.forEach(k=>esHide.delete(k));else P.forEach(k=>esHide.add(k));ls.set('es_hide',JSON.stringify([...esHide]));renderEs()});
 $('esBody').addEventListener('click',e=>{if(e.target.closest('#esNext')){esLoad(true);return}const r=e.target.closest('tr.esr');if(r){const i=+r.dataset.esi;esOpen=esOpen===i?null:i;renderEs()}});
