@@ -520,7 +520,9 @@ body.no-fbec #fbNew,body.no-fbec #fbBody .bfoot{display:none!important}body.no-f
 .fcbox{width:min(100%,820px);text-align:left}
 .fcbox h3{margin:0 0 10px;font:800 28px "Barlow Condensed",sans-serif}
 .fcl{display:block;font-weight:700;margin-bottom:10px}.fcl input{display:block;width:100%;margin-top:4px;box-sizing:border-box}
-.fcbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.fcinfo{font-size:14px;color:#4a4a52;flex:1 1 220px}
+.fcdrop{border:2px dashed #9c9586;border-radius:12px;padding:10px 12px;margin-bottom:10px;transition:background .15s,border-color .15s}.fcdrop.drag{border-color:#00b8cf;background:#d9f5f8}.fcdt{font-size:15px;color:#4a4a52}
+@media(hover:none){.fcdt{display:none}}
+.fcbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:6px}.fcinfo{font-size:14px;color:#4a4a52;flex:1 1 220px}
 .fcadd{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.fcadd #fcCode{flex:1 1 180px;min-width:0}.fcadd #fcQ{width:90px}
 .fcmsg{min-height:1.3em;font-size:15px;font-weight:600;margin:4px 0 8px}.fcmsg.err{color:#c0261c}.fcmsg.ok{color:#2f7a3a}
 .fclist{border:1px solid #cfc6b5;border-radius:10px;background:#fff;max-height:min(46vh,calc(var(--vh100,100vh) - 420px));min-height:120px;overflow-y:auto}
@@ -2360,21 +2362,33 @@ function fcOpen(o){
   fDraft=o?{id:o.id,nm:o.nm||'',L:(o.L||[]).map(l=>({...l}))}:{id:null,nm:'',L:[]};
   $('fcBox').innerHTML=`<div class="tpbody"><h3 id="fcT">${o?'Modifică produsele comenzii FBE':'Comandă FBE nouă'}</h3>
     <label class="fcl">Numele comenzii<input id="fcNm" value="${esc(fDraft.nm)}" placeholder="ex. Stocuri FBE 04.12.2026"></label>
-    <div class="fcbar"><button class="ghost" id="fcImp">Importă din Excel</button><input type="file" id="fcFile" accept=".xlsx,.xls,.xlsm,.csv" hidden><span class="fcinfo">Se iau coloanele „Cod produs”, „EAN produs”, „Validare nume produs” și „De trimis” (doar rândurile cu „De trimis” mai mare ca 0).</span></div>
+    <div class="fcdrop" id="fcDrop"><div class="fcbar"><button class="ghost" id="fcImp">Importă din Excel</button><input type="file" id="fcFile" accept=".xlsx,.xls,.xlsm,.csv" hidden><b class="fcdt">sau trage fișierul aici</b></div><span class="fcinfo">Se iau coloanele „Cod produs”, „EAN produs”, „Validare nume produs” și „De trimis” (doar rândurile cu „De trimis” mai mare ca 0).</span></div>
     <div class="fcadd"><input id="fcCode" placeholder="Adaugă manual: SKU sau EAN" autocomplete="off"><input id="fcQ" type="number" min="1" value="1" inputmode="numeric" aria-label="Cantitate"><button class="ghost" id="fcAdd">Adaugă</button></div>
     <div class="fcmsg" id="fcMsg"></div>
     <div class="fclist" id="fcList"></div></div>
     <div class="tpbtns"><button class="tpnoB" data-fc="no">Renunță</button><button class="tpyes" data-fc="ok" id="fcOk"></button></div>`;
   $('fcDlg').classList.remove('hidden');fcList();
-  $('fcFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('fcFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fcImport(f)};
+  setTimeout(()=>{try{(o?$('fcCode'):$('fcNm')).focus()}catch(e){}},50)}
+async function fcImport(f){
+    if(!/\.(xlsx|xls|xlsm|csv)$/i.test(f.name)){fcSay(`„${f.name}” nu e un fișier Excel sau CSV.`,'err');return}
     try{fcSay('Citesc fișierul…');const wb=/\.csv$/i.test(f.name)?XLSX.read(await f.text(),{type:'string'}):XLSX.read(await f.arrayBuffer(),{type:'array'});
       const r=fcParse(wb);if(!r){fcSay('Nu am găsit o foaie cu coloanele „Cod produs” și „De trimis”.','err');return}
       if(!r.L.length){fcSay(`În foaia „${r.sheet}” nu e niciun produs cu „De trimis” mai mare ca 0.`,'err');return}
       const C=catalog();for(const l of r.L)if(!l.d)l.d=C.name(l.s);
       fDraft.L=r.L;fDraft.all=r.all;if(!$('fcNm').value.trim())$('fcNm').value=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');
       fcList();fcSay(`Am importat ${r.L.length} produse (${r.L.reduce((a,l)=>a+l.q,0)} buc.) din foaia „${r.sheet}”${r.skip?`; ${r.skip} rânduri cu „De trimis” 0 sau gol au fost sărite`:''}.`,'ok')}
-    catch(err){fcSay('Nu pot citi fișierul: '+(err.message||err),'err')}};
-  setTimeout(()=>{try{(o?$('fcCode'):$('fcNm')).focus()}catch(e){}},50)}
+    catch(err){fcSay('Nu pot citi fișierul: '+(err.message||err),'err')}}
+{ // tragere și lăsare (drag and drop): fișierul se poate lăsa oriunde peste fereastra „Comandă FBE”
+  const D=$('fcDlg'),hasF=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');let n=0;
+  const on=v=>{const z=$('fcDrop');if(z)z.classList.toggle('drag',v)};
+  D.addEventListener('dragenter',e=>{if(!hasF(e)||!fDraft)return;e.preventDefault();n++;on(true)});
+  D.addEventListener('dragover',e=>{if(!hasF(e)||!fDraft)return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+  D.addEventListener('dragleave',()=>{if(--n<=0){n=0;on(false)}});
+  D.addEventListener('drop',e=>{if(!hasF(e)||!fDraft)return;e.preventDefault();n=0;on(false);const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)fcImport(f)});
+  // fișierul lăsat lângă fereastră nu deschide Excelul în browser
+  addEventListener('dragover',e=>{if(fDraft&&hasF(e))e.preventDefault()});addEventListener('drop',e=>{if(fDraft&&hasF(e))e.preventDefault()});
+}
 function fcList(){if(!fDraft)return;const L=fDraft.L,q=L.reduce((a,l)=>a+(+l.q||0),0);
   $('fcList').innerHTML=L.length?L.map((l,i)=>`<div class="fcrow"><div class="fcp"><b>${esc(l.s)}</b><span>${esc(l.d||'(fără denumire)')}</span></div><input type="number" min="1" inputmode="numeric" value="${+l.q||0}" data-fci="${i}" aria-label="Cantitate ${esc(l.s)}"><button class="ghost sm" data-fcx="${i}" aria-label="Scoate ${esc(l.s)}">✕</button></div>`).join(''):'<div class="fcempty">Niciun produs încă. Importă Excelul sau adaugă produse manual.</div>';
   $('fcOk').innerHTML=`${fDraft.id?'Salvează':'Trimite la picking'}<small>${L.length} ${L.length===1?'produs':'produse'} · ${q} buc.</small>`;$('fcOk').disabled=!L.length}
