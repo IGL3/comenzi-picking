@@ -2317,7 +2317,7 @@ function renderFbeOrd(o){
   const cards=L.map(l=>fcard(o,l)).join('')||'<div class="empty" style="margin:0">Toate produsele sunt culese.</div>';
   const nc=s.n-s.c;
   // „Închide comanda”: și cei cu picking FBE (fbe); restul doar cei cu „Creare comandă FBE” (fbec, clasa fbc)
-  const foot=`<div class="bfoot">${o.c?'<button class="ghost sm fbc" data-freopen="1">Redeschide comanda</button>':`<button class="sm" data-fclose="1" data-left="${nc}">Închide comanda</button><button class="ghost sm fbc" data-fedit="1">Modifică produsele</button>`}<button class="ghost sm fbc" data-fdel="1">Șterge comanda</button><span class="grow"></span><span style="color:var(--mut)">Creată de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
+  const foot=`<div class="bfoot">${o.c?'<button class="ghost sm fbc" data-freopen="1">Redeschide comanda</button>':`<button class="sm" data-fclose="1" data-left="${nc}">Închide comanda</button><button class="ghost sm fbc" data-fedit="1">Modifică produsele</button>`}<button class="ghost sm fbc" data-fdel="1">Șterge comanda</button><button class="ghost sm fbc dl" data-frec="1">Descarcă recepția (Excel)</button><span class="grow"></span><span style="color:var(--mut)">Creată de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
   $('fbBody').innerHTML=head+`<div class="batch"><div class="pcards">${cards}</div>${foot}</div>`;
   if(fScroll){fScroll=false;const el=$('fbBody').querySelector('.pcard.flash');if(el)try{el.scrollIntoView({block:'center'})}catch(e){}}
 }
@@ -2330,6 +2330,36 @@ function fcard(o,l){
   return `<div class="pcard${short?' short':over?' over':v?' done':''}${canP?'':' lock'}${fl?' flash':''}" ${canP?`data-ftick="${esc(l.k)}" role="button" tabindex="0" aria-pressed="${!!v}"`:''}>
     <div class="pc-row">${locH}<span class="pc-qs">${qH}<span class="pc-x">×</span><span class="pc-sku">${esc(l.s)}</span></span></div>${edH}
     <div class="pc-name">${esc(l.d||'')}</div>${v?`<div class="pc-who">✓ ${esc(v.n||'cineva')} · ${hhmm(v.t)}${v.sc?' · scanat':''}${q!==cer?` · cules ${q} din ${cer}`:''}</div>`:''}</div>`}
+/* Recepția eMAG după picking (decembrie 2026, după șablonul Receptie_DC1 trimis de utilizator): capul de tabel de pe rândul 5 al foii „Reception lines”,
+   apoi câte un rând pe produs. Din comandă: denumire, PNK, cod produs (SKU), ID oferta, EAN, cantitatea culeasă; din Gestiune: lungime/lățime/înălțime (cm), greutate (kg);
+   la fel pe toate rândurile: producătorul/importatorul, certificat 1, tip produs 1. Produsele neculese sau culese 0 rămân, cu rândul roșu (culorile cer xlsx-js-style, încărcat la nevoie). */
+const REC_H=['Nr Receptie','Nr linie receptie','Denumire produs','Nume categorie','Brand','Part number key (PNK)','Cod produs','ID oferta','EAN','Nume producator','Adresa producator','Email producator','Nume importator','Adresa importator','Email importator','Certificat de conformitate','Cantitate propusa','Tip Produs','Necesitati receptie','Detalii perisabilitate','Termen valabilitate','Best Before Date','Numar Lot','Lungime','Latime','Inaltime','Greutate','Rejection reason','Warning'];
+const REC_CO='QUASAR COMEX SRL',REC_ADR='B-DUL BUCURESTI 12A, FOCSANI, VRANCEA',REC_EM='madi.tigaeru@quasar-comex.ro';
+let xsP=null;
+function xlsxStyle(){ // biblioteca cu stiluri, sub alt nume, ca să nu înlocuiască XLSX-ul folosit în rest
+  if(window.XLSXS)return Promise.resolve(window.XLSXS);if(xsP)return xsP;
+  xsP=new Promise((ok,no)=>{const prev=window.XLSX,sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js';
+    sc.onload=()=>{const S=window.XLSX;window.XLSX=prev;if(S&&S!==prev&&S.write){window.XLSXS=S;ok(S)}else{xsP=null;no(new Error('nu s-a încărcat'))}};
+    sc.onerror=()=>{window.XLSX=prev;xsP=null;no(new Error('nu s-a încărcat'))};document.head.appendChild(sc)});
+  return xsP}
+async function fRecDl(o){
+  const num=v=>/^\d+$/.test(String(v||''))&&String(v).length<16?Number(v):(v||'');
+  const sp=(x,k)=>x&&x[k]!=null&&x[k]!==''?+x[k]:'';
+  const rows=[REC_H],red=[];
+  for(const l of o.L||[]){const v=fP(o,fk(l.s)),q=v?(+v.q||0):0,x=specOf(String(l.s));
+    if(!v||q===0)red.push(rows.length);
+    rows.push(['','',l.d||'','','',l.p||'',num(l.s),num(l.o),String(l.e||''),REC_CO,REC_ADR,REC_EM,REC_CO,REC_ADR,REC_EM,1,q,1,'','','','','',sp(x,'L'),sp(x,'W'),sp(x,'H'),sp(x,'g'),'',''])}
+  let X=XLSX,styled=true;try{X=await xlsxStyle()}catch(e){styled=false}
+  const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=[8,8,60,12,10,14,12,10,15,18,30,26,18,30,26,10,10,9,10,10,10,10,9,9,9,9,9,14,10].map(w=>({wch:w}));
+  // EAN ca text (altfel Excelul îl arată 5,9E+12)
+  for(let i=1;i<rows.length;i++){const c=ws[X.utils.encode_cell({r:i,c:8})];if(c){c.t='s';c.z='@'}}
+  if(styled){const RF={fill:{patternType:'solid',fgColor:{rgb:'FFC7CE'}},font:{color:{rgb:'9C0006'},bold:true}};
+    for(let c=0;c<REC_H.length;c++){const h=ws[X.utils.encode_cell({r:0,c})];if(h)h.s={font:{bold:true}};
+      for(const ri of red){const a=X.utils.encode_cell({r:ri,c});if(!ws[a])ws[a]={t:'s',v:''};ws[a].s=RF}}}
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Reception lines');
+  const nm=String(o.nm||'FBE').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,'_').slice(0,60),d=new Date();
+  await save(`Receptie_FBE_${nm}_${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}.xlsx`,new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array'})));
+  if(!styled)fSay(`Am descărcat recepția fără culori (nu s-a putut încărca biblioteca de stiluri)${red.length?`: ${red.length} produse neculese au cantitatea 0`:''}.`,'err')}
 // două apăsări pentru acțiunile importante (fără ferestre de confirmare ale browserului)
 function fArm(b,txt){if(b.dataset.arm==='1')return true;const old=b.textContent;b.dataset.arm='1';b.textContent=txt;b.classList.add('warnbtn');setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=old;b.classList.remove('warnbtn')}},4000);return false}
 $('fbList').addEventListener('click',e=>{const c=e.target.closest('[data-fopen]');if(c)fOpenOrd(c.dataset.fopen)});
@@ -2356,6 +2386,7 @@ $('fbNew').onclick=()=>{if(!canEdit('fbec'))return roMsg();fcOpen(null)};
       if(b.dataset.fclose){if(!canEdit('fbe')&&!canEdit('fbec'))return roMsg();if(!fArm(b,+b.dataset.left?`Mai sunt ${b.dataset.left} produse neculese. Apasă din nou ca să închizi`:'Apasă din nou ca să închizi comanda'))return;fPut(o.id,{c:{n:me(),t:Date.now()}});return}
       if(!canEdit('fbec'))return roMsg();
       if(b.dataset.fedit){fcOpen(o);return}
+      if(b.dataset.frec){fRecDl(o);return}
       if(b.dataset.freopen){fPut(o.id,{c:null});return}
       if(b.dataset.fdel){if(!fArm(b,'Apasă din nou ca să ștergi comanda'))return;fPut(o.id,{del:1});fCloseOrd();return}
       return}
@@ -2425,9 +2456,11 @@ function fcParse(wb){
     for(let h=0;h<Math.min(R.length,15);h++){const H=(R[h]||[]).map(norm);
       const iS=pick(H,['cod produs','sku','part_number']),iQ=pick(H,['de trimis','cantitate']);if(iS<0||iQ<0)continue;
       const iE=pick(H,['ean produs','ean','cod bare']),iD=pick(H,['validare nume produs','nume produs','denumire produs','denumire','titlu public']);
+      const iP=pick(H,['pnk','part number key (pnk)','part_number_key','part number key']),iO=pick(H,['id oferta','vendor_ext_id']);
+      const ex=r=>{const o={};if(iP>=0&&fcStr(r[iP]))o.p=fcStr(r[iP]);if(iO>=0&&fcStr(r[iO]))o.o=fcStr(r[iO]);return o};
       const m=new Map(),all=[];let skip=0;
-      for(const r of R.slice(h+1)){const s=fcStr(r[iS]);if(!s)continue;all.push({s,e:iE>=0?fcStr(r[iE]):'',d:iD>=0?String(r[iD]||'').trim():''});const q=Math.round(+String(r[iQ]).replace(',','.'));if(!(q>0)){skip++;continue}
-        const x=m.get(s);if(x)x.q+=q;else m.set(s,{s,e:iE>=0?fcStr(r[iE]):'',d:iD>=0?String(r[iD]||'').trim():'',q})}
+      for(const r of R.slice(h+1)){const s=fcStr(r[iS]);if(!s)continue;all.push({s,e:iE>=0?fcStr(r[iE]):'',d:iD>=0?String(r[iD]||'').trim():'',...ex(r)});const q=Math.round(+String(r[iQ]).replace(',','.'));if(!(q>0)){skip++;continue}
+        const x=m.get(s);if(x)x.q+=q;else m.set(s,{s,e:iE>=0?fcStr(r[iE]):'',d:iD>=0?String(r[iD]||'').trim():'',q,...ex(r)})}
       return {sheet:sn,L:[...m.values()],all,skip}}}
   return null}
 function fcSay(t,k){const m=$('fcMsg');if(m){m.textContent=t||'';m.className='fcmsg'+(k?' '+k:'')}}
@@ -2472,14 +2505,14 @@ function fcAdd(){const raw=$('fcCode').value.trim(),q=Math.round(+$('fcQ').value
   if(!s&&F){s=F.s;e=F.e;d=F.d}
   const K=catalog();if(!s)s=raw;if(!e)e=(K.EM.get(s)||[])[0]||(F&&F.s===s?F.e:'');d=d||K.name(s)||(F&&F.s===s?F.d:'');
   const x=fDraft.L.find(l=>String(l.s)===s);
-  if(x){x.q=(+x.q||0)+q;fcSay(`${s}: cantitatea a crescut la ${x.q}.`,'ok')}else{fDraft.L.push({s,e,d,q});fcSay(d?`Am adăugat ${s}.`:`Am adăugat ${s}, dar nu-l găsesc în baza aplicației (fără denumire). Verifică codul.`,d?'ok':'err')}
+  if(x){x.q=(+x.q||0)+q;fcSay(`${s}: cantitatea a crescut la ${x.q}.`,'ok')}else{const F2=(fDraft.all||[]).find(r=>r.s===s)||{};fDraft.L.push({s,e,d,q,...(F2.p?{p:F2.p}:{}),...(F2.o?{o:F2.o}:{})});fcSay(d?`Am adăugat ${s}.`:`Am adăugat ${s}, dar nu-l găsesc în baza aplicației (fără denumire). Verifică codul.`,d?'ok':'err')}
   $('fcCode').value='';$('fcQ').value=1;fcList();$('fcCode').focus()}
 $('fcDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!fDraft)return;
   if(b.id==='fcImp'){$('fcFile').click();return}
   if(b.id==='fcAdd'){fcAdd();return}
   if(b.dataset.fcx!=null){fDraft.L.splice(+b.dataset.fcx,1);fcList();return}
   if(b.dataset.fc==='no'){fDraft=null;$('fcDlg').classList.add('hidden');setTimeout(fFocus,60);return}
-  if(b.dataset.fc==='ok'){if(!canEdit('fbec'))return roMsg();const L=fDraft.L.filter(l=>+l.q>0).map(l=>({s:String(l.s),e:String(l.e||''),d:String(l.d||''),q:+l.q}));if(!L.length)return;
+  if(b.dataset.fc==='ok'){if(!canEdit('fbec'))return roMsg();const L=fDraft.L.filter(l=>+l.q>0).map(l=>({s:String(l.s),e:String(l.e||''),d:String(l.d||''),q:+l.q,...(l.p?{p:String(l.p)}:{}),...(l.o?{o:String(l.o)}:{})}));if(!L.length)return;
     const nm=$('fcNm').value.trim()||('Comandă FBE '+new Date().toLocaleDateString('ro-RO'));
     if(fDraft.id){const o=fbes[fDraft.id]||{},keep=new Set(L.map(l=>fk(l.s))),p={};for(const k of Object.keys(o.p||{}))if(!keep.has(k)&&o.p[k])p[k]=null;
       fPut(fDraft.id,Object.keys(p).length?{nm,L,p}:{nm,L})}
