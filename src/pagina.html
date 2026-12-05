@@ -505,6 +505,33 @@ body.no-pick #pBody [data-send],body.no-pick #pBody [data-reopen],body.no-pick #
 body.no-pick #pBody .ck input{opacity:.55;pointer-events:none}body.no-pick #pBody .pcard[data-tick],body.no-pick #pBody .q{cursor:default}
 body.no-amb #aBody .ck input,body.no-amb #aAll{opacity:.55;pointer-events:none}
 body.no-ack .anb-b{display:none!important}
+body.no-fbec #fbNew,body.no-fbec #fbBody .bfoot{display:none!important}body.no-fbe #fbBody .pcard{cursor:default}
+/* FBE (decembrie 2026) */
+.fitem{background:#ECE6DA;color:#1A1C21;border:2px solid #cfc6b5;border-radius:14px;padding:14px 16px;margin-bottom:12px;cursor:pointer}
+.fitem:focus-visible{outline:3px solid #00D8F2}.fitem.closed{opacity:.75}
+.fi-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;justify-content:space-between}.fi-top b{font:800 22px/1.15 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.fi-sub{color:#4a4a52;font-weight:600;margin-top:4px}
+.fi-bar{height:7px;border-radius:9px;background:#d6cfc1;margin-top:10px;overflow:hidden}.fi-bar i{display:block;height:100%;background:#2f8f3a;border-radius:9px}
+.fsum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 12px;color:var(--mut);font-size:17px}.fsum b{color:var(--ink,#ECE6DA);font-size:20px}
+.fsum .neg b{color:#ff7a66}.fsum .pos b{color:#f2c14e}
+.pcard.over{background:#F8EBC0;border-color:#c99a00}
+.warnbtn{background:#c0261c!important;border-color:#c0261c!important;color:#fff!important}
+.qo{color:#8a6300;font-weight:700;white-space:nowrap}.qo s{color:var(--mut);font-weight:400}
+.fcbox{width:min(100%,820px);text-align:left}
+.fcbox h3{margin:0 0 10px;font:800 28px "Barlow Condensed",sans-serif}
+.fcl{display:block;font-weight:700;margin-bottom:10px}.fcl input{display:block;width:100%;margin-top:4px;box-sizing:border-box}
+.fcbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.fcinfo{font-size:14px;color:#4a4a52;flex:1 1 220px}
+.fcadd{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.fcadd #fcCode{flex:1 1 180px;min-width:0}.fcadd #fcQ{width:90px}
+.fcmsg{min-height:1.3em;font-size:15px;font-weight:600;margin:4px 0 8px}.fcmsg.err{color:#c0261c}.fcmsg.ok{color:#2f7a3a}
+.fclist{border:1px solid #cfc6b5;border-radius:10px;background:#fff;max-height:min(46vh,calc(var(--vh100,100vh) - 420px));min-height:120px;overflow-y:auto}
+.fcrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #eee6d8}.fcrow:last-child{border-bottom:0}
+.fcp{flex:1;min-width:0}.fcp b{display:block;font-variant-numeric:tabular-nums}.fcp span{display:block;font-size:14px;color:#4a4a52;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcrow input{width:78px;text-align:center;font-weight:700}.fcempty{padding:18px;text-align:center;color:#615d55}
+.fcbox .tpbtns button{font-size:20px;min-height:58px;line-height:1.1}.fcbox .tpbtns button small{display:block;font-size:14px;font-weight:600;margin-top:3px;opacity:.9}
+.fcbox .tpbtns .tpyes{flex:1.8}.fcbox .tpbtns button{padding-left:8px;padding-right:8px}
+.fcbox button.ghost{background:#fff;color:#1A1C21;border:2px solid #1A1C21}.fcbox button.ghost:disabled{opacity:.4}
+.fitem .chip{background:#1A1C21;color:#ECE6DA}.fitem .chip.green{background:#2f8f3a;color:#fff}.fitem .chip.blue{background:#1A1C21;color:#00D8F2}
+@media(max-width:700px){.fcbox{max-width:100%}.fcbox h3{font-size:24px}.fclist{max-height:none;flex:1 1 auto}.fcbox .tpbtns button{font-size:18px}}
 body.no-loc .addl,body.no-loc #locForm,body.no-loc #impBtn,body.no-loc #missBox input,body.no-loc #missBox button,body.no-loc #locBody button:not(.dl):not([data-lpg]){display:none!important}
 body.no-ret #retForm,body.no-ret #rImpBtn,body.no-ret [data-red],body.no-ret [data-rdel]{display:none!important}
 body.no-inva #ambNew,body.no-inva #ambAddP,body.no-inva #ambNewF,body.no-inva #ambPF,body.no-inva [data-adel],body.no-inva [data-ape],body.no-inva [data-apd]{display:none!important}
@@ -612,6 +639,7 @@ body.rzopen{overflow:hidden}
 <button class="hmenu" id="hMenu" aria-label="Deschide meniul cu taburi" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div class="rotoast" id="roToast" role="status" aria-live="polite"></div>
 <div class="offbar hidden" id="offBar" role="alert"><b>Fără conexiune</b> — datele pot fi vechi. Se reîncearcă singur când revine internetul.</div>
+<div class="tpdlg hidden" id="fcDlg" role="dialog" aria-modal="true" aria-labelledby="fcT"><div class="tpbox fcbox" id="fcBox"></div></div>
 <div class="tpdlg hidden" id="rDlg" role="dialog" aria-modal="true" aria-labelledby="rzT"><div class="tpbox rzbox" id="rDlgBox"></div></div>
 <header class="band" id="topband" style="padding-top:12px;padding-bottom:0"><div class="wrap">
   <div class="msg" id="msg"></div>
@@ -763,8 +791,20 @@ body.rzopen{overflow:hidden}
   </section>
 
   <section id="p-fbe" class="hidden">
-    <h2 class="ptitle">FBE</h2>
-    <div class="empty">Secțiunea FBE e pregătită. Conținutul urmează.</div>
+    <h2 class="ptitle" id="fbTitle">FBE</h2>
+    <div id="fbListV">
+      <div class="bar"><button id="fbNew">+ Creează comandă FBE</button></div>
+      <div id="fbList"></div>
+    </div>
+    <div id="fbOrdV" class="hidden">
+      <div class="bvbar" id="fbBack"><button class="ghost" id="fbBackBtn">← Toate comenzile FBE</button><label class="ck" id="fbHideL"><input type="checkbox" id="fbHide"> Doar ce nu e cules</label></div>
+      <div class="scanbar empty" id="fbBar">
+        <input id="fbScan" class="scanhide" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" tabindex="-1" aria-hidden="true">
+        <div class="scanmsg hidden" id="fbMsg"></div>
+      </div>
+      <div id="fbBody"></div>
+    </div>
+    <div class="tpdlg hidden" id="fbDlg" role="dialog" aria-modal="true"><div class="tpbox" id="fbDlgBox"></div></div>
   </section>
 
   <section id="p-inv" class="hidden">
@@ -1451,7 +1491,7 @@ async function lfSave(){
   if(c!==''){await putLoc(sku,c,a);done.push('locație salvată')}else if(ren&&L0)await putLoc(sku,L0.c,L0.a);
   if(ren){if(extra.has(old))await delLoc(old);await prodPut(old,{del:1,to:sku});done.push(`SKU schimbat din ${old} în ${sku}`)}
   return done.length?`${sku}: ${done.join(', ')}.`:`${sku}: nimic de schimbat.`}
-function renderAll(){setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan();homeNumsUpd()}
+function renderAll(){setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan();homeNumsUpd();if(typeof renderFbe==='function')renderFbe()}
 
 /* ---------- bife ---------- */
 async function setProg(upd){
@@ -1843,7 +1883,7 @@ function menu(o){const was=$('side').classList.contains('open');$('side').classL
 syncTitle();
 $('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('hMenu').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare (în Lista comenzi)'],['amb','Ambalare'],['fbe','FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse'],['prod','Modificare EAN, SKU, denumire']];
+const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare (în Lista comenzi)'],['amb','Ambalare'],['fbe','FBE (picking)'],['fbec','Creare comandă FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse'],['prod','Modificare EAN, SKU, denumire']];
 let isAdmin=true;
 var allowed=null; // (var + function: folosite și de invSub, care rulează mai sus în fișier) null = toate; altfel Set cu secțiunile permise (Dashboard și Setări sunt mereu permise)
 // Inventar are acces separat pe subsecțiuni (invp = produse, inva = ambalaje); vechea cheie „inv” = amândouă
@@ -1853,7 +1893,7 @@ function canSee(t){return true}
 const RO_TXT='Doar vizualizare: poți vedea și descărca, dar nu poți modifica aici. Pentru acces cere unui administrator.';
 let roT=0;function roMsg(){const el=$('roToast');el.textContent=RO_TXT;el.classList.add('on');clearTimeout(roT);roT=setTimeout(()=>el.classList.remove('on'),3200)}
 const RO_SEC=[['p-verif',()=>!canEdit('verif')&&!canEdit('fact')],['p-pick',()=>!canEdit('pick')],['p-amb',()=>!canEdit('amb')],['inv-prod',()=>!canEdit('invp')],['inv-amb',()=>!canEdit('inva')],['p-ret',()=>!canEdit('ret')],['p-loc',()=>!canEdit('loc')]];
-function applyRO(){for(const k of ['verif','fact','pick','amb','invp','inva','ret','loc'])document.body.classList.toggle('no-'+k,!canEdit(k));
+function applyRO(){for(const k of ['verif','fact','pick','amb','fbe','fbec','invp','inva','ret','loc'])document.body.classList.toggle('no-'+k,!canEdit(k));
   document.body.classList.toggle('no-ack',!canEdit('pick')&&!canEdit('amb'));
   /* banda „Doar vizualizare” a fost scoasă la cererea utilizatorului; rămâne mesajul de jos (roMsg) la încercarea de modificare */}
 function applyAccess(list){
@@ -1867,7 +1907,7 @@ function applyAccess(list){
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
 function show(t){dashSub=null;if(t==='dash')setTimeout(renderDash,0);if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
-for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();show(x);softRefresh();if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80)};
+for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();if(x==='fbe'&&fOpen)fCloseOrd();show(x);softRefresh();if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80);if(x==='fbe')setTimeout(fFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
 const firstOpen=(()=>{try{if(sessionStorage.getItem('deschis'))return false;sessionStorage.setItem('deschis','1');return true}catch(e){return false}})();
@@ -2159,15 +2199,207 @@ $('pDlg').addEventListener('click',e=>{
   sc.addEventListener('input',()=>{clearTimeout(T);const v=sc.value.trim();if(/^(\d{8}|\d{12,14})$/.test(v))T=setTimeout(()=>{if(sc.value.trim()===v)go()},450)});
   let buf='',last=0,BT=0;
   document.addEventListener('keydown',e=>{
-    if(!pickVisible())return;
-    if(scOpen){if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}else if(e.key==='Escape'){const b=$('pDlgBox').querySelector('[data-dlg="nu"]');if(b)b.click()}return} // cât e deschis mesajul, scanările nu apasă butoanele
-    const a=document.activeElement;if(a===sc||isTextField(a))return;
+    const fb=typeof fbeVisible==='function'&&fbeVisible();if(!pickVisible()&&!fb)return;
+    const SC=fb?fScanCode:pScanCode;
+    if(fb?fScOpen:scOpen){if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}else if(e.key==='Escape'){const b=fb?$('fbDlgBox').querySelector('[data-fd="nu"]'):$('pDlgBox').querySelector('[data-dlg="nu"]');if(b)b.click()}return} // cât e deschis mesajul, scanările nu apasă butoanele
+    const a=document.activeElement;if(a===sc||a===$('fbScan')||isTextField(a))return;
     if(e.ctrlKey||e.metaKey||e.altKey)return;
-    if(e.key==='Enter'){if(buf&&Date.now()-last<600){e.preventDefault();e.stopPropagation();const v=buf;buf='';clearTimeout(BT);pScanCode(v)}buf='';return}
+    if(e.key==='Enter'){if(buf&&Date.now()-last<600){e.preventDefault();e.stopPropagation();const v=buf;buf='';clearTimeout(BT);SC(v)}buf='';return}
     if(e.key&&e.key.length===1){if(Date.now()-last>300)buf='';buf+=e.key;last=Date.now();clearTimeout(BT);
-      BT=setTimeout(()=>{if(/^(\d{8}|\d{12,14})$/.test(buf)){const v=buf;buf='';pScanCode(v)}},450)}
+      BT=setTimeout(()=>{if(/^(\d{8}|\d{12,14})$/.test(buf)){const v=buf;buf='';SC(v)}},450)}
   },true);
 }
+
+/* ---------- FBE (decembrie 2026): comandă FBE (import din Excel / manual) → listă de picking → cules în timp real ---------- */
+// date: zi/fbe_<id> {tip:'fbe', id, nm, at, by, L:[{s,e,d,q}], p:{<cheie SKU>:{q,n,t,sc}|null}, c:{n,t}|null (închisă), del}
+var fbes={},fOpen=null,fEd=null,fEdV=0,fLast=null,fLastT=0,fScroll=false,fScOpen=null,fDraft=null; // var: renderAll le poate atinge înainte de rularea acestui bloc
+try{fOpen=sessionStorage.getItem('fbe_open')||null}catch(e){}
+const fk=s=>docId(String(s));
+const fDate=t=>t?new Date(t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const fP=(o,k)=>(o&&o.p||{})[k]||null;
+const fAll=()=>Object.values(fbes).filter(o=>o&&o.id&&!o.del);
+function fStat(o){let n=0,c=0,q=0,cq=0,dq=0;for(const l of o.L||[]){n++;q+=+l.q||0;const v=fP(o,fk(l.s));if(v){c++;cq+=+v.q||0;dq+=(+v.q||0)-(+l.q||0)}}return {n,c,q,cq,dq,done:!!n&&c===n}} // dq = diferența pe liniile culese
+function fLines(o){const lc=(x,y)=>String(y).localeCompare(String(x),'ro',{numeric:true});
+  const L=(o.L||[]).map(l=>({...l,k:fk(l.s),loc:loc(String(l.s))}));
+  // întâi după denumire, apoi după locație (ca la Picking: rândul și alveola descrescător; fără locație la final)
+  L.sort((a,b)=>String(a.d||'').localeCompare(String(b.d||''),'ro',{sensitivity:'base',numeric:true})||(a.loc?0:1)-(b.loc?0:1)||(a.loc&&b.loc?lc(a.loc.c,b.loc.c)||lc(a.loc.a,b.loc.a):0)||String(a.s).localeCompare(String(b.s),'ro',{numeric:true}));
+  return L}
+async function fPut(id,obj){
+  const o=fbes[id]||{},n={...o,...obj};if(obj.p)n.p={...(o.p||{}),...obj.p};fbes[id]=n;renderFbe();
+  if(!store){try{ls.set('fbe_db',JSON.stringify(fbes))}catch(e){}return}
+  try{await merge(store.col('zi').doc('fbe_'+id),{tip:'fbe',...obj})}catch(e){fSay('Nu s-a salvat: '+(e.message||e.code),'err')}
+}
+function fSetOpen(id){fOpen=id;try{id?sessionStorage.setItem('fbe_open',id):sessionStorage.removeItem('fbe_open')}catch(e){}}
+function fOpenOrd(id){fSetOpen(id);fEd=null;try{history.pushState({fbe:id},'')}catch(e){}renderFbe();fSay('');scrollTo(0,0);setTimeout(fFocus,60)}
+function fCloseOrd(){if(history.state&&history.state.fbe){history.back();return}fSetOpen(null);fEd=null;renderFbe();scrollTo(0,0)}
+addEventListener('popstate',()=>{if(!fOpen)return;fSetOpen(null);fEd=null;if(fScOpen)fDlgClose();renderFbe();scrollTo(0,0)});
+function renderFbe(){
+  if(!$('p-fbe')||!fbes)return;
+  const A=fAll(),o=fOpen?fbes[fOpen]:null,ok=o&&!o.del;if(fOpen&&!ok&&(store?Object.keys(fbes).length:true))fSetOpen(null);
+  const nO=A.filter(x=>!x.c).length;$('c-fbe').textContent=nO?`${nO} ${nO===1?'comandă deschisă':'comenzi deschise'}`:'';
+  $('fbListV').classList.toggle('hidden',!!ok);$('fbOrdV').classList.toggle('hidden',!ok);
+  const tt=ok?`FBE<span class="pday prange"> · ${esc(o.nm||'Comandă')}</span>`:'FBE';
+  if($('fbTitle').innerHTML!==tt){$('fbTitle').innerHTML=tt;if(!$('p-fbe').classList.contains('hidden')&&typeof syncTitle==='function')syncTitle()}
+  if(!ok){renderFbeList(A);return}
+  renderFbeOrd(o)}
+function renderFbeList(A){
+  A.sort((a,b)=>(!!a.c-!!b.c)||(b.at||0)-(a.at||0));
+  if(!A.length){$('fbList').innerHTML='<div class="empty">Nu e nicio comandă FBE. Apasă „Creează comandă FBE” și importă Excelul cu stocurile (se iau produsele cu „De trimis” mai mare ca 0).</div>';return}
+  $('fbList').innerHTML=A.map(o=>{const s=fStat(o),pc=s.n?Math.round(s.c/s.n*100):0;
+    const st=o.c?'<span class="chip">Închisă</span>':s.done?'<span class="chip green">Pickuită</span>':s.c?`<span class="chip blue">În picking · ${s.c}/${s.n}</span>`:'<span class="chip">De pickuit</span>';
+    return `<div class="fitem${o.c?' closed':''}" data-fopen="${esc(o.id)}" role="button" tabindex="0"><div class="fi-top"><b>${esc(o.nm||'Comandă FBE')}</b>${st}</div>
+      <div class="fi-sub">${s.n} ${s.n===1?'produs':'produse'} · ${s.q} buc.${s.c?` · cules ${s.cq} buc.`:''}</div>
+      <div class="fi-sub" style="font-weight:500">Creată de ${esc(o.by||'—')} · ${fDate(o.at)}${o.c?` · închisă de ${esc(o.c.n||'—')} · ${fDate(o.c.t)}`:''}</div>
+      <div class="fi-bar"><i style="width:${pc}%"></i></div></div>`}).join('')}
+function renderFbeOrd(o){
+  const s=fStat(o),hide=$('fbHide').checked,L=fLines(o).filter(l=>!hide||!fP(o,l.k)),dif=s.dq;
+  const head=`<div class="fsum"><span>Cerut <b>${s.q}</b> buc.</span><span>Cules <b>${s.cq}</b> buc.</span><span>Linii culese <b>${s.c}/${s.n}</b></span>${s.c?`<span class="${dif<0?'neg':dif>0?'pos':''}">Diferență la cele culese <b>${dif>0?'+':''}${dif}</b></span>`:''}${o.c?`<span class="chip">Închisă de ${esc(o.c.n||'—')} · ${fDate(o.c.t)}</span>`:''}</div>`;
+  const cards=L.map(l=>fcard(o,l)).join('')||'<div class="empty" style="margin:0">Toate produsele sunt culese.</div>';
+  const nc=s.n-s.c;
+  const foot=`<div class="bfoot">${o.c?'<button class="ghost sm" data-freopen="1">Redeschide comanda</button>':`<button class="ghost sm" data-fedit="1">Modifică produsele</button><button class="sm" data-fclose="1" data-left="${nc}">Închide comanda</button>`}<button class="ghost sm" data-fdel="1">Șterge comanda</button><span class="grow"></span><span style="color:var(--mut)">Creată de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
+  $('fbBody').innerHTML=head+`<div class="batch"><div class="pcards">${cards}</div>${foot}</div>`;
+  if(fScroll){fScroll=false;const el=$('fbBody').querySelector('.pcard.flash');if(el)try{el.scrollIntoView({block:'center'})}catch(e){}}
+}
+function fcard(o,l){
+  const v=fP(o,l.k),q=v?+v.q:null,cer=+l.q||0,short=!!v&&q<cer,over=!!v&&q>cer,canP=!o.c;
+  const locH=l.loc?`<span class="tag pc-loc">R${esc(l.loc.c)} A${esc(l.loc.a)}</span>`:'<span class="miss">fără locație</span>';
+  const qH=`<span class="q pc-q">${v&&q!==cer?`<span class="${short?'qx':'qo'}">${q} <s>${cer}</s>${q===0?' · lipsă':''}</span>`:cer>=2?`<span class="qb">${cer}</span>`:`<b>${cer}</b>`}</span>`;
+  const edH=fEd===l.k&&canP?`<div class="pc-ed"><span class="qed"><button class="ghost qm" data-fqm="1" aria-label="Mai puțin" ${fEdV<=0?'disabled':''}>−</button><b>${fEdV}</b><button class="ghost qp" data-fqp="1" aria-label="Mai mult">+</button><span class="qedb"><button class="sm" data-fqok="1">OK</button><button class="ghost sm" data-fqno="1">Renunță</button></span></span></div>`:'';
+  const fl=fLast===o.id+'|'+l.k&&Date.now()-fLastT<2500;
+  return `<div class="pcard${short?' short':over?' over':v?' done':''}${canP?'':' lock'}${fl?' flash':''}" ${canP?`data-ftick="${esc(l.k)}" role="button" tabindex="0" aria-pressed="${!!v}"`:''}>
+    <div class="pc-row">${locH}<span class="pc-qs">${qH}<span class="pc-x">×</span><span class="pc-sku">${esc(l.s)}</span></span></div>${edH}
+    <div class="pc-name">${esc(l.d||'')}</div>${v?`<div class="pc-who">✓ ${esc(v.n||'cineva')} · ${hhmm(v.t)}${v.sc?' · scanat':''}${q!==cer?` · cules ${q} din ${cer}`:''}</div>`:''}</div>`}
+// două apăsări pentru acțiunile importante (fără ferestre de confirmare ale browserului)
+function fArm(b,txt){if(b.dataset.arm==='1')return true;const old=b.textContent;b.dataset.arm='1';b.textContent=txt;b.classList.add('warnbtn');setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=old;b.classList.remove('warnbtn')}},4000);return false}
+$('fbList').addEventListener('click',e=>{const c=e.target.closest('[data-fopen]');if(c)fOpenOrd(c.dataset.fopen)});
+$('fbList').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('[data-fopen]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fOpenOrd(c.dataset.fopen)}});
+$('fbBackBtn').onclick=()=>fCloseOrd();
+$('fbHide').onchange=()=>{renderFbe();fFocus()};
+$('fbNew').onclick=()=>{if(!canEdit('fbec'))return roMsg();fcOpen(null)};
+{ // lista de picking FBE: apăsare = bifează/debifează (cantitatea cerută), apăsare lungă = editor −/+ (și peste cantitatea cerută)
+  let T=0,fired=0,x0=0,y0=0;const B=$('fbBody');
+  B.addEventListener('pointerdown',e=>{fired=0;if(e.target.closest('.qed,button,a,input'))return;const c=e.target.closest('.pcard[data-ftick]');if(!c||!canEdit('fbe'))return;x0=e.clientX;y0=e.clientY;clearTimeout(T);
+    T=setTimeout(()=>{fired=Date.now();const o=fbes[fOpen];if(!o)return;const k=c.dataset.ftick,l=(o.L||[]).find(z=>fk(z.s)===k),v=fP(o,k);fEd=k;fEdV=v?+v.q:(+(l&&l.q)||0);renderFbe();try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}},550)});
+  const end=()=>clearTimeout(T);['pointerup','pointercancel'].forEach(t=>B.addEventListener(t,end));
+  B.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x0,e.clientY-y0)>12)end()});window.addEventListener('scroll',end,{passive:true});
+  B.addEventListener('contextmenu',e=>{if(e.target.closest('.pcard'))e.preventDefault()});
+  B.addEventListener('click',e=>{
+    const o=fbes[fOpen];if(!o)return;
+    if(fired&&Date.now()-fired<1500&&!e.target.closest('.qed')){fired=0;e.stopPropagation();return}
+    const b=e.target.closest('button');
+    if(b){
+      if(b.dataset.fqm){fEdV=Math.max(0,fEdV-1);renderFbe();return}
+      if(b.dataset.fqp){fEdV++;renderFbe();return}
+      if(b.dataset.fqno){fEd=null;renderFbe();fFocus();return}
+      if(b.dataset.fqok){if(!canEdit('fbe'))return roMsg();const k=fEd;fEd=null;fLast=o.id+'|'+k;fLastT=Date.now();fPut(o.id,{p:{[k]:{q:fEdV,n:me(),t:Date.now()}}});fFocus();return}
+      if(!canEdit('fbec'))return roMsg();
+      if(b.dataset.fedit){fcOpen(o);return}
+      if(b.dataset.fclose){if(!fArm(b,+b.dataset.left?`Mai sunt ${b.dataset.left} produse neculese. Apasă din nou ca să închizi`:'Apasă din nou ca să închizi comanda'))return;fPut(o.id,{c:{n:me(),t:Date.now()}});return}
+      if(b.dataset.freopen){fPut(o.id,{c:null});return}
+      if(b.dataset.fdel){if(!fArm(b,'Apasă din nou ca să ștergi comanda'))return;fPut(o.id,{del:1});fCloseOrd();return}
+      return}
+    if(e.target.closest('.qed,a,input'))return;
+    const c=e.target.closest('.pcard[data-ftick]');if(!c)return;if(!canEdit('fbe'))return roMsg();
+    const k=c.dataset.ftick,l=(o.L||[]).find(z=>fk(z.s)===k);if(!l)return;const v=fP(o,k);
+    fPut(o.id,{p:{[k]:v?null:{q:+l.q||0,n:me(),t:Date.now()}}});setTimeout(fFocus,60)});
+}
+/* scanare la FBE: ca la Picking (EAN-ul liniei din Excel, baza EAN, apoi SKU scris direct) */
+function fbeVisible(){return !!fbes&&!$('p-fbe').classList.contains('hidden')&&!!fOpen&&!!fbes[fOpen]&&$('fcDlg').classList.contains('hidden')}
+function fSay(t,cls,sub){const m=$('fbMsg');m.className='scanmsg'+(cls?' '+cls:'')+(t?'':' hidden');m.innerHTML=t?esc(t)+(sub?`<small>${esc(sub)}</small>`:''):'';$('fbBar').classList.toggle('empty',!t)}
+function fFocus(){if(!fbeVisible()||fScOpen)return;const a=document.activeElement;if(a!==$('fbScan')&&isTextField(a))return;try{$('fbScan').focus({preventScroll:true})}catch(e){}}
+function fScanCode(raw){
+  const code=String(raw||'').replace(/\s+/g,'');if(!code||fScOpen)return;const o=fbes[fOpen];if(!o)return;
+  if(!canEdit('fbe')){fSay('Doar vizualizare: nu ai acces să culegi la FBE. Cere acces unui administrator.','err');scBeep(false);return}
+  if(o.c){fSay('Comanda FBE e închisă.','err','Cine a creat-o o poate redeschide.');scBeep(false);return}
+  const C=[code];if(/^\d{12}$/.test(code))C.push('0'+code);if(/^0\d{12}$/.test(code))C.push(code.slice(1));
+  let l=(o.L||[]).find(z=>z.e&&C.includes(String(z.e)));
+  if(!l){let s2=null;for(const x of C){const e=eanDb[x];if(e&&e.s){s2=String(e.s);break}}
+    l=(o.L||[]).find(z=>String(z.s)===(s2||code));
+    if(!l&&s2){fSay(`${s2} nu e în comanda FBE.`,'err',(eanDb[code]||{}).d||'');scBeep(false);return}}
+  if(!l){fUnknown(code,o);return}
+  const k=fk(l.s);
+  if(fP(o,k)){fLast=o.id+'|'+k;fLastT=Date.now();fScroll=true;renderFbe();fSay(`${l.s} e deja cules.`,'err',l.d||'');scBeep(false);return}
+  if(+l.q>=2){fMulti(o,l);return}
+  fPick(o,l)}
+function fPick(o,l){const k=fk(l.s);fLast=o.id+'|'+k;fLastT=Date.now();fScroll=true;fPut(o.id,{p:{[k]:{q:+l.q||0,n:me(),t:Date.now(),sc:1}}});fSay(`✓ ${l.q} × ${l.s}`,'ok',l.d||'');scBeep(true)}
+function fDlgOpen(kind,data,html){fScOpen={kind,data};const i=html.indexOf('<div class="tpbtns">');if(i>0)html=`<div class="tpbody">${html.slice(0,i)}</div>${html.slice(i)}`;$('fbDlgBox').innerHTML=html;$('fbDlg').classList.remove('hidden');try{document.activeElement&&document.activeElement.blur()}catch(e){}}
+function fDlgClose(){fScOpen=null;$('fbDlg').classList.add('hidden');setTimeout(fFocus,60)}
+function fMulti(o,l){
+  fDlgOpen('multi',{o:o.id,l},`<h3 class="tpwh"><span class="tpwarn">Bucăți multiple</span></h3><div class="tpbig">${+l.q} buc.</div><div class="tpsku">${esc(l.s)}</div><div class="tpname">${esc(l.d||'')}</div>
+    <div class="tpbtns"><button class="tpyes" data-fd="da">Da</button><button class="tpnoR" data-fd="nu">Nu</button></div>`);
+  fSay(`${l.q} bucăți × ${l.s}. Confirmă.`,'');try{navigator.vibrate&&navigator.vibrate([60,60,60])}catch(e){}}
+function fUnknown(code,o){const opts=fLines(o).filter(l=>!fP(o,l.k));
+  fDlgOpen('unk',{code,o:o.id},`<h3><span class="tpbad">Cod necunoscut</span></h3><div class="tpcode">${esc(code)}</div>
+    <p class="tptxt">Codul nu e în comanda FBE și nici în baza de coduri EAN. Dacă știi ce produs e, alege-l și îl țin minte pentru data viitoare:</p>
+    <div class="tplist">${opts.map(l=>`<button data-fd="sku" data-s="${esc(l.k)}"><b>${esc(l.s)}</b> · ${esc(String(l.d||'').slice(0,80))}</button>`).join('')||'<p>Toate produsele sunt deja culese.</p>'}</div>
+    <div class="tpbtns"><button class="tpnoB" data-fd="nu">Anulează</button></div>`);
+  fSay(`Cod necunoscut: ${code}`,'err');scBeep(false)}
+$('fbDlg').addEventListener('click',e=>{const b=e.target.closest('button[data-fd]');if(!b||!fScOpen)return;const d=fScOpen;fDlgClose();
+  if(d.kind==='multi'){if(b.dataset.fd==='da'){const o=fbes[d.data.o];if(o)fPick(o,d.data.l)}else fSay('Nu am bifat produsul.','','Scanează din nou după ce pui toate bucățile.');return}
+  if(d.kind==='unk'){if(b.dataset.fd==='sku'){const o=fbes[d.data.o],l=o&&(o.L||[]).find(z=>fk(z.s)===b.dataset.s);if(l){eanPut(d.data.code,{s:String(l.s),d:String(l.d||''),src:'scan'});setTimeout(()=>fScanCode(d.data.code),30)}}else fSay('Codul a fost ignorat.','')}});
+{const sc=$('fbScan');let T=0;const go=()=>{clearTimeout(T);const v=sc.value;sc.value='';fScanCode(v)};
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}});
+  sc.addEventListener('input',()=>{clearTimeout(T);const v=sc.value.trim();if(/^(\d{8}|\d{12,14})$/.test(v))T=setTimeout(()=>{if(sc.value.trim()===v)go()},450)});
+  $('p-fbe').addEventListener('pointerup',()=>setTimeout(fFocus,60))}
+/* fereastra „Creează comandă FBE”: import din Excel (foaia cu „Cod produs” + „De trimis”) sau adăugare manuală */
+const fcStr=v=>typeof v==='number'?String(Math.round(v)):String(v==null?'':v).trim();
+function fcParse(wb){
+  const norm=v=>String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  const pick=(H,ns)=>{for(const n of ns){const i=H.indexOf(n);if(i>=0)return i}return -1};
+  for(const sn of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+    for(let h=0;h<Math.min(R.length,15);h++){const H=(R[h]||[]).map(norm);
+      const iS=pick(H,['cod produs','sku','part_number']),iQ=pick(H,['de trimis','cantitate']);if(iS<0||iQ<0)continue;
+      const iE=pick(H,['ean produs','ean','cod bare']),iD=pick(H,['validare nume produs','nume produs','denumire produs','denumire','titlu public']);
+      const m=new Map(),all=[];let skip=0;
+      for(const r of R.slice(h+1)){const s=fcStr(r[iS]);if(!s)continue;all.push({s,e:iE>=0?fcStr(r[iE]):'',d:iD>=0?String(r[iD]||'').trim():''});const q=Math.round(+String(r[iQ]).replace(',','.'));if(!(q>0)){skip++;continue}
+        const x=m.get(s);if(x)x.q+=q;else m.set(s,{s,e:iE>=0?fcStr(r[iE]):'',d:iD>=0?String(r[iD]||'').trim():'',q})}
+      return {sheet:sn,L:[...m.values()],all,skip}}}
+  return null}
+function fcSay(t,k){const m=$('fcMsg');if(m){m.textContent=t||'';m.className='fcmsg'+(k?' '+k:'')}}
+function fcOpen(o){
+  fDraft=o?{id:o.id,nm:o.nm||'',L:(o.L||[]).map(l=>({...l}))}:{id:null,nm:'',L:[]};
+  $('fcBox').innerHTML=`<div class="tpbody"><h3 id="fcT">${o?'Modifică produsele comenzii FBE':'Comandă FBE nouă'}</h3>
+    <label class="fcl">Numele comenzii<input id="fcNm" value="${esc(fDraft.nm)}" placeholder="ex. Stocuri FBE 04.12.2026"></label>
+    <div class="fcbar"><button class="ghost" id="fcImp">Importă din Excel</button><input type="file" id="fcFile" accept=".xlsx,.xls,.xlsm,.csv" hidden><span class="fcinfo">Se iau coloanele „Cod produs”, „EAN produs”, „Validare nume produs” și „De trimis” (doar rândurile cu „De trimis” mai mare ca 0).</span></div>
+    <div class="fcadd"><input id="fcCode" placeholder="Adaugă manual: SKU sau EAN" autocomplete="off"><input id="fcQ" type="number" min="1" value="1" inputmode="numeric" aria-label="Cantitate"><button class="ghost" id="fcAdd">Adaugă</button></div>
+    <div class="fcmsg" id="fcMsg"></div>
+    <div class="fclist" id="fcList"></div></div>
+    <div class="tpbtns"><button class="tpnoB" data-fc="no">Renunță</button><button class="tpyes" data-fc="ok" id="fcOk"></button></div>`;
+  $('fcDlg').classList.remove('hidden');fcList();
+  $('fcFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+    try{fcSay('Citesc fișierul…');const wb=/\.csv$/i.test(f.name)?XLSX.read(await f.text(),{type:'string'}):XLSX.read(await f.arrayBuffer(),{type:'array'});
+      const r=fcParse(wb);if(!r){fcSay('Nu am găsit o foaie cu coloanele „Cod produs” și „De trimis”.','err');return}
+      if(!r.L.length){fcSay(`În foaia „${r.sheet}” nu e niciun produs cu „De trimis” mai mare ca 0.`,'err');return}
+      const C=catalog();for(const l of r.L)if(!l.d)l.d=C.name(l.s);
+      fDraft.L=r.L;fDraft.all=r.all;if(!$('fcNm').value.trim())$('fcNm').value=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');
+      fcList();fcSay(`Am importat ${r.L.length} produse (${r.L.reduce((a,l)=>a+l.q,0)} buc.) din foaia „${r.sheet}”${r.skip?`; ${r.skip} rânduri cu „De trimis” 0 sau gol au fost sărite`:''}.`,'ok')}
+    catch(err){fcSay('Nu pot citi fișierul: '+(err.message||err),'err')}};
+  setTimeout(()=>{try{(o?$('fcCode'):$('fcNm')).focus()}catch(e){}},50)}
+function fcList(){if(!fDraft)return;const L=fDraft.L,q=L.reduce((a,l)=>a+(+l.q||0),0);
+  $('fcList').innerHTML=L.length?L.map((l,i)=>`<div class="fcrow"><div class="fcp"><b>${esc(l.s)}</b><span>${esc(l.d||'(fără denumire)')}</span></div><input type="number" min="1" inputmode="numeric" value="${+l.q||0}" data-fci="${i}" aria-label="Cantitate ${esc(l.s)}"><button class="ghost sm" data-fcx="${i}" aria-label="Scoate ${esc(l.s)}">✕</button></div>`).join(''):'<div class="fcempty">Niciun produs încă. Importă Excelul sau adaugă produse manual.</div>';
+  $('fcOk').innerHTML=`${fDraft.id?'Salvează':'Trimite la picking'}<small>${L.length} ${L.length===1?'produs':'produse'} · ${q} buc.</small>`;$('fcOk').disabled=!L.length}
+function fcAdd(){const raw=$('fcCode').value.trim(),q=Math.round(+$('fcQ').value);if(!raw)return;if(!(q>0)){fcSay('Cantitatea trebuie să fie cel puțin 1.','err');return}
+  const C=[raw];if(/^\d{12}$/.test(raw))C.push('0'+raw);if(/^0\d{12}$/.test(raw))C.push(raw.slice(1));
+  let s=null,e='',d='';for(const x of C){const v=eanDb[x];if(v&&v.s){s=String(v.s);e=x;break}}
+  const F=(fDraft.all||[]).find(r=>C.includes(String(r.e))||r.s===raw); // și din fișierul importat
+  if(!s&&F){s=F.s;e=F.e;d=F.d}
+  const K=catalog();if(!s)s=raw;if(!e)e=(K.EM.get(s)||[])[0]||(F&&F.s===s?F.e:'');d=d||K.name(s)||(F&&F.s===s?F.d:'');
+  const x=fDraft.L.find(l=>String(l.s)===s);
+  if(x){x.q=(+x.q||0)+q;fcSay(`${s}: cantitatea a crescut la ${x.q}.`,'ok')}else{fDraft.L.push({s,e,d,q});fcSay(d?`Am adăugat ${s}.`:`Am adăugat ${s}, dar nu-l găsesc în baza aplicației (fără denumire). Verifică codul.`,d?'ok':'err')}
+  $('fcCode').value='';$('fcQ').value=1;fcList();$('fcCode').focus()}
+$('fcDlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!fDraft)return;
+  if(b.id==='fcImp'){$('fcFile').click();return}
+  if(b.id==='fcAdd'){fcAdd();return}
+  if(b.dataset.fcx!=null){fDraft.L.splice(+b.dataset.fcx,1);fcList();return}
+  if(b.dataset.fc==='no'){fDraft=null;$('fcDlg').classList.add('hidden');setTimeout(fFocus,60);return}
+  if(b.dataset.fc==='ok'){if(!canEdit('fbec'))return roMsg();const L=fDraft.L.filter(l=>+l.q>0).map(l=>({s:String(l.s),e:String(l.e||''),d:String(l.d||''),q:+l.q}));if(!L.length)return;
+    const nm=$('fcNm').value.trim()||('Comandă FBE '+new Date().toLocaleDateString('ro-RO'));
+    if(fDraft.id){const o=fbes[fDraft.id]||{},keep=new Set(L.map(l=>fk(l.s))),p={};for(const k of Object.keys(o.p||{}))if(!keep.has(k)&&o.p[k])p[k]=null;
+      fPut(fDraft.id,Object.keys(p).length?{nm,L,p}:{nm,L})}
+    else{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);fPut(id,{id,nm,at:Date.now(),by:me(),L,p:{}});fDraft=null;$('fcDlg').classList.add('hidden');fOpenOrd(id);return}
+    fDraft=null;$('fcDlg').classList.add('hidden');setTimeout(fFocus,60)}});
+$('fcDlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='fcCode'||e.target.id==='fcQ')){e.preventDefault();fcAdd()}if(e.key==='Escape'){const b=$('fcBox').querySelector('[data-fc="no"]');if(b)b.click()}});
+$('fcDlg').addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.fci;if(i==null||!fDraft)return;const q=Math.round(+e.target.value);if(q>0)fDraft.L[+i].q=q;fcList()});
 /* ---------- Rezolvă (call center): comandă culeasă cu cantitate mai mică ---------- */
 let rzCur=null;
 function rzCat(){ // produse cunoscute pentru „Adaugă produs”: coduri EAN, listele zilei, locații
@@ -2336,7 +2568,7 @@ $('impFile').onchange=async e=>{
 };
 
 /* ---------- sincronizare ---------- */
-function goLocal(t){store=null;try{amb=JSON.parse(ls.get('invamb')||'null')}catch(e){amb=null}if(!amb)amb=JSON.parse(JSON.stringify(AMB_SEED));renderAmbInv();try{extra=new Map(JSON.parse(ls.get('locatii_extra')||'[]'))}catch(e){}try{rets=JSON.parse(ls.get('retururi')||'{}')}catch(e){rets={}}renderRet();autoFixRets();team(t,false);renderAll()}
+function goLocal(t){store=null;try{amb=JSON.parse(ls.get('invamb')||'null')}catch(e){amb=null}if(!amb)amb=JSON.parse(JSON.stringify(AMB_SEED));renderAmbInv();try{extra=new Map(JSON.parse(ls.get('locatii_extra')||'[]'))}catch(e){}try{rets=JSON.parse(ls.get('retururi')||'{}')}catch(e){rets={}}renderRet();try{fbes=JSON.parse(ls.get('fbe_db')||'{}')||{}}catch(e){fbes={}}renderFbe();autoFixRets();team(t,false);renderAll()}
 function connect(st,label){
   store=st;team('Se conectează la lista echipei…',false);
   const timer=setTimeout(()=>team('Lista echipei nu răspunde încă. Verifică internetul.',false),10000);
@@ -2349,6 +2581,7 @@ function connect(st,label){
       const up=l0.filter(([k])=>!m.has(k));if(up.length)(async()=>{for(const [k,v] of up){try{await putLoc(k,v.c,v.a)}catch(e){}}ls.set('locatii_extra',null)})()}
     renderAll();
   },fail);
+  store.col('zi').where('tip','==','fbe').onSnapshot(s=>{const r={};for(const d of s.docs){const x=d.data()||{};if(x.id&&!x.del)r[x.id]=x}fbes=r;renderFbe()},()=>{});
   store.col('zi').where('tip','==','retururi').onSnapshot(s=>{const r={};for(const d of s.docs){const x=d.data()||{};for(const [id,v] of Object.entries(x.items||{}))if(v)r[id]={...v,_d:d.id}}rets=r;renderRet();if(!s.metadata||!s.metadata.fromCache)autoFixRets()},()=>{});
   let bfDone=false;
   amb=null;renderAmbInv();
