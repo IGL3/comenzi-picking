@@ -515,6 +515,10 @@ body.no-fbec #fbNew,body.no-fbec #fbBody .fbc{display:none!important}body.no-fbe
 .fsum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 12px;color:var(--mut);font-size:17px}.fsum b{color:var(--ink,#ECE6DA);font-size:20px}
 .fsum .neg b{color:#ff7a66}.fsum .pos b{color:#f2c14e}
 .pcard.over{background:#F8EBC0;border-color:#c99a00}
+.fqe{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0 4px}.fqe b{font:800 56px/1 "Barlow Condensed",sans-serif;min-width:2.2ch;text-align:center}
+.tpbox .fqe button{width:72px;height:72px;font-size:40px;font-weight:800;border-radius:14px;padding:0}.tpbox .fqe button:disabled{opacity:.35}
+.fqneg{color:#c0261c;font-weight:800}.fqpos{color:#8a6300;font-weight:800}.tpbtns.tpb2{margin-top:10px}.tpbtns.tpb2 button{min-height:54px;font-size:21px}
+@media(max-height:720px){.fqe b{font-size:46px}.tpbox .fqe button{width:62px;height:62px;font-size:34px}.tpbtns.tpb2 button{min-height:46px;font-size:18px}}
 .warnbtn{background:#c0261c!important;border-color:#c0261c!important;color:#fff!important}
 .qo{color:#8a6300;font-weight:700;white-space:nowrap}.qo s{color:var(--mut);font-weight:400}
 .fcbox{width:min(100%,820px);text-align:left}
@@ -2331,15 +2335,29 @@ function fDlgOpen(kind,data,html){fScOpen={kind,data};const i=html.indexOf('<div
 function fDlgClose(){fScOpen=null;$('fbDlg').classList.add('hidden');setTimeout(fFocus,60)}
 function fMulti(o,l){
   fDlgOpen('multi',{o:o.id,l},`<h3 class="tpwh"><span class="tpwarn">Bucăți multiple</span></h3><div class="tpbig">${+l.q} buc.</div><div class="tpsku">${esc(l.s)}</div><div class="tpname">${esc(l.d||'')}</div>
-    <div class="tpbtns"><button class="tpyes" data-fd="da">Da</button><button class="tpnoR" data-fd="nu">Nu</button></div>`);
+    <div class="tpbtns"><button class="tpyes" data-fd="da">Da</button><button class="tpnoR" data-fd="nu">Nu</button></div><div class="tpbtns tpb2"><button class="tpnoB" data-fd="ed">Modifică cantitatea</button></div>`);
   fSay(`${l.q} bucăți × ${l.s}. Confirmă.`,'');try{navigator.vibrate&&navigator.vibrate([60,60,60])}catch(e){}}
+function fMq(oid,l,v){ // „Modifică cantitatea” din fereastra de la scanare: − / + (și peste cantitatea cerută), OK = bifează cu cantitatea aleasă
+  fDlgOpen('mq',{o:oid,l,v},`<h3 class="tpwh"><span class="tpwarn">Modifică cantitatea</span></h3><div class="tpsku">${esc(l.s)}</div><div class="tpname">${esc(l.d||'')}</div>
+    <div class="fqe"><button class="tpnoB" data-fd="m" aria-label="Mai puțin" ${v<=0?'disabled':''}>−</button><b>${v}</b><button class="tpnoB" data-fd="p" aria-label="Mai mult">+</button></div>
+    <div class="tpsub">Cerut: ${+l.q} buc.${v!==+l.q?` · <span class="${v<+l.q?'fqneg':'fqpos'}">${v<+l.q?'cu '+(+l.q-v)+' mai puțin':'cu '+(v-+l.q)+' mai mult'}</span>`:''}</div>
+    <div class="tpbtns"><button class="tpyes" data-fd="ok">OK</button><button class="tpnoB" data-fd="back">Înapoi</button></div>`)}
 function fUnknown(code,o){const opts=fLines(o).filter(l=>!fP(o,l.k));
   fDlgOpen('unk',{code,o:o.id},`<h3><span class="tpbad">Cod necunoscut</span></h3><div class="tpcode">${esc(code)}</div>
     <p class="tptxt">Codul nu e în comanda FBE și nici în baza de coduri EAN. Dacă știi ce produs e, alege-l și îl țin minte pentru data viitoare:</p>
     <div class="tplist">${opts.map(l=>`<button data-fd="sku" data-s="${esc(l.k)}"><b>${esc(l.s)}</b> · ${esc(String(l.d||'').slice(0,80))}</button>`).join('')||'<p>Toate produsele sunt deja culese.</p>'}</div>
     <div class="tpbtns"><button class="tpnoB" data-fd="nu">Anulează</button></div>`);
   fSay(`Cod necunoscut: ${code}`,'err');scBeep(false)}
-$('fbDlg').addEventListener('click',e=>{const b=e.target.closest('button[data-fd]');if(!b||!fScOpen)return;const d=fScOpen;fDlgClose();
+$('fbDlg').addEventListener('click',e=>{const b=e.target.closest('button[data-fd]');if(!b||!fScOpen)return;const d=fScOpen,a=b.dataset.fd;
+  if(d.kind==='multi'&&a==='ed'){fMq(d.data.o,d.data.l,+d.data.l.q||0);return}
+  if(d.kind==='mq'){const {o:oid,l}=d.data;let v=d.data.v;
+    if(a==='m'||a==='p'){v=Math.max(0,v+(a==='p'?1:-1));fMq(oid,l,v);return}
+    if(a==='back'){const o=fbes[oid];if(o)fMulti(o,l);else fDlgClose();return}
+    fDlgClose();
+    if(a==='ok'){const o=fbes[oid];if(!o)return;const k=fk(l.s);fLast=o.id+'|'+k;fLastT=Date.now();fScroll=true;fPut(o.id,{p:{[k]:{q:v,n:me(),t:Date.now(),sc:1}}});
+      fSay(v===+l.q?`✓ ${v} × ${l.s}`:`✓ ${v} din ${l.q} × ${l.s}`,v===+l.q?'ok':'err',l.d||'');scBeep(true)}
+    else fSay('Nu am bifat produsul.','');return}
+  fDlgClose();
   if(d.kind==='multi'){if(b.dataset.fd==='da'){const o=fbes[d.data.o];if(o)fPick(o,d.data.l)}else fSay('Nu am bifat produsul.','','Scanează din nou după ce pui toate bucățile.');return}
   if(d.kind==='unk'){if(b.dataset.fd==='sku'){const o=fbes[d.data.o],l=o&&(o.L||[]).find(z=>fk(z.s)===b.dataset.s);if(l){eanPut(d.data.code,{s:String(l.s),d:String(l.d||''),src:'scan'});setTimeout(()=>fScanCode(d.data.code),30)}}else fSay('Codul a fost ignorat.','')}});
 {const sc=$('fbScan');let T=0;const go=()=>{clearTimeout(T);const v=sc.value;sc.value='';fScanCode(v)};
