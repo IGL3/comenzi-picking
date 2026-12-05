@@ -2180,10 +2180,15 @@ function scMulti(l){
   scDlg('multi',l,`<div class="tpord"><span>Comanda</span><b>${l.nr}</b></div>
     <h3 class="tpwh"><span class="tpwarn">Bucăți multiple</span></h3>
     <div class="tpbig">${l.qty} buc.</div><div class="tpsku">${esc(l.sku)}</div><div class="tpname">${esc(l.prod)}</div>
-    <div class="tpbtns"><button class="tpyes" data-dlg="da">Da</button><button class="tpnoR" data-dlg="nu">Nu</button></div>`);
+    <div class="tpbtns"><button class="tpyes" data-dlg="da">Da</button><button class="tpnoR" data-dlg="nu">Nu</button></div><div class="tpbtns tpb2"><button class="tpnoB" data-dlg="ed">Modifică cantitatea</button></div>`);
   pSay(`Comanda ${l.nr}: ${l.qty} bucăți × ${l.sku}. Confirmă.`,'');
   try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}
 }
+function scMq(l,v){ // „Modifică cantitatea” la Picking: doar în minus (0 = lipsă), ca editorul de pe card
+  scDlg('mq',{l,v},`<div class="tpord"><span>Comanda</span><b>${l.nr}</b></div><h3 class="tpwh"><span class="tpwarn">Modifică cantitatea</span></h3><div class="tpsku">${esc(l.sku)}</div><div class="tpname">${esc(l.prod)}</div>
+    <div class="fqe"><button class="tpnoB" data-dlg="m" aria-label="Mai puțin" ${v<=0?'disabled':''}>−</button><b>${v}</b><button class="tpnoB" data-dlg="p" aria-label="Mai mult" ${v>=l.qty?'disabled':''}>+</button></div>
+    <div class="tpsub">Comandat: ${l.qty} buc.${v<l.qty?` · <span class="fqneg">${v===0?'lipsă':'cu '+(l.qty-v)+' mai puțin'}</span>`:''}</div>
+    <div class="tpbtns"><button class="tpyes" data-dlg="ok">OK</button><button class="tpnoB" data-dlg="back">Înapoi</button></div>`)}
 function scUnknown(code,b){
   const seen=new Set(),opts=[];for(const l of b.lines)if(!isP(l.nr,l.sku)&&!seen.has(l.sku)){seen.add(l.sku);opts.push(l)}
   scDlg('unk',{code,b},`<h3><span class="tpbad">Cod necunoscut</span></h3><div class="tpcode">${esc(code)}</div>
@@ -2194,6 +2199,14 @@ function scUnknown(code,b){
 }
 $('pDlg').addEventListener('click',e=>{
   const b=e.target.closest('button[data-dlg]');if(!b||!scOpen)return;const d=scOpen;
+  if(b.dataset.dlg==='ed'&&d.kind==='multi'){scMq(d.data,d.data.qty);return}
+  if(d.kind==='mq'){const l=d.data.l,a=b.dataset.dlg;let v=d.data.v;
+    if(a==='m'||a==='p'){v=Math.min(l.qty,Math.max(0,v+(a==='p'?1:-1)));scMq(l,v);return}
+    if(a==='back'){scMulti(l);return}
+    if(a==='ok'){scClose();if(v>=l.qty){scPick(l);return}
+      const k=l.nr+'_'+l.sku,st={n:me(),t:Date.now()};pLast=k;pLastT=Date.now();pScroll=true;
+      setProg({q:{[k]:{...st,q:v}},p:{[k]:{...st,sc:1}}});pSay(`✓ Comanda ${l.nr}: ${v} din ${l.qty} × ${l.sku}${v===0?' · lipsă':''}`,'err',l.prod);scBeep(true);return}
+    return}
   if(b.dataset.dlg==='da'&&d.kind==='multi'){scClose();scPick(d.data);return}
   if(b.dataset.dlg==='nu'){scClose();if(d.kind==='multi')pSay(`Nu am bifat comanda ${d.data.nr}.`,'','Scanează din nou după ce pui toate bucățile.');else pSay('Codul a fost ignorat.','');return}
   if(b.dataset.dlg==='sku'&&d.kind==='unk'){const s=b.dataset.s,l=d.data.b.lines.find(x=>x.sku===s);scClose();eanPut(d.data.code,{s,d:String(l&&l.prod||''),src:'scan'});pScanCode(d.data.code)}
