@@ -517,6 +517,9 @@ body.no-gest #gImp,body.no-gest #gDrop,body.no-gest [data-gedit]{display:none!im
 .gspec small{display:block;color:#615d55;font-size:13px}.gspec b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif;margin-top:2px}.gspec input{width:100%;box-sizing:border-box;text-align:center;font-weight:700;margin-top:4px}
 .gwho{font-size:13px;color:#615d55}.gbox button.ghost{background:#fff;color:#1A1C21;border:2px solid #1A1C21}
 @media(max-width:520px){.gspec{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(hover:none){.gdropn{display:none}}
+.gpgs,.gsortm label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.gpgs select,.gsortm select{min-height:38px}
+.gsortm{display:none;align-items:center;gap:6px}#gBody th[data-gs]{cursor:pointer;user-select:none;white-space:nowrap}#gBody th[data-gs]:hover{color:#1A1C21;text-decoration:underline}#gBody th.gson{color:#0a8fa3}
+@media(max-width:600px){.gsortm{display:inline-flex}#gq{max-width:none!important;flex:1 1 100%}}
 body.no-fbec #fbNew,body.no-fbec #fbBody .fbc{display:none!important}body.no-fbe.no-fbec #fbBody [data-fclose]{display:none!important}body.no-fbe #fbBody .pcard{cursor:default}
 /* FBE (decembrie 2026) */
 .fitem{background:#ECE6DA;color:#1A1C21;border:2px solid #cfc6b5;border-radius:14px;padding:14px 16px;margin-bottom:12px;cursor:pointer}
@@ -809,6 +812,8 @@ body.rzopen{overflow:hidden}
       <div class="bar">
         <input id="gq" placeholder="Caută SKU, EAN sau denumire…" class="grow" style="max-width:320px">
         <label class="ck"><input type="checkbox" id="gNoSpec"> Doar fără specificații</label>
+        <label class="gpgs">Pe pagină <select id="gPgSz"><option>20</option><option>50</option><option>100</option></select></label>
+        <span class="gsortm"><label>Ordonează după <select id="gSortK"><option value="">implicit</option><option value="s">SKU</option><option value="e">EAN</option><option value="d">Denumire</option><option value="g">Greutate</option><option value="L">Lungime</option><option value="W">Lățime</option><option value="H">Înălțime</option></select></label><button class="ghost sm" id="gSortD" aria-label="Schimbă sensul">▲</button></span>
         <span class="grow" id="gInfo"></span>
         <button class="ghost sm" id="gImp">Importă specificații (Excel/CSV)</button>
         <input type="file" id="gFile" accept=".xlsx,.xls,.xlsm,.csv" class="hidden">
@@ -2498,7 +2503,15 @@ $('fcDlg').addEventListener('change',e=>{const i=e.target.dataset&&e.target.data
 // date: zi/specs {tip:'specs', items:{<sku>:{g,L,W,H,t,n,src:'imp'|'man'|'seed'}|null}}; baza inițială: src/specs.json (exportul WooCommerce din 05.12.2026)
 const SPEC_SEED=__SPECS__;
 const SPEC_F=[['g','Greutate','kg'],['L','Lungime','cm'],['W','Lățime','cm'],['H','Înălțime','cm']];
-var specDb=null,gSub='prod',gPage=1,gOpen=null,gEd=false;
+var specDb=null,gSub='prod',gPage=1,gOpen=null,gEd=false,gPS=20,gSort={k:'',dir:1};
+try{gPS=[20,50,100].includes(+ls.get('gest_pg'))?+ls.get('gest_pg'):20;const v=JSON.parse(ls.get('gest_sort')||'null');if(v&&typeof v.k==='string')gSort={k:v.k,dir:v.dir===-1?-1:1}}catch(e){}
+// ordonarea în Produse: crescător/descrescător pe orice coloană; produsele fără valoare stau mereu la final; implicit = întâi cele cu denumire, apoi după SKU
+function gSorted(list){const k=gSort.k,d=gSort.dir,lc=(a,b)=>String(a).localeCompare(String(b),'ro',{numeric:true,sensitivity:'base'});
+  if(!k)return list.sort((a,b)=>(a.d?0:1)-(b.d?0:1)||lc(a.s,b.s));
+  const val=p=>k==='s'?p.s:k==='e'?(p.E[0]||''):k==='d'?p.d:(p.sp&&p.sp[k]!=null&&p.sp[k]!==''?+p.sp[k]:null);
+  return list.sort((a,b)=>{const x=val(a),y=val(b),ex=x==null||x==='',ey=y==null||y==='';if(ex||ey)return ex-ey||lc(a.s,b.s);
+    return (typeof x==='number'?x-y:lc(x,y))*d||lc(a.s,b.s)})}
+function gSetSort(k,dir){gSort={k,dir};ls.set('gest_sort',JSON.stringify(gSort));gPage=1;renderGest()}
 const specSeedItems=()=>{const o={};for(const [k,v] of Object.entries(SPEC_SEED))o[k]={g:v[0],L:v[1],W:v[2],H:v[3],src:'seed'};return o};
 const gNum=v=>v==null||v===''?'':String(v).replace('.',',');
 const specOf=sku=>(specDb||{})[sku]||null;
@@ -2521,18 +2534,19 @@ function renderGest(){
   $('gInfo').textContent=`${all.length} produse · ${nFull} cu specificații · ${all.length-nFull} fără`;
   $('c-gest').textContent=all.length-nFull?`${all.length-nFull} fără specificații`:'';
   let list=all.filter(p=>(!ns||!specFull(p.sp))&&(!q||p.s.toLowerCase().includes(q)||p.E.some(e=>e.includes(q))||p.d.toLowerCase().includes(q)));
-  // întâi produsele cu denumire (cele știute), apoi restul; în fiecare grupă după SKU
-  list.sort((a,b)=>(a.d?0:1)-(b.d?0:1)||a.s.localeCompare(b.s,'ro',{numeric:true}));
-  const tot=list.length,pages=Math.max(1,Math.ceil(tot/LOC_PG));gPage=Math.min(Math.max(1,gPage),pages);list=list.slice((gPage-1)*LOC_PG,gPage*LOC_PG);
-  const pager=pages>1?`<div class="pager"><button class="ghost" data-gpg="1" ${gPage===1?'disabled':''} aria-label="Prima pagină">«</button><button class="ghost" data-gpg="${gPage-1}" ${gPage===1?'disabled':''} aria-label="Pagina anterioară">‹</button><span>Pagina <input type="number" id="gPg" min="1" max="${pages}" value="${gPage}" aria-label="Numărul paginii"> din ${pages}</span><button class="ghost" data-gpg="${gPage+1}" ${gPage===pages?'disabled':''} aria-label="Pagina următoare">›</button><button class="ghost" data-gpg="${pages}" ${gPage===pages?'disabled':''} aria-label="Ultima pagină">»</button><small>${(gPage-1)*LOC_PG+1}–${(gPage-1)*LOC_PG+list.length} din ${tot}</small></div>`:'';
+  gSorted(list);$('gPgSz').value=String(gPS);$('gSortK').value=gSort.k;$('gSortD').textContent=gSort.dir===1?'▲':'▼';
+  const tot=list.length,pages=Math.max(1,Math.ceil(tot/gPS));gPage=Math.min(Math.max(1,gPage),pages);list=list.slice((gPage-1)*gPS,gPage*gPS);
+  const pager=pages>1?`<div class="pager"><button class="ghost" data-gpg="1" ${gPage===1?'disabled':''} aria-label="Prima pagină">«</button><button class="ghost" data-gpg="${gPage-1}" ${gPage===1?'disabled':''} aria-label="Pagina anterioară">‹</button><span>Pagina <input type="number" id="gPg" min="1" max="${pages}" value="${gPage}" aria-label="Numărul paginii"> din ${pages}</span><button class="ghost" data-gpg="${gPage+1}" ${gPage===pages?'disabled':''} aria-label="Pagina următoare">›</button><button class="ghost" data-gpg="${pages}" ${gPage===pages?'disabled':''} aria-label="Ultima pagină">»</button><small>${(gPage-1)*gPS+1}–${(gPage-1)*gPS+list.length} din ${tot}</small></div>`:'';
   const sv=(x,k)=>x&&x[k]!=null&&x[k]!==''?gNum(x[k]):'<span class="miss">—</span>';
-  $('gBody').innerHTML=list.length?`<div class="batch"><div class="scroll"><table class="stack"><thead><tr><th>SKU</th><th>EAN</th><th>Denumire</th><th>Greutate (kg)</th><th>Lungime (cm)</th><th>Lățime (cm)</th><th>Înălțime (cm)</th></tr></thead><tbody>${list.map(x=>`<tr class="grow" data-gsku="${esc(x.s)}" tabindex="0" role="button" title="Deschide fișa produsului"><td><b>${esc(x.s)}</b></td><td>${x.E.length?x.E.map(e=>esc(e)).join('<br>'):'<span class="miss">fără EAN</span>'}</td><td class="prod">${x.d?esc(x.d):'<span class="muted">—</span>'}</td>${SPEC_F.map(([k])=>`<td class="gs">${sv(x.sp,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${pager}</div>`:'<div class="empty">Niciun produs nu se potrivește căutării.</div>';
+  $('gBody').innerHTML=list.length?`<div class="batch"><div class="scroll"><table class="stack"><thead><tr>${[['s','SKU'],['e','EAN'],['d','Denumire'],['g','Greutate (kg)'],['L','Lungime (cm)'],['W','Lățime (cm)'],['H','Înălțime (cm)']].map(([k,t])=>`<th data-gs="${k}"${gSort.k===k?' class="gson"':''} title="Ordonează după ${t}">${t}${gSort.k===k?(gSort.dir===1?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${list.map(x=>`<tr class="grow" data-gsku="${esc(x.s)}" tabindex="0" role="button" title="Deschide fișa produsului"><td><b>${esc(x.s)}</b></td><td>${x.E.length?x.E.map(e=>esc(e)).join('<br>'):'<span class="miss">fără EAN</span>'}</td><td class="prod">${x.d?esc(x.d):'<span class="muted">—</span>'}</td>${SPEC_F.map(([k])=>`<td class="gs">${sv(x.sp,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${pager}</div>`:'<div class="empty">Niciun produs nu se potrivește căutării.</div>';
   if(gOpen&&!$('gDlg').classList.contains('hidden')&&!gEd)gCard(gOpen);
 }
 function gGo(n){gPage=n;renderGest();const b=$('gBody');if(b)window.scrollTo({top:Math.max(0,b.getBoundingClientRect().top+window.scrollY-90)})}
-$('gq').addEventListener('input',()=>{gPage=1;renderGest()});$('gNoSpec').onchange=()=>{gPage=1;renderGest()};
+$('gq').addEventListener('input',()=>{gPage=1;renderGest()});
+$('gPgSz').onchange=e=>{gPS=+e.target.value||20;ls.set('gest_pg',String(gPS));gPage=1;renderGest()};
+$('gSortK').onchange=e=>gSetSort(e.target.value,1);$('gSortD').onclick=()=>gSetSort(gSort.k,-gSort.dir);$('gNoSpec').onchange=()=>{gPage=1;renderGest()};
 $('g-miss').addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(b)$('t-'+b.dataset.go2).click()});
-$('gBody').addEventListener('click',e=>{const b=e.target.closest('button[data-gpg]');if(b&&!b.disabled){gGo(+b.dataset.gpg);return}const r=e.target.closest('tr[data-gsku]');if(r)gCard(r.dataset.gsku)});
+$('gBody').addEventListener('click',e=>{const h=e.target.closest('th[data-gs]');if(h){const k=h.dataset.gs;gSetSort(k,gSort.k===k?-gSort.dir:1);return}const b=e.target.closest('button[data-gpg]');if(b&&!b.disabled){gGo(+b.dataset.gpg);return}const r=e.target.closest('tr[data-gsku]');if(r)gCard(r.dataset.gsku)});
 $('gBody').addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('tr[data-gsku]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gCard(r.dataset.gsku)}});
 $('gBody').addEventListener('change',e=>{if(e.target.id==='gPg'){const n=Math.round(+e.target.value);if(n>0)gGo(n)}});
 // fișa produsului: SKU, EAN, denumire, locație, specificații; „Modifică” pentru corecturi rare (acces Gestiune)
@@ -2583,7 +2597,7 @@ $('gFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)gImport
   P.addEventListener('dragover',e=>{if(!hasF(e)||!canEdit('gest'))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
   P.addEventListener('dragleave',()=>{if(--n<=0){n=0;on(false)}});
   P.addEventListener('drop',e=>{if(!hasF(e)||!canEdit('gest'))return;e.preventDefault();n=0;on(false);const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)gImport(f)})}
-$('gDl').onclick=()=>{const all=gProducts().sort((a,b)=>a.s.localeCompare(b.s,'ro',{numeric:true}));
+$('gDl').onclick=()=>{const all=gSorted(gProducts());
   const rows=[['SKU','EAN','Denumire','Greutate (kg)','Lungime (cm)','Lățime (cm)','Înălțime (cm)'],...all.map(p=>[/^\d+$/.test(p.s)?Number(p.s):p.s,p.E.join(', '),p.d,...SPEC_F.map(([k])=>p.sp&&p.sp[k]!=null&&p.sp[k]!==''?+p.sp[k]:'')])];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(rows,[12,16,70,13,13,13,13]),'Produse');save(`produse_specificatii_${stamp()}.xlsx`,xbuf(wb))};
 gestSub(['miss','prod','ean'].includes(ls.get('gest_sub'))?ls.get('gest_sub'):'prod');
