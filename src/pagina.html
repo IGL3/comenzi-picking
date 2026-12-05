@@ -518,7 +518,7 @@ body.no-gest #gImp,body.no-gest #gDrop,body.no-gest [data-gedit]{display:none!im
 .gwho{font-size:13px;color:#615d55}.gbox button.ghost{background:#fff;color:#1A1C21;border:2px solid #1A1C21}
 @media(max-width:520px){.gspec{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(hover:none){.gdropn{display:none}}
 .gpgs,.gsortm label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.gpgs select,.gsortm select{min-height:38px}
-.gsortm{display:none;align-items:center;gap:6px}#gBody th[data-gs]{cursor:pointer;user-select:none;white-space:nowrap}#gBody th[data-gs]:hover{color:#1A1C21;text-decoration:underline}#gBody th.gson{color:#0a8fa3}
+.gl{white-space:nowrap}.gsortm{display:none;align-items:center;gap:6px}#gBody th[data-gs]{cursor:pointer;user-select:none;white-space:nowrap}#gBody th[data-gs]:hover{color:#1A1C21;text-decoration:underline}#gBody th.gson{color:#0a8fa3}
 @media(max-width:600px){.gsortm{display:inline-flex}#gq{max-width:none!important;flex:1 1 100%}}
 body.no-fbec #fbNew,body.no-fbec #fbBody .fbc{display:none!important}body.no-fbe.no-fbec #fbBody [data-fclose]{display:none!important}body.no-fbe #fbBody .pcard{cursor:default}
 /* FBE (decembrie 2026) */
@@ -652,7 +652,6 @@ body.rzopen{overflow:hidden}
   <button role="tab" id="t-fbe" aria-selected="false">FBE<span class="cnt" id="c-fbe"></span></button>
   <button role="tab" id="t-inv" aria-selected="false">Inventar<span class="cnt" id="c-inv"></span></button>
   <button role="tab" id="t-ret" aria-selected="false">Retururi<span class="cnt" id="c-ret"></span></button>
-  <button role="tab" id="t-loc" aria-selected="false">Locații produse<span class="cnt" id="c-loc"></span></button>
   <button role="tab" id="t-gest" aria-selected="false">Gestiune<span class="cnt" id="c-gest"></span></button>
   <button role="tab" id="t-setari" aria-selected="false">Setări<span class="cnt" id="c-setari"></span></button>
   <div class="foot" id="sideFoot"></div>
@@ -776,9 +775,16 @@ body.rzopen{overflow:hidden}
     </div>
   </section>
 
-  <section id="p-loc" class="hidden">
-    <h2 class="ptitle">Locații produse</h2>
-    <form class="locform" id="locForm" autocomplete="off">
+
+  <section id="p-gest" class="hidden">
+    <h2 class="ptitle">Gestiune</h2>
+    <div class="subtabs" role="tablist" aria-label="Gestiune">
+      <button role="tab" id="gt-miss" data-gsub="miss" aria-selected="false">Produse fără locație</button>
+      <button role="tab" id="gt-prod" data-gsub="prod" aria-selected="true">Produse</button>
+      <button role="tab" id="gt-ean" data-gsub="ean" aria-selected="false">Coduri EAN</button>
+    </div>
+    <div id="g-miss" class="hidden">
+      <form class="locform" id="locForm" autocomplete="off">
       <label>EAN<input id="lEan" autocomplete="off" inputmode="numeric" placeholder="scanează sau scrie"></label>
       <label>SKU<input id="lSku" autocomplete="off" inputmode="numeric"></label>
       <label class="lnm">Denumire<input id="lNm" autocomplete="off"></label>
@@ -789,35 +795,20 @@ body.rzopen{overflow:hidden}
     </form>
     <div class="msg" id="locMsg"></div>
     <div id="missBox"></div>
-    <div class="bar">
-      <input id="lq" placeholder="Caută SKU, EAN sau denumire…" class="grow" style="max-width:320px">
-      <label class="ck"><input type="checkbox" id="lNoEan"> Doar fără EAN</label>
-      <span class="grow" id="locInfo"></span>
-      <button class="ghost sm" id="impBtn">Importă locații (.xlsx)</button>
-      <input type="file" id="impFile" accept=".xlsx,.xls,.csv" class="hidden">
-      <button class="ghost sm dl" id="dlL">Descarcă toate locațiile</button>
     </div>
-    <div id="locBody"></div>
-  </section>
-
-  <section id="p-gest" class="hidden">
-    <h2 class="ptitle">Gestiune</h2>
-    <div class="subtabs" role="tablist" aria-label="Gestiune">
-      <button role="tab" id="gt-miss" data-gsub="miss" aria-selected="false">Produse fără locație</button>
-      <button role="tab" id="gt-prod" data-gsub="prod" aria-selected="true">Produse</button>
-      <button role="tab" id="gt-ean" data-gsub="ean" aria-selected="false">Coduri EAN</button>
-    </div>
-    <div id="g-miss" class="hidden"></div>
     <div id="g-prod">
       <div class="bar">
         <input id="gq" placeholder="Caută SKU, EAN sau denumire…" class="grow" style="max-width:320px">
         <label class="ck"><input type="checkbox" id="gNoSpec"> Doar fără specificații</label>
         <label class="gpgs">Pe pagină <select id="gPgSz"><option>20</option><option>50</option><option>100</option></select></label>
-        <span class="gsortm"><label>Ordonează după <select id="gSortK"><option value="">implicit</option><option value="s">SKU</option><option value="e">EAN</option><option value="d">Denumire</option><option value="g">Greutate</option><option value="L">Lungime</option><option value="W">Lățime</option><option value="H">Înălțime</option></select></label><button class="ghost sm" id="gSortD" aria-label="Schimbă sensul">▲</button></span>
+        <span class="gsortm"><label>Ordonează după <select id="gSortK"><option value="">implicit</option><option value="s">SKU</option><option value="e">EAN</option><option value="d">Denumire</option><option value="l">Locație</option><option value="g">Greutate</option><option value="L">Lungime</option><option value="W">Lățime</option><option value="H">Înălțime</option></select></label><button class="ghost sm" id="gSortD" aria-label="Schimbă sensul">▲</button></span>
         <span class="grow" id="gInfo"></span>
         <button class="ghost sm" id="gImp">Importă specificații (Excel/CSV)</button>
         <input type="file" id="gFile" accept=".xlsx,.xls,.xlsm,.csv" class="hidden">
+        <button class="ghost sm" id="impBtn">Importă locații (.xlsx)</button>
+        <input type="file" id="impFile" accept=".xlsx,.xls,.csv" class="hidden">
         <button class="ghost sm dl" id="gDl">Descarcă produsele</button>
+        <button class="ghost sm dl" id="dlL">Descarcă toate locațiile</button>
       </div>
       <p class="note gdropn" id="gDrop">Poți și trage fișierul aici. Coloane: SKU (sau EAN), Greutate (kg), Lungime (cm), Lățime (cm), Înălțime (cm).</p>
       <div class="msg" id="gMsg"></div>
@@ -1206,11 +1197,10 @@ function ck(k,key,val,label){const w=val?`${val.n||'cineva'}${val.t?' · '+hhmm(
 
 /* ---------- afișare ---------- */
 function renderStats(){
-  const O=vis();if(!O.length){for(const x of ['verif','pick'])$('c-'+x).textContent='';const mm=allMissing().length;$('c-loc').textContent=mm?`${mm} SKU fără locație`:'';$('c-loc').classList.toggle('warn',!!mm);return}
+  const O=vis();if(!O.length){for(const x of ['verif','pick'])$('c-'+x).textContent='';return}
   const L=O.reduce((s,o)=>s+o.lines.length,0),miss=allMissing().length;
   const vd=O.filter(o=>isV(o.nr)).length,pd=O.reduce((s,o)=>s+o.lines.filter(l=>isP(o.nr,l.sku)).length,0);
   $('c-verif').textContent=`${O.length} comenzi`;$('c-pick').textContent=`${pd}/${L} linii culese`;
-  $('c-loc').textContent=miss?`${miss} SKU fără locație`:'toate au locație';$('c-loc').classList.toggle('warn',!!miss);
 }
 const EMPTY='<div class="empty">Încă nu e încărcată nicio listă. Încarcă exportul de comenzi ca să apară pentru toată echipa.</div>';
 const VCOLS=['Canal','Cod fiscal','Id comandă','Nr. crt','Nume client','Cod produs','Cantitate','Denumire produs','Telefon livrare','Nume companie','Nume delegat'];
@@ -1488,6 +1478,7 @@ function catalog(){
   return {EM,S,name}}
 function prodInfo(sku,C){C=C||catalog();return {sku,eans:C.EM.get(sku)||[],d:C.name(sku),has:C.S.has(sku)}}
 function renderLoc(){
+  if(!$('locBody'))return; // lista veche din Locații a fost scoasă (totul e în Gestiune → Produse)
   const q=$('lq').value.trim().toLowerCase(),fe=$('lNoEan').checked,C=catalog();
   const all=[...C.S].map(s=>{const E=C.EM.get(s)||[],x=extra.get(s),pv=prodDb[s];
     const t=Math.max(x&&x.t||0,pv&&pv.t||0,...E.map(e=>eanDb[e]&&eanDb[e].t||0));return {s,E,d:C.name(s),l:loc(s),added:!!x,x,t}});
@@ -1502,9 +1493,6 @@ function renderLoc(){
 }
 const LOC_PG=20;let locPage=1;
 function locGo(n){locPage=n;renderLoc();const b=$('locBody');if(b)window.scrollTo({top:Math.max(0,b.getBoundingClientRect().top+window.scrollY-90)})}
-$('locBody').addEventListener('click',e=>{const b=e.target.closest('button[data-lpg]');if(b&&!b.disabled)locGo(+b.dataset.lpg)});
-$('locBody').addEventListener('change',e=>{if(e.target.id==='lPg')locGo(parseInt(e.target.value)||1)});
-$('locBody').addEventListener('keydown',e=>{if(e.target.id==='lPg'&&e.key==='Enter'){e.preventDefault();locGo(parseInt(e.target.value)||1)}});
 /* formularul: produsul încărcat (după EAN sau SKU) */
 let lf=null;
 function lfLocks(){const P=canEditP(),has=!!lf&&lf.has;
@@ -1909,7 +1897,7 @@ $('delBox').onclick=e=>{const b=e.target.closest('button[data-del]');if(b)doDel(
 $('replAdd').onclick=()=>{if(pending)append(pending.list,pending.name)};
 $('part').onchange=()=>{renderStats();renderVerif();renderPick()};
 $('replNo').onclick=()=>{pending=null;$('repl').classList.add('hidden')};
-const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','loc','gest','setari'];
+const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','gest','setari']; // „Locații produse” a fost mutat în Gestiune (decembrie 2026)
 // cu meniul deschis pe telefon, pagina din spate e blocată (altfel derularea trece în fundal, mai ales pe iPhone)
 /* bara de sus de pe telefon copiază titlul secțiunii deschise (și se actualizează când se schimbă data) */
 function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');const m=$('mTitle');m.classList.remove('two');m.innerHTML=t?t.innerHTML:'';
@@ -1960,9 +1948,10 @@ function applyAccess(list){
   $('eanBox').classList.toggle('hidden',!isAdmin);$('gt-ean').classList.toggle('hidden',!isAdmin);if(!isAdmin&&gSub==='ean')gestSub('prod'); // Coduri EAN: doar administratorii (în Gestiune)
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&!canSee(cur))show('dash');
 }
-function show(t){dashSub=null;if(t==='dash')setTimeout(renderDash,0);if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
+function show(t){dashSub=null;if(t==='loc'){t='gest';gestSub('miss')} // vechiul tab Locații → Gestiune → Produse fără locație
+  if(t==='dash')setTimeout(renderDash,0);if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();if(x==='fbe'&&fOpen)fCloseOrd();show(x);softRefresh();if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80);if(x==='fbe')setTimeout(fFocus,80)};
-if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
+if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');if(ls.get('sectiune')==='loc'){ls.set('sectiune','gest');ls.set('gest_sub','miss')}// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
 const firstOpen=(()=>{try{if(sessionStorage.getItem('deschis'))return false;sessionStorage.setItem('deschis','1');return true}catch(e){return false}})();
 if(location.hash==='#acasa'||location.hash==='#dashboard'){show('home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
@@ -2508,7 +2497,7 @@ try{gPS=[20,50,100].includes(+ls.get('gest_pg'))?+ls.get('gest_pg'):20;const v=J
 // ordonarea în Produse: crescător/descrescător pe orice coloană; produsele fără valoare stau mereu la final; implicit = întâi cele cu denumire, apoi după SKU
 function gSorted(list){const k=gSort.k,d=gSort.dir,lc=(a,b)=>String(a).localeCompare(String(b),'ro',{numeric:true,sensitivity:'base'});
   if(!k)return list.sort((a,b)=>(a.d?0:1)-(b.d?0:1)||lc(a.s,b.s));
-  const val=p=>k==='s'?p.s:k==='e'?(p.E[0]||''):k==='d'?p.d:(p.sp&&p.sp[k]!=null&&p.sp[k]!==''?+p.sp[k]:null);
+  const val=p=>k==='s'?p.s:k==='e'?(p.E[0]||''):k==='d'?p.d:k==='l'?(p.l?(+p.l.c||0)*1e5+(+p.l.a||0):null):(p.sp&&p.sp[k]!=null&&p.sp[k]!==''?+p.sp[k]:null);
   return list.sort((a,b)=>{const x=val(a),y=val(b),ex=x==null||x==='',ey=y==null||y==='';if(ex||ey)return ex-ey||lc(a.s,b.s);
     return (typeof x==='number'?x-y:lc(x,y))*d||lc(a.s,b.s)})}
 function gSetSort(k,dir){gSort={k,dir};ls.set('gest_sort',JSON.stringify(gSort));gPage=1;renderGest()}
@@ -2524,28 +2513,25 @@ async function specPut(items){ // items: {sku:{...}|null}
 function gestSub(k){gSub=k;for(const x of ['miss','prod','ean']){$('gt-'+x).setAttribute('aria-selected',x===k);$('g-'+x).classList.toggle('hidden',x!==k)}ls.set('gest_sub',k)}
 for(const x of ['miss','prod','ean'])$('gt-'+x).onclick=()=>gestSub(x);
 function gProducts(){const C=catalog(),S=new Set([...C.S,...Object.keys(specDb||{}).filter(k=>specDb[k])]);
-  return [...S].map(s=>({s,E:C.EM.get(s)||[],d:C.name(s),sp:specOf(s)}))}
+  return [...S].map(s=>({s,E:C.EM.get(s)||[],d:C.name(s),l:loc(s),sp:specOf(s)}))}
 function renderGest(){
   if(!$('p-gest')||!specDb)return;
-  // produse fără locație (doar de citit; locația se completează din Locații produse)
-  const m=allMissing();
-  $('g-miss').innerHTML=!m.length?'<p class="msg ok">Toate produsele din toate listele au locație.</p>':`<div class="batch"><div class="bh"><h2>Fără locație în toate listele</h2><span>${m.length} SKU · locația se completează din <button class="ghost sm" data-go2="loc">Locații produse</button></span></div><div class="scroll"><table class="stack"><thead><tr><th>SKU</th><th>Denumire</th><th>Din lista</th></tr></thead><tbody>${m.map(x=>`<tr><td><b>${esc(x.sku)}</b></td><td class="prod">${esc(x.prod)}</td><td style="white-space:nowrap">${x.day?esc(dshort(x.day))+(x.day===curDay?' (ziua deschisă)':''):''}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const mm=allMissing().length; // „Produse fără locație” = formularul și tabelul din fosta secțiune Locații (renderMiss)
   const all=gProducts(),q=$('gq').value.trim().toLowerCase(),ns=$('gNoSpec').checked,nFull=all.filter(p=>specFull(p.sp)).length;
   $('gInfo').textContent=`${all.length} produse · ${nFull} cu specificații · ${all.length-nFull} fără`;
-  $('c-gest').textContent=all.length-nFull?`${all.length-nFull} fără specificații`:'';
+  $('c-gest').textContent=[mm?`${mm} fără locație`:'',all.length-nFull?`${all.length-nFull} fără specificații`:''].filter(Boolean).join(' · ');$('c-gest').classList.toggle('warn',!!mm);
   let list=all.filter(p=>(!ns||!specFull(p.sp))&&(!q||p.s.toLowerCase().includes(q)||p.E.some(e=>e.includes(q))||p.d.toLowerCase().includes(q)));
   gSorted(list);$('gPgSz').value=String(gPS);$('gSortK').value=gSort.k;$('gSortD').textContent=gSort.dir===1?'▲':'▼';
   const tot=list.length,pages=Math.max(1,Math.ceil(tot/gPS));gPage=Math.min(Math.max(1,gPage),pages);list=list.slice((gPage-1)*gPS,gPage*gPS);
   const pager=pages>1?`<div class="pager"><button class="ghost" data-gpg="1" ${gPage===1?'disabled':''} aria-label="Prima pagină">«</button><button class="ghost" data-gpg="${gPage-1}" ${gPage===1?'disabled':''} aria-label="Pagina anterioară">‹</button><span>Pagina <input type="number" id="gPg" min="1" max="${pages}" value="${gPage}" aria-label="Numărul paginii"> din ${pages}</span><button class="ghost" data-gpg="${gPage+1}" ${gPage===pages?'disabled':''} aria-label="Pagina următoare">›</button><button class="ghost" data-gpg="${pages}" ${gPage===pages?'disabled':''} aria-label="Ultima pagină">»</button><small>${(gPage-1)*gPS+1}–${(gPage-1)*gPS+list.length} din ${tot}</small></div>`:'';
   const sv=(x,k)=>x&&x[k]!=null&&x[k]!==''?gNum(x[k]):'<span class="miss">—</span>';
-  $('gBody').innerHTML=list.length?`<div class="batch"><div class="scroll"><table class="stack"><thead><tr>${[['s','SKU'],['e','EAN'],['d','Denumire'],['g','Greutate (kg)'],['L','Lungime (cm)'],['W','Lățime (cm)'],['H','Înălțime (cm)']].map(([k,t])=>`<th data-gs="${k}"${gSort.k===k?' class="gson"':''} title="Ordonează după ${t}">${t}${gSort.k===k?(gSort.dir===1?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${list.map(x=>`<tr class="grow" data-gsku="${esc(x.s)}" tabindex="0" role="button" title="Deschide fișa produsului"><td><b>${esc(x.s)}</b></td><td>${x.E.length?x.E.map(e=>esc(e)).join('<br>'):'<span class="miss">fără EAN</span>'}</td><td class="prod">${x.d?esc(x.d):'<span class="muted">—</span>'}</td>${SPEC_F.map(([k])=>`<td class="gs">${sv(x.sp,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${pager}</div>`:'<div class="empty">Niciun produs nu se potrivește căutării.</div>';
+  $('gBody').innerHTML=list.length?`<div class="batch"><div class="scroll"><table class="stack"><thead><tr>${[['s','SKU'],['e','EAN'],['d','Denumire'],['l','Locație'],['g','Greutate (kg)'],['L','Lungime (cm)'],['W','Lățime (cm)'],['H','Înălțime (cm)']].map(([k,t])=>`<th data-gs="${k}"${gSort.k===k?' class="gson"':''} title="Ordonează după ${t}">${t}${gSort.k===k?(gSort.dir===1?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${list.map(x=>`<tr class="grow" data-gsku="${esc(x.s)}" tabindex="0" role="button" title="Deschide fișa produsului"><td><b>${esc(x.s)}</b></td><td>${x.E.length?x.E.map(e=>esc(e)).join('<br>'):'<span class="miss">fără EAN</span>'}</td><td class="prod">${x.d?esc(x.d):'<span class="muted">—</span>'}</td><td class="gl">${x.l?`<span class="tag">R${esc(x.l.c)} A${esc(x.l.a)}</span>`:'<span class="miss">fără locație</span>'}</td>${SPEC_F.map(([k])=>`<td class="gs">${sv(x.sp,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${pager}</div>`:'<div class="empty">Niciun produs nu se potrivește căutării.</div>';
   if(gOpen&&!$('gDlg').classList.contains('hidden')&&!gEd)gCard(gOpen);
 }
 function gGo(n){gPage=n;renderGest();const b=$('gBody');if(b)window.scrollTo({top:Math.max(0,b.getBoundingClientRect().top+window.scrollY-90)})}
 $('gq').addEventListener('input',()=>{gPage=1;renderGest()});
 $('gPgSz').onchange=e=>{gPS=+e.target.value||20;ls.set('gest_pg',String(gPS));gPage=1;renderGest()};
 $('gSortK').onchange=e=>gSetSort(e.target.value,1);$('gSortD').onclick=()=>gSetSort(gSort.k,-gSort.dir);$('gNoSpec').onchange=()=>{gPage=1;renderGest()};
-$('g-miss').addEventListener('click',e=>{const b=e.target.closest('[data-go2]');if(b)$('t-'+b.dataset.go2).click()});
 $('gBody').addEventListener('click',e=>{const h=e.target.closest('th[data-gs]');if(h){const k=h.dataset.gs;gSetSort(k,gSort.k===k?-gSort.dir:1);return}const b=e.target.closest('button[data-gpg]');if(b&&!b.disabled){gGo(+b.dataset.gpg);return}const r=e.target.closest('tr[data-gsku]');if(r)gCard(r.dataset.gsku)});
 $('gBody').addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('tr[data-gsku]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gCard(r.dataset.gsku)}});
 $('gBody').addEventListener('change',e=>{if(e.target.id==='gPg'){const n=Math.round(+e.target.value);if(n>0)gGo(n)}});
@@ -2598,8 +2584,8 @@ $('gFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)gImport
   P.addEventListener('dragleave',()=>{if(--n<=0){n=0;on(false)}});
   P.addEventListener('drop',e=>{if(!hasF(e)||!canEdit('gest'))return;e.preventDefault();n=0;on(false);const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)gImport(f)})}
 $('gDl').onclick=()=>{const all=gSorted(gProducts());
-  const rows=[['SKU','EAN','Denumire','Greutate (kg)','Lungime (cm)','Lățime (cm)','Înălțime (cm)'],...all.map(p=>[/^\d+$/.test(p.s)?Number(p.s):p.s,p.E.join(', '),p.d,...SPEC_F.map(([k])=>p.sp&&p.sp[k]!=null&&p.sp[k]!==''?+p.sp[k]:'')])];
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(rows,[12,16,70,13,13,13,13]),'Produse');save(`produse_specificatii_${stamp()}.xlsx`,xbuf(wb))};
+  const rows=[['SKU','EAN','Denumire','Rând','Alveolă','Greutate (kg)','Lungime (cm)','Lățime (cm)','Înălțime (cm)'],...all.map(p=>[/^\d+$/.test(p.s)?Number(p.s):p.s,p.E.join(', '),p.d,p.l?(+p.l.c||p.l.c):'',p.l?(+p.l.a||p.l.a):'',...SPEC_F.map(([k])=>p.sp&&p.sp[k]!=null&&p.sp[k]!==''?+p.sp[k]:'')])];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(rows,[12,16,70,7,8,13,13,13,13]),'Produse');save(`produse_specificatii_${stamp()}.xlsx`,xbuf(wb))};
 gestSub(['miss','prod','ean'].includes(ls.get('gest_sub'))?ls.get('gest_sub'):'prod');
 /* ---------- Rezolvă (call center): comandă culeasă cu cantitate mai mică ---------- */
 let rzCur=null;
@@ -2728,12 +2714,10 @@ $('aBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.clo
 $('dlF').onclick=()=>{const L=sentList();if(!L.length)return;const idx=new Map(batches().map(b=>[bkey(b),b.idx]));const aoa=[['Calup','Nr.','Canal','Id comandă','Nume client','SKU','Comandat','Cules','Denumire produs','Facturat']];
   for(const x of L)for(const o of x.os)for(const l of o.lines)aoa.push([`${idx.get(x.k)||''} (${x.from}-${x.to})`,o.nr,o.canal,o.id,o.client,l.sku,l.qty,pq(o.nr,l),l.prod,prog.f[o.nr]?'da':'']);
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(aoa,[12,6,14,24,28,12,10,8,60,9]),'Facturare');save(`facturare_${curDay}.xlsx`,xbuf(wb))};
-$('lq').oninput=()=>{locPage=1;renderLoc()};
 $('me').value=ls.get('nume')||'';$('me').oninput=()=>{ls.set('nume',me());if($('team').classList.contains('live'))$('sideFoot').textContent=`● Conectat${me()?' ca '+me():''}`};$('me').onchange=()=>{if(window.__setName)window.__setName(me())};
 document.addEventListener('change',e=>{const c=e.target;if(c.matches('input[data-k]')){tick(c.dataset.k,c.dataset.key,c.checked);if(c.dataset.k==='p')setTimeout(pFocus,60)}});
 $('locForm').onsubmit=async e=>{e.preventDefault();try{const m=await lfSave();if(m){say($('locMsg'),m,'ok');lfClear();renderAll();$('lEan').focus()}}catch(err){say($('locMsg'),'Nu s-a salvat: '+(err.message||err.code||err),'err')}};
 $('lClr').onclick=()=>{lfClear();$('locMsg').textContent='';$('lEan').focus()};
-$('lNoEan').onchange=()=>{locPage=1;renderLoc()};
 $('lEan').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(lfFromEan())$('lC').focus();else $('lSku').focus()});
 $('lEan').addEventListener('input',()=>{const v=$('lEan').value.replace(/\D/g,'');if(!lf&&/^(\d{8}|\d{12,14})$/.test(v)&&eanDb[v])lfFromEan()});
 $('lSku').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=clean($('lSku').value);if(v&&(!lf||!lf.has))lfLoad(v,$('lEan').value.replace(/\D/g,''));$(lf&&lf.has&&!lf.eans.length&&!$('lEan').value?'lEan':'lC').focus()});
@@ -2741,7 +2725,7 @@ $('lSku').addEventListener('change',()=>{const v=clean($('lSku').value);if(v&&(!
 $('locForm').addEventListener('click',async e=>{const b=e.target.closest('button[data-xean]');if(!b)return;if(!canEditP())return roMsg();const sk=lf&&lf.sku;await eanDel(b.dataset.xean);say($('locMsg'),`Am scos EAN-ul ${b.dataset.xean}.`,'ok');renderAll();if(sk)lfLoad(sk)});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const sku=b.dataset.sku;
-  if(b.classList.contains('addl')){show('loc');lfLoad(sku);$('lC').focus()}
+  if(b.classList.contains('addl')){show('loc');lfLoad(sku);$('lC').focus();window.scrollTo({top:Math.max(0,$('locForm').getBoundingClientRect().top+window.scrollY-90)})}
   else if(b.classList.contains('savem')){const ins=b.closest('tr').querySelectorAll('input');if(ins[0].value===''||ins[1].value===''){say($('locMsg'),'Completează rândul și alveola pentru '+sku+'.','err');return}act(()=>putLoc(sku,ins[0].value,ins[1].value),'Locație salvată pentru '+sku+'.')}
   else if(b.classList.contains('edl')){lfLoad(sku);$('lC').focus();window.scrollTo({top:$('locForm').offsetTop-20})}
   else if(b.classList.contains('dell'))act(()=>delLoc(sku),'Am șters locația adăugată pentru '+sku+(base.has(sku)?' (rămâne cea din fișierul inițial).':'.'));
@@ -2760,11 +2744,11 @@ $('impFile').onchange=async e=>{
     const ci=h.findIndex(x=>x==='cod'||x==='sku'),cc=h.findIndex(x=>x==='culoar'||x==='rand'),ca=h.findIndex(x=>x==='alveola');
     if(ci<0||cc<0||ca<0)throw new Error('trebuie coloanele Cod (sau SKU), Culoar (sau Rând) și Alveola');
     const ch=rows.slice(1).map(r=>[clean(r[ci]),Number(r[cc]),Number(r[ca])]).filter(r=>r[0]&&Number.isFinite(r[1])&&Number.isFinite(r[2])).filter(r=>{const l=loc(r[0]);return !l||l.c!==r[1]||l.a!==r[2]});
-    if(!ch.length){say($('locMsg'),'Fișierul nu aduce nicio locație nouă sau schimbată.','ok');return}
-    say($('locMsg'),`Salvez ${ch.length} locații…`,'');
+    if(!ch.length){say($('gMsg'),'Fișierul nu aduce nicio locație nouă sau schimbată.','ok');return}
+    say($('gMsg'),`Salvez ${ch.length} locații…`,'');
     for(const r of ch)await putLoc(r[0],r[1],r[2]);
-    say($('locMsg'),`Am importat ${ch.length} locații noi sau schimbate.`,'ok');
-  }catch(err){say($('locMsg'),'Importul nu a mers: '+(err.message||err.code),'err')}
+    say($('gMsg'),`Am importat ${ch.length} locații noi sau schimbate.`,'ok');
+  }catch(err){say($('gMsg'),'Importul nu a mers: '+(err.message||err.code),'err')}
   renderAll();
 };
 
