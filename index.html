@@ -2606,7 +2606,9 @@ const ES_ST={0:'Anulată',1:'Nouă',2:'Primită',3:'Finalizată',4:'În procesar
 const ES_STO=['1','2','4','3','0','5','6']; // ordinea bifelor
 // statusurile bifate (implicit Nouă + Primită), ținute pe dispozitiv; easySales primește un singur status pe cerere → câte o citire pe status
 let esSel=new Set((()=>{try{const v=JSON.parse(ls.get('es_st')||'null');return Array.isArray(v)?v.map(String):['1','2']}catch(e){return ['1','2']}})()),esReadSt=new Set();
-function renderEsSt(){const c=new Map();for(const o of esOrders){const k=String(o.status);c.set(k,(c.get(k)||0)+1)}
+// statusul unei comenzi: cel cu care a fost cerută la easySales (_st, pus la citire); altfel câmpul status, doar dacă e cifra 0–6
+const esStOf=o=>{if(o._st!=null)return o._st;const v=o.status&&typeof o.status==='object'?(o.status.id??o.status.value):o.status;return /^[0-6]$/.test(String(v))?String(v):null};
+function renderEsSt(){const c=new Map();for(const o of esOrders){const k=esStOf(o);if(k==null)continue;c.set(k,(c.get(k)||0)+1)}
   $('esSt').innerHTML=`<b>Status:</b>${ES_STO.map(k=>`<label class="ck"><input type="checkbox" data-esst="${k}" ${esSel.has(k)?'checked':''}> ${ES_ST[k]}${c.has(k)?` <small>(${c.get(k)})</small>`:''}</label>`).join('')}<button data-esstall="1">Toate</button><button data-esstall="0">Niciunul</button>`}
 let esOrders=[],esPage=0,esMore=false,esOpen=null,esBusy=false;
 // platformele debifate (după numele trimis de easySales), ținute pe dispozitiv; filtrarea se face după citire
@@ -2623,15 +2625,15 @@ const esTxt=v=>v==null?'':typeof v==='object'?(v.name||v.title||v.display_name||
 function esRow(o){const P=Array.isArray(o.products)?o.products:[],S=Array.isArray(o.shipments)?o.shipments:[],I=Array.isArray(o.invoices)?o.invoices:[];
   const awb=o.awb_id||(S.find(x=>x&&x.awb_id)||{}).awb_id||'',inv=I.length?I.map(x=>[x.series,x.number].filter(Boolean).join(' ')).filter(Boolean).join(', '):[o.invoice_series,o.invoice_nr].filter(Boolean).join(' ');
   const c=o.customer||{};return {id:o.id,nr:o.order_display_id||o.internal_id||o.id,pl:esTxt(o.marketplace)||esTxt(o.website),dt:String(o.order_date||o.created_at||'').replace('T',' ').slice(0,16),
-    st:ES_ST[o.status]!=null?ES_ST[o.status]:esTxt(o.status),cl:esTxt(c.name)||[c.first_name,c.last_name].filter(Boolean).join(' '),pr:P.map(x=>`${x.quantity||1} × ${x.sku||(x.product_data||{}).sku||'?'}`),awb,inv}}
+    st:esStOf(o)!=null?ES_ST[esStOf(o)]:esTxt(o.status),cl:esTxt(c.name)||[c.first_name,c.last_name].filter(Boolean).join(' '),pr:P.map(x=>`${x.quantity||1} × ${x.sku||(x.product_data||{}).sku||'?'}`),awb,inv}}
 function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();const pb=$('esPl');if(!esOrders.length){b.innerHTML='';pb.innerHTML='';return}
   const cnt=new Map();for(const o of esOrders){const k=esPlat(o);cnt.set(k,(cnt.get(k)||0)+1)}
   const P=[...cnt.keys()].sort((a,c)=>a.localeCompare(c,'ro'));
   pb.innerHTML=`<b>Platforme:</b>${P.map(k=>`<label class="ck"><input type="checkbox" data-espl="${esc(k)}" ${esHide.has(k)?'':'checked'}> ${esc(k)} <small>(${cnt.get(k)})</small></label>`).join('')}<button data-esall="1">Toate</button><button data-esall="0">Niciuna</button>`;
   // „Doar cu AWB”: easySales pare să ignore has_awb, așa că verificăm și aici (awb_id sau un AWB la shipments)
   const wantAwb=$('esAwb').checked,noAwb=wantAwb?esOrders.filter(o=>!esRow(o).awb).length:0;
-  const offSt=esOrders.filter(o=>!esSel.has(String(o.status))).length;
-  const vis=esOrders.map((o,i)=>[o,i]).filter(([o])=>esSel.has(String(o.status))&&!esHide.has(esPlat(o))&&(!wantAwb||esRow(o).awb));
+  const stOk=o=>{const k=esStOf(o);return k==null||esSel.has(k)};const offSt=esOrders.filter(o=>!stOk(o)).length;
+  const vis=esOrders.map((o,i)=>[o,i]).filter(([o])=>stOk(o)&&!esHide.has(esPlat(o))&&(!wantAwb||esRow(o).awb));
   {const c=$('esCnt'),newSt=[...esSel].filter(k=>!esReadSt.has(k)).map(k=>ES_ST[k]);if(c)c.textContent=(offSt?` · ${offSt} cu alt status ascunse`:'')+(noAwb?` · ${noAwb} fără AWB ascunse`:'')+(esReadSt.size&&newSt.length?` · ${newSt.join(', ')}: apasă din nou „Citește comenzile”`:'')+(vis.length===esOrders.length?'':` · ${vis.length} afișate`)}
   if(!vis.length){b.innerHTML='<div class="empty">Nicio comandă pe filtrele bifate.</div>';return}
   b.innerHTML=`<div class="batch"><div class="scroll"><table class="stack"><thead><tr><th>Nr. comandă</th><th>Platformă</th><th>Data</th><th>Status</th><th>Client</th><th>Produse</th><th>AWB</th><th>Factură</th></tr></thead><tbody>${vis.map(([o,i])=>{const x=esRow(o);
@@ -2645,7 +2647,7 @@ async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>e
     for(const st of S){let pg=0,more=true;
       while(more&&pg<20){pg++;say(m,`Citesc „${ES_ST[st]}”, pagina ${pg}${esOrders.length?` · ${esOrders.length} comenzi până acum`:''}…`,'');
         const j=await esCall({...f,status:st,page:String(pg)}),d=j.data||{},L=Array.isArray(d)?d:(d.data||d.orders||d.items||[]);
-        for(const o of L){const id=String(o.id!=null?o.id:o.order_display_id);if(!seen.has(id)){seen.add(id);esOrders.push(o)}}
+        for(const o of L){const id=String(o.id!=null?o.id:o.order_display_id);if(!seen.has(id)){seen.add(id);o._st=st;esOrders.push(o)}}
         const meta=d.meta||d.pagination||{},last=meta.last_page||meta.total_pages||null;more=last?pg<last:L.length===100}
       if(more)cut.push(ES_ST[st])}
     esReadSt=new Set(S);
