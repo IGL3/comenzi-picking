@@ -282,7 +282,7 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .tptxt{font-size:15px;line-height:1.35;margin:8px 0 0}
 /* „Bucăți multiple”: numărul comenzii mare sus, într-un chenar închis */
 .ascan{display:none}body.testm #p-amb .ascan{display:block;margin:6px 0 10px;padding:8px 14px;border-radius:10px;background:#24272e;color:#a9a39a;font-size:15px}
-body.testm #p-amb .ascan.ok{background:#1f5b3a;color:#fff;font-weight:700}body.testm #p-amb .ascan.err{background:#8a1c1c;color:#fff;font-weight:700}
+body.testm #p-amb .ascan .araw{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}body.testm #p-amb .ascan.ok{background:#1f5b3a;color:#fff;font-weight:700}body.testm #p-amb .ascan.err{background:#8a1c1c;color:#fff;font-weight:700}
 .aid{font-size:18px;font-weight:700;margin:0 0 10px;color:#3a362f}.alns{display:flex;flex-direction:column;gap:8px;margin:6px 0}.aln{display:flex;gap:12px;align-items:baseline;text-align:left;padding:10px 12px;border-radius:10px;background:#fff;border:2px solid #d6cfc2}
 .aln b{font:800 26px/1 "Barlow Condensed",sans-serif;min-width:64px}.aln .as{font-weight:800;font-size:18px}.aln small{display:block;color:#5c574e;font-size:14px;margin-top:2px}.aln.ok{background:#d9ecdf;border-color:#2f8a55}.aln.ok b{color:#1f6b40}
 .ahint{color:#5c574e;font-size:15px;margin:4px 0}.adone{font:800 30px/1.1 "Barlow Condensed",sans-serif;color:#1f6b40;margin:10px 0}
@@ -2720,22 +2720,26 @@ $('esBody').addEventListener('keydown',e=>{const r=e.target.closest&&e.target.cl
    AWB-ul se caută în lista zilei (o.awb, venit din easySales) și, dacă lipsește (AWB generat după crearea listei), la easySales prin intermediar (filtrul awb_id, verificat).
    Produse cu 2+ bucăți: ca la „Bucăți multiple” de la Picking (Da = toate bucățile liniei). */
 let aCur=null;const awbCache={};
-const awbN=v=>String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
-const awbHit=(a,c)=>{a=awbN(a);return !!a&&a.length>=6&&(a===c||(c.startsWith(a)&&c.length-a.length<=6))};
+/* codul citit poate avea prefixul curierului, ex. „(FAN)5275631297” → se scot parantezele cu conținut și restul semnelor */
+const awbN=v=>String(v||'').toUpperCase().replace(/\([^)]*\)/g,'').replace(/[^0-9A-Z]/g,'');
+const awbHit=(a,c)=>{a=awbN(a);return !!a&&a.length>=6&&(a===c||(c.includes(a)&&c.length-a.length<=8))};
 function ambScanOn(){return testMode&&!$('p-amb').classList.contains('hidden')}
-function aSay(t,cls){const m=$('aScanMsg');m.className='ascan'+(cls?' '+cls:'');m.textContent=t||'Scanează AWB-ul coletului'}
+function aSay(t,cls,raw){const m=$('aScanMsg');m.className='ascan'+(cls?' '+cls:'');m.textContent=t||'Scanează AWB-ul coletului';
+  if(raw){const e=document.createElement('small');e.className='araw';e.textContent='citit de scaner: '+raw;m.appendChild(e)}}
 function aLines(o){return allL(o).map((l,i)=>({k:i+'|'+l.sku,sku:String(l.sku),prod:l.prod||'',ean:l.ean||'',q:pq(o.nr,l)})).filter(x=>x.q>0)}
 async function aFind(code){const c=awbN(code);
   let o=orders.find(x=>x.awb&&awbHit(x.awb,c));if(o)return o;
   if(awbCache[c])return orders.find(x=>x.id===awbCache[c])||{missing:awbCache[c]};
-  let j;try{j=await esCall({action:'orders',awb_id:code,per_page:'20'})}catch(e){return {err:e.message||String(e)}}
-  const d=j.data||{},L=Array.isArray(d)?d:(d.data||d.orders||[]);
-  const hit=L.find(x=>[x.awb_id,...(Array.isArray(x.shipments)?x.shipments.map(z=>z&&z.awb_id):[])].some(a=>awbHit(a,c)));
+  const Q=[c];const dg=(c.match(/\d{6,}/g)||[]).sort((a,b)=>b.length-a.length)[0];if(dg&&dg!==c)Q.push(dg);
+  let hit=null;for(const q of Q){let j;try{j=await esCall({action:'orders',awb_id:q,per_page:'20'})}catch(e){return {err:e.message||String(e)}}
+    const d=j.data||{},L=Array.isArray(d)?d:(d.data||d.orders||[]);
+    hit=L.find(x=>[x.awb_id,...(Array.isArray(x.shipments)?x.shipments.map(z=>z&&z.awb_id):[])].some(a=>awbHit(a,c)));if(hit)break}
   if(!hit)return null;const id=esNr(hit);awbCache[c]=id;return orders.find(x=>x.id===id)||{missing:id}}
 async function aScanAwb(code){
   if(!canEdit('amb')){aSay('Doar vizualizare: nu ai acces la Ambalare.','err');scBeep(false);return}
-  aSay(`Caut AWB-ul ${code}…`);const o=await aFind(code);
-  if(!o){aSay(`AWB ${code} necunoscut — nu e la nicio comandă.`,'err');scBeep(false);return}
+  const cn=awbN(code)||code,raw=cn!==String(code).toUpperCase()?code:'';
+  aSay(`Caut AWB-ul ${cn}…`,'',raw);const o=await aFind(code);
+  if(!o){aSay(`AWB ${cn} necunoscut — nu e la nicio comandă.`,'err',raw);scBeep(false);return}
   if(o.err){aSay(o.err,'err');scBeep(false);return}
   if(o.missing){aSay(`AWB-ul e al comenzii ${o.missing}, care nu e în lista de test a zilei.`,'err');scBeep(false);return}
   const r=RZ(o);if(r&&r.k==='anul'){aSay(`Comanda ${o.nr} (${o.id}) e ANULATĂ — nu se ambalează.`,'err');scBeep(false);return}
