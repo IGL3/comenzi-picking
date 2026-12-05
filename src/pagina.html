@@ -334,7 +334,7 @@ tr.flash,.pcard.flash{outline:3px solid transparent;outline-offset:-3px;animatio
 #esBody{margin-top:12px}#esBody tr.esr{cursor:pointer}#esBody tr.esraw td{background:#fff;padding:0}#esBody pre{margin:0;padding:12px;max-height:420px;overflow:auto;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}#esBody .esmore{margin:10px 0}
 #testBar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:10px;background:#E5A400;color:#1A1C21;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 4px 18px rgba(0,0,0,.45);font-size:14px;white-space:nowrap;max-width:calc(100vw - 16px)}
 #testBar.hidden{display:none}#testBar b{font-weight:900;letter-spacing:.04em}#testBar button{background:#1A1C21;color:#ECE6DA;border:0;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer}
-body.testm{padding-bottom:64px}body.testm .ptitle::after{content:" · TEST";color:#E5A400}@media(max-width:420px){#testBar span{display:none}}
+body.testm{padding-bottom:76px}#testBar i{font-style:normal}body.dlgopen #testBar{display:none!important}@media(max-width:520px){#testBar{bottom:6px;gap:8px;padding:3px 3px 3px 12px;font-size:13px}#testBar .tbl{display:none}#testBar button{padding:5px 14px}body.testm{padding-bottom:56px}}body.testm .ptitle::after{content:" · TEST";color:#E5A400}@media(max-width:420px){#testBar span{display:none}}
 .tcard{background:#ECE6DA;color:#1A1C21;border-radius:14px;padding:18px 22px;max-width:900px}.tcard h3{margin:0 0 8px;font:800 22px/1.2 'Barlow Condensed',sans-serif}.tcard p,.tcard li{font-size:16px;line-height:1.5}.tcard ol{margin:6px 0 10px;padding-left:22px}.tcard .tstat{font-weight:700;color:#0a8fa3}.tcard .muted{color:#6b665c;font-size:14px}.tnote{margin:0 0 12px}
 .subtabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 14px;background:#24272e;border:1px solid #33363e;border-radius:12px;flex-wrap:wrap}
 .subtabs button{background:transparent;border:0;color:#ECE6DA;font:600 16px/1.2 inherit;padding:10px 18px;border-radius:9px;cursor:pointer}
@@ -679,7 +679,7 @@ body.rzopen{overflow:hidden}
 <div class="tpdlg hidden" id="gDlg" role="dialog" aria-modal="true" aria-labelledby="gdT"><div class="tpbox gbox" id="gDlgBox"></div></div>
 <div class="tpdlg hidden" id="fcDlg" role="dialog" aria-modal="true" aria-labelledby="fcT"><div class="tpbox fcbox" id="fcBox"></div></div>
 <div class="tpdlg hidden" id="rDlg" role="dialog" aria-modal="true" aria-labelledby="rzT"><div class="tpbox rzbox" id="rDlgBox"></div></div>
-<div id="testBar" class="hidden" role="status"><b>MOD TEST</b><span>date de test, separate de cele reale</span><button id="testExit">Ieși din test</button></div>
+<div id="testBar" class="hidden" role="status"><b><i class="tbl">MOD </i>TEST</b><span>date de test, separate de cele reale</span><button id="testExit">Ieși<i class="tbl"> din test</i></button></div>
 <header class="band" id="topband" style="padding-top:12px;padding-bottom:0"><div class="wrap">
   <div class="msg" id="msg"></div>
 </div></header>
@@ -2823,6 +2823,9 @@ $('tt-es').onclick=()=>testSub('es');testSub('es');
 for(const b of document.querySelectorAll('#p-test [data-tgo]'))b.onclick=()=>{setTestMode(true);$('t-'+b.dataset.tgo).click()};
 $('testExit').onclick=()=>setTestMode(false);
 document.body.classList.toggle('testm',testMode);$('testBar').classList.toggle('hidden',!testMode);
+/* cât e deschisă o fereastră peste pagină (comanda de la Ambalare, Bucăți multiple etc.), bara de test se ascunde ca să nu acopere butoanele (Zebra) */
+function dlgSync(){document.body.classList.toggle('dlgopen',[...document.querySelectorAll('.tpdlg')].some(d=>!d.classList.contains('hidden')))}
+if(window.MutationObserver){const mo=new MutationObserver(dlgSync);document.querySelectorAll('.tpdlg').forEach(d=>mo.observe(d,{attributes:true,attributeFilter:['class']}))}dlgSync();
 function gestSub(k){gSub=k;for(const x of ['miss','prod','ean']){$('gt-'+x).setAttribute('aria-selected',x===k);$('g-'+x).classList.toggle('hidden',x!==k)}ls.set('gest_sub',k)}
 for(const x of ['miss','prod','ean'])$('gt-'+x).onclick=()=>gestSub(x);
 function gProducts(){const C=catalog(),S=new Set([...C.S,...Object.keys(specDb||{}).filter(k=>specDb[k])]);
