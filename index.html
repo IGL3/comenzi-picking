@@ -505,7 +505,7 @@ body.no-pick #pBody [data-send],body.no-pick #pBody [data-reopen],body.no-pick #
 body.no-pick #pBody .ck input{opacity:.55;pointer-events:none}body.no-pick #pBody .pcard[data-tick],body.no-pick #pBody .q{cursor:default}
 body.no-amb #aBody .ck input,body.no-amb #aAll{opacity:.55;pointer-events:none}
 body.no-ack .anb-b{display:none!important}
-body.no-fbec #fbNew,body.no-fbec #fbBody .bfoot{display:none!important}body.no-fbe #fbBody .pcard{cursor:default}
+body.no-fbec #fbNew,body.no-fbec #fbBody .fbc{display:none!important}body.no-fbe.no-fbec #fbBody [data-fclose]{display:none!important}body.no-fbe #fbBody .pcard{cursor:default}
 /* FBE (decembrie 2026) */
 .fitem{background:#ECE6DA;color:#1A1C21;border:2px solid #cfc6b5;border-radius:14px;padding:14px 16px;margin-bottom:12px;cursor:pointer}
 .fitem:focus-visible{outline:3px solid #00D8F2}.fitem.closed{opacity:.75}
@@ -2260,7 +2260,8 @@ function renderFbeOrd(o){
   const head=`<div class="fsum"><span>Cerut <b>${s.q}</b> buc.</span><span>Cules <b>${s.cq}</b> buc.</span><span>Linii culese <b>${s.c}/${s.n}</b></span>${s.c?`<span class="${dif<0?'neg':dif>0?'pos':''}">Diferență la cele culese <b>${dif>0?'+':''}${dif}</b></span>`:''}${o.c?`<span class="chip">Închisă de ${esc(o.c.n||'—')} · ${fDate(o.c.t)}</span>`:''}</div>`;
   const cards=L.map(l=>fcard(o,l)).join('')||'<div class="empty" style="margin:0">Toate produsele sunt culese.</div>';
   const nc=s.n-s.c;
-  const foot=`<div class="bfoot">${o.c?'<button class="ghost sm" data-freopen="1">Redeschide comanda</button>':`<button class="ghost sm" data-fedit="1">Modifică produsele</button><button class="sm" data-fclose="1" data-left="${nc}">Închide comanda</button>`}<button class="ghost sm" data-fdel="1">Șterge comanda</button><span class="grow"></span><span style="color:var(--mut)">Creată de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
+  // „Închide comanda”: și cei cu picking FBE (fbe); restul doar cei cu „Creare comandă FBE” (fbec, clasa fbc)
+  const foot=`<div class="bfoot">${o.c?'<button class="ghost sm fbc" data-freopen="1">Redeschide comanda</button>':`<button class="sm" data-fclose="1" data-left="${nc}">Închide comanda</button><button class="ghost sm fbc" data-fedit="1">Modifică produsele</button>`}<button class="ghost sm fbc" data-fdel="1">Șterge comanda</button><span class="grow"></span><span style="color:var(--mut)">Creată de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
   $('fbBody').innerHTML=head+`<div class="batch"><div class="pcards">${cards}</div>${foot}</div>`;
   if(fScroll){fScroll=false;const el=$('fbBody').querySelector('.pcard.flash');if(el)try{el.scrollIntoView({block:'center'})}catch(e){}}
 }
@@ -2296,9 +2297,9 @@ $('fbNew').onclick=()=>{if(!canEdit('fbec'))return roMsg();fcOpen(null)};
       if(b.dataset.fqp){fEdV++;renderFbe();return}
       if(b.dataset.fqno){fEd=null;renderFbe();fFocus();return}
       if(b.dataset.fqok){if(!canEdit('fbe'))return roMsg();const k=fEd;fEd=null;fLast=o.id+'|'+k;fLastT=Date.now();fPut(o.id,{p:{[k]:{q:fEdV,n:me(),t:Date.now()}}});fFocus();return}
+      if(b.dataset.fclose){if(!canEdit('fbe')&&!canEdit('fbec'))return roMsg();if(!fArm(b,+b.dataset.left?`Mai sunt ${b.dataset.left} produse neculese. Apasă din nou ca să închizi`:'Apasă din nou ca să închizi comanda'))return;fPut(o.id,{c:{n:me(),t:Date.now()}});return}
       if(!canEdit('fbec'))return roMsg();
       if(b.dataset.fedit){fcOpen(o);return}
-      if(b.dataset.fclose){if(!fArm(b,+b.dataset.left?`Mai sunt ${b.dataset.left} produse neculese. Apasă din nou ca să închizi`:'Apasă din nou ca să închizi comanda'))return;fPut(o.id,{c:{n:me(),t:Date.now()}});return}
       if(b.dataset.freopen){fPut(o.id,{c:null});return}
       if(b.dataset.fdel){if(!fArm(b,'Apasă din nou ca să ștergi comanda'))return;fPut(o.id,{del:1});fCloseOrd();return}
       return}
