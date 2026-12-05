@@ -313,7 +313,7 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 tr.flash,.pcard.flash{outline:3px solid transparent;outline-offset:-3px;animation:flashOrd 3s ease-out}
 /* cantitate culeasă mai mică: aceeași etichetă ca turcoazul de la 2+, dar roșie, cu cifra neagră */
 .qx.qbox{display:inline-block;min-width:2.2ch;text-align:center;font-weight:800;border-radius:6px;padding:1px 7px;background:#ff5a4f;color:#1A1C21;white-space:nowrap}
-.kpis .kpi.ret b{color:#E5A400}
+.kpis .kpi.ret b{color:#E5A400}.kpis .kpi.fbek b{color:#0a8fa3}.kpis .kpi.fbek.zero b{color:#8a8478}
 .kpis .kpi .k{font-size:17px;font-weight:600}
 .rcards{display:grid;gap:12px}.rcard{background:#ECE6DA;color:#1A1C21;border-radius:14px;padding:16px 14px;text-align:center;font-size:18px;line-height:1.35}
 .rcard.redit{outline:3px solid #00D8F2;outline-offset:-3px}.rc-p{font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5a5a62}
@@ -1347,7 +1347,11 @@ function renderDash(){
   // Retururi: la fel în fiecare zi (nu depinde de ziua aleasă)
   const RA=Object.values(rets),RW=RA.filter(r=>!r.s).length;
   const retCard=`<div class="kpi go ret" role="button" tabindex="0" data-go="ret" title="Deschide Retururi"><span class="k">Retururi</span><b>${RW}</b><small>${RA.length?`în așteptare · din ${RA.length} retururi`:'încă niciun retur'}</small></div>`;
-  missCard+=retCard;
+  // Comenzi FBE: cele deschise (neînchise), din toate zilele
+  let fbCard='';try{const FO=Object.values((typeof fbes!=='undefined'&&fbes)||{}).filter(o=>o&&o.id&&!o.del&&!o.c);let fd=0,fp=0,fn=0;for(const o of FO){const st=fStat(o);if(st.done)fd++;else if(st.c)fp++;else fn++}
+    const parts=[fn?`${fn} de pickuit`:'',fp?`${fp} în picking`:'',fd?`${fd} ${fd===1?'pickuită':'pickuite'}`:''].filter(Boolean).join(' · ');
+    fbCard=`<div class="kpi go fbek${FO.length?'':' zero'}" role="button" tabindex="0" data-go="fbe" title="Deschide FBE"><span class="k">Comenzi FBE</span><b>${FO.length}</b><small>${FO.length?parts+' · neînchise':'nicio comandă FBE în lucru'}</small></div>`}catch(e){}
+  missCard+=retCard+fbCard;
   if(!orders.length){$('dBody').innerHTML=`<div class="kpis">${missCard}</div><div class="empty">Ziua asta nu are comenzi. Alege altă zi din bara de sus sau din calendar.</div>`;$('c-dash').textContent='';return}
   const S={...dayStats(orders),miss:missing().length},pc=x=>S.n?Math.round(x/S.n*100):0;
   $('c-dash').textContent=`${S.am}/${S.n} trimise`;
@@ -1942,7 +1946,7 @@ $('fBody').addEventListener('change',e=>{const c=e.target.closest('input[data-fa
   for(const o of x.os){if(c.checked){if(!prog.f[o.nr])f[o.nr]=st}else f[o.nr]=null}
   setProg({f})},true);
 const goDash=e=>{const g=e.target.closest('[data-go]');if(!g)return;if(g.dataset.go==='prob')return goProb();
-  if(g.dataset.go==='danul'){dashSub='anul';renderDash();window.scrollTo({top:0});return}if(g.dataset.go==='dback'){dashSub=null;renderDash();try{syncTitle()}catch(x){}return}if(canSee(g.dataset.go))show(g.dataset.go)};
+  if(g.dataset.go==='danul'){dashSub='anul';renderDash();window.scrollTo({top:0});return}if(g.dataset.go==='dback'){dashSub=null;renderDash();try{syncTitle()}catch(x){}return}if(g.dataset.go==='fbe'&&fOpen){fSetOpen(null);fEd=null;renderFbe()}if(canSee(g.dataset.go))show(g.dataset.go)};
 // „Comenzi cu probleme”: fiecare apăsare duce la următoarea comandă cu lipsă — la Facturare, în calupul ei, dacă e trimis; altfel la Picking
 let probI=-1;
 function goProb(){
@@ -2261,6 +2265,7 @@ function renderFbe(){
   $('fbListV').classList.toggle('hidden',!!ok);$('fbOrdV').classList.toggle('hidden',!ok);
   const tt=ok?`FBE<span class="pday prange"> · ${esc(o.nm||'Comandă')}</span>`:'FBE';
   if($('fbTitle').innerHTML!==tt){$('fbTitle').innerHTML=tt;if(!$('p-fbe').classList.contains('hidden')&&typeof syncTitle==='function')syncTitle()}
+  if(!$('p-dash').classList.contains('hidden'))try{renderDash()}catch(e){}
   if(!ok){renderFbeList(A);return}
   renderFbeOrd(o)}
 function renderFbeList(A){
