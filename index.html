@@ -2336,6 +2336,12 @@ function fcard(o,l){
 const REC_H=['Nr Receptie','Nr linie receptie','Denumire produs','Nume categorie','Brand','Part number key (PNK)','Cod produs','ID oferta','EAN','Nume producator','Adresa producator','Email producator','Nume importator','Adresa importator','Email importator','Certificat de conformitate','Cantitate propusa','Tip Produs','Necesitati receptie','Detalii perisabilitate','Termen valabilitate','Best Before Date','Numar Lot','Lungime','Latime','Inaltime','Greutate','Rejection reason','Warning'];
 const REC_CO='QUASAR COMEX SRL',REC_ADR='B-DUL BUCURESTI 12A, FOCSANI, VRANCEA',REC_EM='madi.tigaeru@quasar-comex.ro';
 let xsP=null;
+// PNK și ID oferta pe SKU, învățate la fiecare import FBE (zi/pnk {tip:'pnk', items:{<sku>:{p,o,t}|null}}; local: localStorage pnk_db) — pentru comenzile vechi și produsele adăugate de mână
+var pnkDb=(()=>{try{return JSON.parse(ls.get('pnk_db')||'{}')||{}}catch(e){return {}}})();
+async function pnkLearn(rows){const it={};for(const x of rows||[]){if(!x||!x.s||!(x.p||x.o))continue;const c=pnkDb[x.s]||{},p=x.p||c.p||'',o=x.o||c.o||'';if(p!==(c.p||'')||o!==(c.o||''))it[x.s]={...(p?{p}:{}),...(o?{o}:{}),t:Date.now()}}
+  const E=Object.entries(it);if(!E.length)return;pnkDb={...pnkDb,...it};
+  if(!store){try{ls.set('pnk_db',JSON.stringify(pnkDb))}catch(e){}return}
+  for(let i=0;i<E.length;i+=400)await merge(store.col('zi').doc('pnk'),{tip:'pnk',items:Object.fromEntries(E.slice(i,i+400))})}
 function xlsxStyle(){ // biblioteca cu stiluri, sub alt nume, ca să nu înlocuiască XLSX-ul folosit în rest
   if(window.XLSXS)return Promise.resolve(window.XLSXS);if(xsP)return xsP;
   xsP=new Promise((ok,no)=>{const prev=window.XLSX,sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js';
@@ -2345,17 +2351,19 @@ function xlsxStyle(){ // biblioteca cu stiluri, sub alt nume, ca să nu înlocui
 async function fRecDl(o){
   const num=v=>/^\d+$/.test(String(v||''))&&String(v).length<16?Number(v):(v||'');
   const sp=(x,k)=>x&&x[k]!=null&&x[k]!==''?+x[k]:'';
-  const rows=[REC_H],red=[];
-  for(const l of o.L||[]){const v=fP(o,fk(l.s)),q=v?(+v.q||0):0,x=specOf(String(l.s));
-    if(!v||q===0)red.push(rows.length);
-    rows.push(['','',l.d||'','','',l.p||'',num(l.s),num(l.o),String(l.e||''),REC_CO,REC_ADR,REC_EM,REC_CO,REC_ADR,REC_EM,1,q,1,'','','','','',sp(x,'L'),sp(x,'W'),sp(x,'H'),sp(x,'g'),'',''])}
+  const rows=[REC_H],mark=[];
+  for(const l of o.L||[]){const v=fP(o,fk(l.s)),q=v?(+v.q||0):0,x=specOf(String(l.s)),cer=+l.q||0,K=pnkDb[String(l.s)]||{};
+    mark.push(!v||q===0?'red':q<cer?'mov':q>cer?'yel':'');
+    rows.push(['','',l.d||'','','',l.p||K.p||'',num(l.s),num(l.o||K.o),String(l.e||''),REC_CO,REC_ADR,REC_EM,REC_CO,REC_ADR,REC_EM,1,q,1,'','','','','',sp(x,'L'),sp(x,'W'),sp(x,'H'),sp(x,'g'),'',''])}
   let X=XLSX,styled=true;try{X=await xlsxStyle()}catch(e){styled=false}
   const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=[8,8,60,12,10,14,12,10,15,18,30,26,18,30,26,10,10,9,10,10,10,10,9,9,9,9,9,14,10].map(w=>({wch:w}));
   // EAN ca text (altfel Excelul îl arată 5,9E+12)
   for(let i=1;i<rows.length;i++){const c=ws[X.utils.encode_cell({r:i,c:8})];if(c){c.t='s';c.z='@'}}
-  if(styled){const RF={fill:{patternType:'solid',fgColor:{rgb:'FFC7CE'}},font:{color:{rgb:'9C0006'},bold:true}};
-    for(let c=0;c<REC_H.length;c++){const h=ws[X.utils.encode_cell({r:0,c})];if(h)h.s={font:{bold:true}};
-      for(const ri of red){const a=X.utils.encode_cell({r:ri,c});if(!ws[a])ws[a]={t:'s',v:''};ws[a].s=RF}}}
+  // roșu = necules/0, mov = cules mai puțin, galben = cules mai mult (tot rândul)
+  const ST={red:['FFC7CE','9C0006'],mov:['E4D3F5','5B2A86'],yel:['FFEB9C','7A5A00']};
+  if(styled){for(let c=0;c<REC_H.length;c++){const h=ws[X.utils.encode_cell({r:0,c})];if(h)h.s={font:{bold:true}};
+      mark.forEach((m,i)=>{if(!m)return;const a=X.utils.encode_cell({r:i+1,c});if(!ws[a])ws[a]={t:'s',v:''};ws[a].s={fill:{patternType:'solid',fgColor:{rgb:ST[m][0]}},font:{color:{rgb:ST[m][1]},bold:true}}})}}
+  const red=mark.filter(m=>m==='red');
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Reception lines');
   const nm=String(o.nm||'FBE').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,'_').slice(0,60),d=new Date();
   await save(`Receptie_FBE_${nm}_${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}.xlsx`,new Uint8Array(X.write(wb,{bookType:'xlsx',type:'array'})));
@@ -2482,7 +2490,7 @@ async function fcImport(f){
       const r=fcParse(wb);if(!r){fcSay('Nu am găsit o foaie cu coloanele „Cod produs” și „De trimis”.','err');return}
       if(!r.L.length){fcSay(`În foaia „${r.sheet}” nu e niciun produs cu „De trimis” mai mare ca 0.`,'err');return}
       const C=catalog();for(const l of r.L)if(!l.d)l.d=C.name(l.s);
-      fDraft.L=r.L;fDraft.all=r.all;if(!$('fcNm').value.trim())$('fcNm').value=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');
+      fDraft.L=r.L;fDraft.all=r.all;pnkLearn(r.all).catch(()=>{});if(!$('fcNm').value.trim())$('fcNm').value=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');
       fcList();fcSay(`Am importat ${r.L.length} produse (${r.L.reduce((a,l)=>a+l.q,0)} buc.) din foaia „${r.sheet}”${r.skip?`; ${r.skip} rânduri cu „De trimis” 0 sau gol au fost sărite`:''}.`,'ok')}
     catch(err){fcSay('Nu pot citi fișierul: '+(err.message||err),'err')}}
 { // tragere și lăsare (drag and drop): fișierul se poate lăsa oriunde peste fereastra „Comandă FBE”
@@ -2786,7 +2794,7 @@ $('impFile').onchange=async e=>{
 };
 
 /* ---------- sincronizare ---------- */
-function goLocal(t){store=null;try{amb=JSON.parse(ls.get('invamb')||'null')}catch(e){amb=null}if(!amb)amb=JSON.parse(JSON.stringify(AMB_SEED));renderAmbInv();try{extra=new Map(JSON.parse(ls.get('locatii_extra')||'[]'))}catch(e){}try{rets=JSON.parse(ls.get('retururi')||'{}')}catch(e){rets={}}renderRet();try{fbes=JSON.parse(ls.get('fbe_db')||'{}')||{}}catch(e){fbes={}}renderFbe();try{specDb=JSON.parse(ls.get('specs_db')||'null')}catch(e){specDb=null}if(!specDb)specDb=specSeedItems();renderGest();autoFixRets();team(t,false);renderAll()}
+function goLocal(t){store=null;try{amb=JSON.parse(ls.get('invamb')||'null')}catch(e){amb=null}if(!amb)amb=JSON.parse(JSON.stringify(AMB_SEED));renderAmbInv();try{extra=new Map(JSON.parse(ls.get('locatii_extra')||'[]'))}catch(e){}try{rets=JSON.parse(ls.get('retururi')||'{}')}catch(e){rets={}}renderRet();try{fbes=JSON.parse(ls.get('fbe_db')||'{}')||{}}catch(e){fbes={}}renderFbe();try{specDb=JSON.parse(ls.get('specs_db')||'null')}catch(e){specDb=null}try{pnkDb=JSON.parse(ls.get('pnk_db')||'{}')||{}}catch(e){pnkDb={}}if(!specDb)specDb=specSeedItems();renderGest();autoFixRets();team(t,false);renderAll()}
 function connect(st,label){
   store=st;team('Se conectează la lista echipei…',false);
   const timer=setTimeout(()=>team('Lista echipei nu răspunde încă. Verifică internetul.',false),10000);
@@ -2806,6 +2814,7 @@ function connect(st,label){
   ambDoc().onSnapshot(d=>{if(!d.exists){if(!ambSeeded){ambSeeded=true;merge(ambDoc(),{tip:'invamb',...JSON.parse(JSON.stringify(AMB_SEED))}).catch(()=>{})}amb=JSON.parse(JSON.stringify(AMB_SEED));renderAmbInv();return}ambLoad(d.data()||{})},()=>{});
   store.col('zi').doc('ean').onSnapshot(d=>{const x=d.exists?d.data():{};eanDb=x.items||{};renderEan();renderLoc()},()=>{});
   store.col('zi').doc('produse').onSnapshot(d=>{const x=d.exists?d.data():{};prodDb=x.items||{};renderLoc();renderGest()},()=>{});
+  store.col('zi').doc('pnk').onSnapshot(d=>{pnkDb=(d.exists&&(d.data()||{}).items)||{}},()=>{});
   let specSeeded=false;store.col('zi').doc('specs').onSnapshot(d=>{if(!d.exists){specDb=specSeedItems();renderGest();if(!specSeeded&&!(d.metadata&&d.metadata.fromCache)){specSeeded=true;merge(store.col('zi').doc('specs'),{tip:'specs',items:specSeedItems()}).catch(()=>{})}return}specDb=(d.data()||{}).items||{};renderGest()},()=>{});
   store.col('zi').doc('faraloc').onSnapshot(d=>{const x=d.exists?d.data():{};farLoc=x.items||{};if(!x.bf&&!bfDone){bfDone=true;backfillMissing()}renderStats();renderMiss()},()=>{});
   store.col('zi').doc('index').onSnapshot(s=>{
