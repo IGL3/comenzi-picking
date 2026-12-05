@@ -281,6 +281,11 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .tpname{max-height:calc(1.35em * 3)}
 .tptxt{font-size:15px;line-height:1.35;margin:8px 0 0}
 /* „Bucăți multiple”: numărul comenzii mare sus, într-un chenar închis */
+.ascan{display:none}body.testm #p-amb .ascan{display:block;margin:6px 0 10px;padding:8px 14px;border-radius:10px;background:#24272e;color:#a9a39a;font-size:15px}
+body.testm #p-amb .ascan.ok{background:#1f5b3a;color:#fff;font-weight:700}body.testm #p-amb .ascan.err{background:#8a1c1c;color:#fff;font-weight:700}
+.aid{font-size:18px;font-weight:700;margin:0 0 10px;color:#3a362f}.alns{display:flex;flex-direction:column;gap:8px;margin:6px 0}.aln{display:flex;gap:12px;align-items:baseline;text-align:left;padding:10px 12px;border-radius:10px;background:#fff;border:2px solid #d6cfc2}
+.aln b{font:800 26px/1 "Barlow Condensed",sans-serif;min-width:64px}.aln .as{font-weight:800;font-size:18px}.aln small{display:block;color:#5c574e;font-size:14px;margin-top:2px}.aln.ok{background:#d9ecdf;border-color:#2f8a55}.aln.ok b{color:#1f6b40}
+.ahint{color:#5c574e;font-size:15px;margin:4px 0}.adone{font:800 30px/1.1 "Barlow Condensed",sans-serif;color:#1f6b40;margin:10px 0}
 .tpord{display:inline-flex;align-items:center;gap:10px;background:#1A1C21;color:#ECE6DA;border-radius:12px;padding:4px 18px 6px;margin:0 0 8px}.tpbox h3.tpwh{margin:0 0 2px}
 .tpord span{font:700 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}.tpord b{font:800 46px/1 "Barlow Condensed",sans-serif;color:#00D8F2}
 @media (max-height:720px){
@@ -748,6 +753,8 @@ body.rzopen{overflow:hidden}
     <h2 class="ptitle">Ambalare</h2>
     <div id="ambDay"></div>
     <div id="aAnul"></div>
+    <div id="aScanMsg" class="ascan" aria-live="polite">Scanează AWB-ul coletului</div>
+    <div class="tpdlg hidden" id="aDlg" role="dialog" aria-modal="true"><div class="tpbox" id="aDlgBox"></div></div>
     <p class="note" style="margin:0 0 12px">Aici apar comenzile bifate „Facturat”. După ce o comandă e ambalată, bifeaz-o „Trimis”.</p>
     <div class="bar"><span class="grow" id="aInfo"></span>
       <label class="ck"><input type="checkbox" id="aHide" checked> Doar ce nu e trimis</label>
@@ -1000,7 +1007,7 @@ function readBook(file){return file.arrayBuffer().then(b=>{const wb=XLSX.read(b,
 function parse(rows){
   const h=(rows[0]||[]).map(norm);
   const at=(n,o=0)=>{let k=-1;for(let i=0;i<h.length;i++)if(h[i]===n&&++k===o)return i;return -1};
-  const C={id:at('id comanda'),canal:at('canal'),prod:at('nume',0),sku:at('sku'),ean:at('ean'),qty:at('cantitate'),client:at('nume',1),firma:at('nume companie'),cf:at('cod fiscal'),deleg:at('nume',2),tel:at('telefon')};
+  const C={id:at('id comanda'),canal:at('canal'),prod:at('nume',0),sku:at('sku'),ean:at('ean'),qty:at('cantitate'),client:at('nume',1),firma:at('nume companie'),cf:at('cod fiscal'),deleg:at('nume',2),tel:at('telefon'),awb:at('awb')};
   const lipsa=['id','sku','qty'].filter(k=>C[k]<0);
   if(lipsa.length)throw new Error('Nu găsesc coloanele: '+lipsa.map(k=>({id:'ID comandă',sku:'SKU',qty:'Cantitate'}[k])).join(', '));
   const g=(r,k)=>C[k]<0?'':clean(r[C[k]]);
@@ -1009,6 +1016,7 @@ function parse(rows){
     const id=g(r,'id');if(!id)continue;
     let o=map.get(id);
     if(!o){o={nr:out.length+1,id,canal:g(r,'canal'),cf:g(r,'cf'),client:g(r,'client'),tel:g(r,'tel'),firma:g(r,'firma'),deleg:g(r,'deleg'),lines:[]};map.set(id,o);out.push(o)}
+    if(!o.awb&&g(r,'awb'))o.awb=g(r,'awb');
     for(const k of ['cf','tel','firma','deleg','client'])if(!o[k])o[k]=g(r,k);
     const sku=g(r,'sku'),qty=Number(String(g(r,'qty')).replace(',','.'))||0,prod=g(r,'prod'),ean=g(r,'ean').replace(/\D/g,'');
     const ex=o.lines.find(l=>l.sku===sku);
@@ -2663,12 +2671,12 @@ function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();esMakeBtn();co
 function esMakeBtn(){const n=esOrders.filter(o=>esPick.has(esId(o))).length,bt=$('esMake');bt.disabled=!n;bt.textContent=`Creează lista de comenzi (${n})`}
 // comanda easySales → rândurile exportului Excel (aceleași coloane pe care le citește parse(): ID comandă, Canal, Nume produs, SKU, Cantitate, Nume client, Nume companie, Cod fiscal, Nume livrare, Telefon, EAN)
 function esPickF(o,keys){for(const k of keys){const v=k.split('.').reduce((a,x)=>a&&a[x],o);if(v!=null&&v!==''&&typeof v!=='object')return String(v).trim()}return ''}
-function esToRows(list){const R=[['ID comandă','Canal','Nume','SKU','Cantitate','Nume','Nume companie','Cod fiscal','Nume','Telefon','EAN']];
+function esToRows(list){const R=[['ID comandă','Canal','Nume','SKU','Cantitate','Nume','Nume companie','Cod fiscal','Nume','Telefon','EAN','AWB']];
   for(const o of list){const B=o.billing_address||{},S=o.shipping_address||{},C=o.customer||{},nm=x=>esPickF(x,['name','full_name','contact_name'])||[x.first_name,x.last_name].filter(Boolean).join(' ');
     const client=nm(B)||nm(C)||nm(S),firma=esPickF(B,['company','company_name','legal_name'])||esPickF(C,['company','company_name']),cf=esPickF(B,['vat_number','vat','fiscal_code','cui','cif','tax_id','registration_number'])||esPickF(C,['vat_number','fiscal_code','cui','cif']);
     const deleg=nm(S)||client,tel=esPickF(S,['phone','phone_number','telephone'])||esPickF(B,['phone','phone_number'])||esPickF(C,['phone','phone_number']);
     for(const x of (Array.isArray(o.products)?o.products:[])){const pd=x.product_data||{};
-      R.push([esNr(o),esPlat(o),x.name||pd.name||'',x.sku||pd.sku||'',String(x.quantity||1),client,firma,cf,deleg,tel,String(pd.ean||x.ean||'')])}}
+      R.push([esNr(o),esPlat(o),x.name||pd.name||'',x.sku||pd.sku||'',String(x.quantity||1),client,firma,cf,deleg,tel,String(pd.ean||x.ean||''),esRow(o).awb||''])}}
   return R}
 async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o)));if(!sel.length)return;const m=$('esMsg');
   if(!canEdit('verif'))return roMsg();
@@ -2708,6 +2716,68 @@ $('esBody').addEventListener('click',e=>{const cb=e.target.closest('input[data-e
   if(cb){e.stopPropagation();if(cb.id==='esAll'){const V=[...document.querySelectorAll('#esBody input[data-essel]')].map(x=>x.dataset.essel);cb.checked?V.forEach(k=>esPick.add(k)):V.forEach(k=>esPick.delete(k))}else{cb.checked?esPick.add(cb.dataset.essel):esPick.delete(cb.dataset.essel)}renderEs();return}
   if(e.target.closest('td.essel'))return;const r=e.target.closest('tr.esr');if(r){const i=+r.dataset.esi;esOpen=esOpen===i?null:i;renderEs()}});
 $('esBody').addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('tr.esr');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
+/* Ambalare: scanare AWB → fereastra comenzii → scanarea produselor → „Ambalată” automat (decembrie 2026, la cererea utilizatorului; doar în modul test).
+   AWB-ul se caută în lista zilei (o.awb, venit din easySales) și, dacă lipsește (AWB generat după crearea listei), la easySales prin intermediar (filtrul awb_id, verificat).
+   Produse cu 2+ bucăți: ca la „Bucăți multiple” de la Picking (Da = toate bucățile liniei). */
+let aCur=null;const awbCache={};
+const awbN=v=>String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+const awbHit=(a,c)=>{a=awbN(a);return !!a&&a.length>=6&&(a===c||(c.startsWith(a)&&c.length-a.length<=6))};
+function ambScanOn(){return testMode&&!$('p-amb').classList.contains('hidden')}
+function aSay(t,cls){const m=$('aScanMsg');m.className='ascan'+(cls?' '+cls:'');m.textContent=t||'Scanează AWB-ul coletului'}
+function aLines(o){return allL(o).map((l,i)=>({k:i+'|'+l.sku,sku:String(l.sku),prod:l.prod||'',ean:l.ean||'',q:pq(o.nr,l)})).filter(x=>x.q>0)}
+async function aFind(code){const c=awbN(code);
+  let o=orders.find(x=>x.awb&&awbHit(x.awb,c));if(o)return o;
+  if(awbCache[c])return orders.find(x=>x.id===awbCache[c])||{missing:awbCache[c]};
+  let j;try{j=await esCall({action:'orders',awb_id:code,per_page:'20'})}catch(e){return {err:e.message||String(e)}}
+  const d=j.data||{},L=Array.isArray(d)?d:(d.data||d.orders||[]);
+  const hit=L.find(x=>[x.awb_id,...(Array.isArray(x.shipments)?x.shipments.map(z=>z&&z.awb_id):[])].some(a=>awbHit(a,c)));
+  if(!hit)return null;const id=esNr(hit);awbCache[c]=id;return orders.find(x=>x.id===id)||{missing:id}}
+async function aScanAwb(code){
+  if(!canEdit('amb')){aSay('Doar vizualizare: nu ai acces la Ambalare.','err');scBeep(false);return}
+  aSay(`Caut AWB-ul ${code}…`);const o=await aFind(code);
+  if(!o){aSay(`AWB ${code} necunoscut — nu e la nicio comandă.`,'err');scBeep(false);return}
+  if(o.err){aSay(o.err,'err');scBeep(false);return}
+  if(o.missing){aSay(`AWB-ul e al comenzii ${o.missing}, care nu e în lista de test a zilei.`,'err');scBeep(false);return}
+  const r=RZ(o);if(r&&r.k==='anul'){aSay(`Comanda ${o.nr} (${o.id}) e ANULATĂ — nu se ambalează.`,'err');scBeep(false);return}
+  if(isA(o)){aSay(`Comanda ${o.nr} (${o.id}) e deja ambalată.`,'err');scBeep(false);return}
+  if(!isF(o)){aSay(`Comanda ${o.nr} (${o.id}) nu e încă facturată.`,'err');scBeep(false);return}
+  aCur={nr:o.nr,sc:{},multi:null,done:false};aSay(`Comanda ${o.nr} · scanează produsele`,'ok');scBeep(true);aRender();$('aDlg').classList.remove('hidden')}
+function aRender(){if(!aCur)return;const o=orders.find(x=>x.nr===aCur.nr);if(!o){aClose();return}const L=aLines(o);
+  let h=`<div class="tpord"><span>Comanda</span><b>${o.nr}</b></div><div class="aid">${esc(o.id)}${o.client?' · '+esc(o.client):''}</div>`;
+  const m=aCur.multi&&L.find(x=>x.k===aCur.multi);
+  if(aCur.done)h+=`<div class="adone">✓ Ambalată</div>`;
+  else if(m){const rest=m.q-(aCur.sc[m.k]||0);h+=`<div class="tpbody"><h3 class="tpwh"><span class="tpwarn">Bucăți multiple</span></h3><div class="tpbig">${rest} buc.</div><div class="tpsku">${esc(m.sku)}</div><div class="tpname">${esc(m.prod)}</div></div><div class="tpbtns"><button class="tpyes" data-ad="da">Da</button><button class="tpnoR" data-ad="nu">Nu</button></div>`}
+  else h+=`<div class="tpbody"><div class="ahint">Scanează produsele din colet.</div><div class="alns">${L.map(x=>{const n=aCur.sc[x.k]||0,ok=n>=x.q;return `<div class="aln${ok?' ok':''}"><b>${n}/${x.q}</b><div><span class="as">${esc(x.sku)}</span><small>${esc(x.prod)}</small></div></div>`}).join('')}</div></div><div class="tpbtns"><button class="tpnoB" data-ad="close">Închide</button></div>`;
+  $('aDlgBox').innerHTML=h}
+function aClose(){aCur=null;$('aDlg').classList.add('hidden')}
+function aCheck(o){const L=aLines(o);if(!L.every(x=>(aCur.sc[x.k]||0)>=x.q))return;
+  aCur.done=true;aRender();tick('a',String(o.nr),true);aSay(`✓ Comanda ${o.nr} (${o.id}) ambalată.`,'ok');scBeep(true);const nr=o.nr;setTimeout(()=>{if(aCur&&aCur.nr===nr)aClose()},1000)}
+function aScanProd(code){const o=orders.find(x=>x.nr===aCur.nr);if(!o||aCur.done)return;const L=aLines(o);
+  const C=[code];if(/^\d{12}$/.test(code))C.push('0'+code);if(/^0\d{12}$/.test(code))C.push(code.slice(1));
+  let sku=null;const byE=L.find(x=>x.ean&&C.includes(String(x.ean)));if(byE)sku=byE.sku;
+  if(!sku)for(const x of C){const e=eanDb[x];if(e&&e.s){sku=String(e.s);break}}
+  if(!sku&&L.some(x=>x.sku===code))sku=code;
+  const cand=L.filter(x=>x.sku===sku);
+  if(!cand.length){aSay(`${sku||code} nu e în comanda ${o.nr}.`,'err');scBeep(false);return}
+  const l=cand.find(x=>(aCur.sc[x.k]||0)<x.q);
+  if(!l){aSay(`${sku}: toate bucățile sunt deja scanate (bucată în plus?).`,'err');scBeep(false);return}
+  const rest=l.q-(aCur.sc[l.k]||0);
+  if(rest>=2){aCur.multi=l.k;aRender();scBeep(true);return}
+  aCur.sc[l.k]=(aCur.sc[l.k]||0)+1;scBeep(true);aRender();aCheck(o)}
+$('aDlg').addEventListener('click',e=>{const b=e.target.closest('button[data-ad]');if(!b||!aCur)return;const o=orders.find(x=>x.nr===aCur.nr);
+  if(b.dataset.ad==='close'){aClose();aSay('');return}
+  if(b.dataset.ad==='nu'){aCur.multi=null;aRender();return}
+  if(b.dataset.ad==='da'&&aCur.multi){const l=aLines(o).find(x=>x.k===aCur.multi);if(l)aCur.sc[l.k]=l.q;aCur.multi=null;aRender();aCheck(o)}});
+{ // scanarea la Ambalare: fără câmp vizibil (ca la Picking); Enter de la scaner, sau un cod numeric complet după o pauză
+  let buf='',last=0,BT=0;const go=v=>{v=String(v||'').trim();if(!v)return;aCur?aScanProd(v.replace(/\s+/g,'')):aScanAwb(v.replace(/\s+/g,''))};
+  document.addEventListener('keydown',e=>{if(!ambScanOn())return;
+    if(aCur&&aCur.multi){if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}else if(e.key==='Escape'){aCur.multi=null;aRender()}return}
+    if(aCur&&e.key==='Escape'){aClose();aSay('');return}
+    if(isTextField(document.activeElement))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Enter'){if(buf&&Date.now()-last<600){e.preventDefault();e.stopPropagation();const v=buf;buf='';clearTimeout(BT);go(v)}buf='';return}
+    if(e.key&&e.key.length===1){if(Date.now()-last>300)buf='';buf+=e.key;last=Date.now();clearTimeout(BT);
+      BT=setTimeout(()=>{if(/^\d{8,20}$/.test(buf)){const v=buf;buf='';go(v)}},450)}});
+}
 function testSub(k){$('tt-es').setAttribute('aria-selected','true');$('ts-es').classList.remove('hidden')}
 $('tt-es').onclick=()=>testSub('es');testSub('es');
 // Lista comenzi / Picking / Ambalare (test) = aceleași secțiuni, în modul test
