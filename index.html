@@ -322,6 +322,8 @@ tr.flash,.pcard.flash{outline:3px solid transparent;outline-offset:-3px;animatio
 .rc-d{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin:8px 0 4px;font-size:17px;color:#4a4a52}.rc-d b{color:#1A1C21;font-variant-numeric:tabular-nums}
 .rc-m{font-size:18px;margin-top:4px}.rc-s{margin-top:6px;font-size:17px}.rc-s .rwait{font-size:15px;padding:3px 12px}.rc-o{margin-top:6px;font-size:16px;color:#4a4a52;font-style:italic}
 .rc-b{display:flex;justify-content:center;gap:10px;margin-top:12px}.rc-b button{font-size:17px;padding:10px 18px}.rcard b.rbad{color:#c0261c;text-decoration:underline dotted}
+.esrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:8px 0}.esrow label:not(.ck){display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.esrow input:not([type=checkbox]),.esrow select{min-height:40px}#esUrl{width:min(560px,80vw)}#esKey{width:240px}.tcard+.tcard{margin-top:12px}.tcard button{background:#1A1C21!important;color:#ECE6DA!important;border:0!important;border-radius:10px;padding:10px 18px;font-weight:700;min-height:42px;cursor:pointer}.tcard .ck{color:#1A1C21!important;font-weight:600;min-height:42px;display:inline-flex;align-items:center;gap:8px}.tcard .msg:empty{display:none}.tcard .msg.ok{color:#0a7d55!important;font-weight:600}.tcard .msg.err{color:#b3261e!important;font-weight:600}.tcard .msg{color:#4a463e}
+#esBody{margin-top:12px}#esBody tr.esr{cursor:pointer}#esBody tr.esraw td{background:#fff;padding:0}#esBody pre{margin:0;padding:12px;max-height:420px;overflow:auto;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}#esBody .esmore{margin:10px 0}
 .tcard{background:#ECE6DA;color:#1A1C21;border-radius:14px;padding:18px 22px;max-width:900px}.tcard h3{margin:0 0 8px;font:800 22px/1.2 'Barlow Condensed',sans-serif}.tcard p,.tcard li{font-size:16px;line-height:1.5}.tcard ol{margin:6px 0 10px;padding-left:22px}.tcard .tstat{font-weight:700;color:#0a8fa3}.tcard .muted{color:#6b665c;font-size:14px}.tnote{margin:0 0 12px}
 .subtabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 14px;background:#24272e;border:1px solid #33363e;border-radius:12px;flex-wrap:wrap}
 .subtabs button{background:transparent;border:0;color:#ECE6DA;font:600 16px/1.2 inherit;padding:10px 18px;border-radius:9px;cursor:pointer}
@@ -758,11 +760,27 @@ body.rzopen{overflow:hidden}
       <button role="tab" id="tt-ver" data-tsub="ver" aria-selected="false">Lista comenzi (test)</button>
       <button role="tab" id="tt-pick" data-tsub="pick" aria-selected="false">Picking (test)</button>
     </div>
-    <div id="ts-es"><div class="tcard"><h3>easySales API</h3>
-      <p>Aici vom citi comenzile din easySales prin API — doar citire, nimic nu se modifică în easySales.</p>
-      <ol><li>documentația API și cheia (token-ul) de la easySales;</li><li>intermediarul în Google Apps Script, cu token-ul pus în setările scriptului (nu în aplicație și nu pe GitHub);</li><li>citirea comenzilor pe o perioadă aleasă: număr, platformă, dată, status, client, produse, AWB și datele brute.</li></ol>
-      <p class="tstat">În așteptare: documentația API și cheia.</p>
-      <p class="muted">Merge doar pe GitHub (igl3.github.io); în pagina Claude conexiunile către alte site-uri sunt blocate.</p></div></div>
+    <div id="ts-es">
+      <div class="tcard escfg"><h3>easySales API · legătura</h3>
+        <p class="muted">Doar citire: intermediarul din Google Apps Script poate doar să citească comenzi, nu modifică nimic în easySales. Adresa și cheia de test rămân doar pe acest dispozitiv. Merge doar pe GitHub (igl3.github.io).</p>
+        <div class="esrow"><label>Adresa intermediarului<input id="esUrl" autocomplete="off" spellcheck="false"></label>
+          <label>Cheia de test<input id="esKey" type="password" autocomplete="off" spellcheck="false" placeholder="TEST_KEY din Apps Script"></label>
+          <button id="esSave">Salvează și verifică</button></div>
+        <div class="msg" id="esCfgMsg"></div>
+      </div>
+      <div class="tcard esq"><h3>Citește comenzile</h3>
+        <div class="esrow">
+          <label>Data comenzii de la<input id="esFrom" type="date"></label>
+          <label>până la<input id="esTo" type="date"></label>
+          <label>Status<select id="esSt"><option value="">toate</option><option value="1">Nouă</option><option value="2">Primită</option><option value="4">În procesare</option><option value="3">Finalizată</option><option value="0">Anulată</option><option value="5">Incompletă</option><option value="6">Returnată</option></select></label>
+          <label>Nr. comandă<input id="esNr" autocomplete="off" placeholder="opțional"></label>
+          <label class="ck"><input type="checkbox" id="esAwb"> Doar cu AWB</label>
+          <button id="esGo">Citește comenzile</button>
+        </div>
+        <div class="msg" id="esMsg"></div>
+      </div>
+      <div id="esBody"></div>
+    </div>
     <div id="ts-ver" class="hidden"><div class="tcard"><h3>Lista comenzi (test)</h3><p>Comenzile citite din easySales, afișate ca în Lista comenzi. Se completează după ce merge conexiunea cu easySales.</p></div></div>
     <div id="ts-pick" class="hidden"><div class="tcard"><h3>Picking (test)</h3><p>Calupuri făcute din comenzile de test, cu bifare și scanare, ca să încercăm pe Zebra fără să atingem picking-ul real. Urmează după Lista comenzi (test).</p></div></div>
   </section>
@@ -2580,6 +2598,42 @@ async function specPut(items){ // items: {sku:{...}|null}
   // câte 400 de produse pe scriere (limita de mărime a unui document rămâne departe)
   const E=Object.entries(items);for(let i=0;i<E.length;i+=400)await merge(store.col('zi').doc('specs'),{tip:'specs',items:Object.fromEntries(E.slice(i,i+400))})}
 /* Teste (decembrie 2026, doar administratorii): sub-taburi easySales API / Lista comenzi (test) / Picking (test); localStorage test_sub */
+/* easySales API (Teste, decembrie 2026): citire comenzi prin intermediarul Apps Script (apps-script/easysales-proxy.gs, doar citire).
+   Adresa și cheia de test stau doar în localStorage (es_proxy, es_key); nimic nu se salvează în baza de date. */
+const ES_PROXY='https://script.google.com/macros/s/AKfycbxmdNZa7kvS8KpfXgTbVao31VtavPB53VWWcbkrRElutL0hvA5pEaW3MbHn6WFllA/exec';
+const ES_ST={0:'Anulată',1:'Nouă',2:'Primită',3:'Finalizată',4:'În procesare',5:'Incompletă',6:'Returnată'};
+let esOrders=[],esPage=0,esMore=false,esOpen=null,esBusy=false;
+const esCfg=()=>({u:(ls.get('es_proxy')||ES_PROXY).trim(),k:(ls.get('es_key')||'').trim()});
+async function esCall(params){const {u,k}=esCfg();if(!k)throw new Error('Pune întâi cheia de test.');
+  if(window.claude)throw new Error('În pagina Claude conexiunile către alte site-uri sunt blocate — deschide aplicația de pe GitHub (igl3.github.io).');
+  const q=new URLSearchParams({key:k,...params});let r;
+  try{r=await fetch(u+(u.includes('?')?'&':'?')+q.toString(),{redirect:'follow'})}catch(e){throw new Error('Nu ajung la intermediar (internet sau adresă greșită).')}
+  let j;try{j=await r.json()}catch(e){throw new Error('Intermediarul n-a răspuns cu date (verifică adresa /exec și publicarea ca Web app, acces „Anyone”).')}
+  if(!j.ok)throw new Error(j.error||('easySales a răspuns cu codul '+j.status+(j.data&&j.data.message?': '+j.data.message:'')));return j}
+const esTxt=v=>v==null?'':typeof v==='object'?(v.name||v.title||v.display_name||v.code||v.id||''):String(v);
+function esRow(o){const P=Array.isArray(o.products)?o.products:[],S=Array.isArray(o.shipments)?o.shipments:[],I=Array.isArray(o.invoices)?o.invoices:[];
+  const awb=o.awb_id||(S.find(x=>x&&x.awb_id)||{}).awb_id||'',inv=I.length?I.map(x=>[x.series,x.number].filter(Boolean).join(' ')).filter(Boolean).join(', '):[o.invoice_series,o.invoice_nr].filter(Boolean).join(' ');
+  const c=o.customer||{};return {id:o.id,nr:o.order_display_id||o.internal_id||o.id,pl:esTxt(o.marketplace)||esTxt(o.website),dt:String(o.order_date||o.created_at||'').replace('T',' ').slice(0,16),
+    st:ES_ST[o.status]!=null?ES_ST[o.status]:esTxt(o.status),cl:esTxt(c.name)||[c.first_name,c.last_name].filter(Boolean).join(' '),pr:P.map(x=>`${x.quantity||1} × ${x.sku||(x.product_data||{}).sku||'?'}`),awb,inv}}
+function renderEs(){const b=$('esBody');if(!b)return;if(!esOrders.length){b.innerHTML='';return}
+  b.innerHTML=`<div class="batch"><div class="scroll"><table class="stack"><thead><tr><th>Nr. comandă</th><th>Platformă</th><th>Data</th><th>Status</th><th>Client</th><th>Produse</th><th>AWB</th><th>Factură</th></tr></thead><tbody>${esOrders.map((o,i)=>{const x=esRow(o);
+    return `<tr class="esr" data-esi="${i}" tabindex="0" title="Apasă ca să vezi datele brute"><td><b>${esc(x.nr)}</b></td><td>${esc(x.pl)}</td><td>${esc(x.dt)}</td><td>${esc(x.st)}</td><td>${esc(x.cl)}</td><td>${x.pr.map(esc).join('<br>')||'—'}</td><td>${x.awb?esc(x.awb):'<span class="muted">—</span>'}</td><td>${x.inv?esc(x.inv):'<span class="muted">—</span>'}</td></tr>`+
+      (esOpen===i?`<tr class="esraw"><td colspan="8"><pre>${esc(JSON.stringify(o,null,2))}</pre></td></tr>`:'')}).join('')}</tbody></table></div></div>${esMore?'<button class="ghost esmore" id="esNext">Încă o pagină (100)</button>':''}`}
+async function esLoad(next){if(esBusy)return;esBusy=true;const m=$('esMsg');
+  try{if(!next){esOrders=[];esPage=0;esOpen=null}const pg=esPage+1;say(m,`Citesc pagina ${pg}…`,'');
+    const f={action:'orders',per_page:'100',page:String(pg)},from=$('esFrom').value,to=$('esTo').value,st=$('esSt').value,nr=$('esNr').value.trim();
+    if(from)f.after=from+' 00:00:00';if(to)f.before=to+' 23:59:59';if(st!=='')f.status=st;if(nr)f.order_display_id=nr;if($('esAwb').checked)f.has_awb='1';
+    const j=await esCall(f),d=j.data||{},L=Array.isArray(d)?d:(d.data||d.orders||d.items||[]);
+    esOrders=esOrders.concat(L);esPage=pg;const meta=d.meta||d.pagination||{},last=meta.last_page||meta.total_pages||null;
+    esMore=last?pg<last:L.length===100;const tot=meta.total!=null?meta.total:null;
+    say(m,`${esOrders.length} comenzi citite${tot!=null?` din ${tot}`:''}${esMore?' · mai sunt pagini':''}. Apasă pe o comandă ca să vezi datele brute.`,'ok');renderEs()}
+  catch(e){say(m,e.message||String(e),'err')}finally{esBusy=false}}
+{const c=esCfg();$('esUrl').value=c.u;$('esKey').value=c.k;const d=new Date(),y=new Date(Date.now()-864e5),f=x=>x.toISOString().slice(0,10);$('esFrom').value=f(y);$('esTo').value=f(d)}
+$('esSave').onclick=async()=>{ls.set('es_proxy',$('esUrl').value.trim()===ES_PROXY?null:$('esUrl').value.trim());ls.set('es_key',$('esKey').value.trim()||null);const m=$('esCfgMsg');
+  try{say(m,'Verific legătura…','');await esCall({action:'ping'});say(m,'Legătura merge: intermediarul a acceptat cheia.','ok')}catch(e){say(m,e.message||String(e),'err')}};
+$('esGo').onclick=()=>esLoad(false);
+$('esBody').addEventListener('click',e=>{if(e.target.closest('#esNext')){esLoad(true);return}const r=e.target.closest('tr.esr');if(r){const i=+r.dataset.esi;esOpen=esOpen===i?null:i;renderEs()}});
+$('esBody').addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('tr.esr');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
 function testSub(k){for(const x of ['es','ver','pick']){$('tt-'+x).setAttribute('aria-selected',x===k);$('ts-'+x).classList.toggle('hidden',x!==k)}ls.set('test_sub',k)}
 for(const x of ['es','ver','pick'])$('tt-'+x).onclick=()=>testSub(x);
 testSub(['es','ver','pick'].includes(ls.get('test_sub'))?ls.get('test_sub'):'es');
