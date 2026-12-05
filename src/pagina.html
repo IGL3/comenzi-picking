@@ -2223,8 +2223,10 @@ const fAll=()=>Object.values(fbes).filter(o=>o&&o.id&&!o.del);
 function fStat(o){let n=0,c=0,q=0,cq=0,dq=0;for(const l of o.L||[]){n++;q+=+l.q||0;const v=fP(o,fk(l.s));if(v){c++;cq+=+v.q||0;dq+=(+v.q||0)-(+l.q||0)}}return {n,c,q,cq,dq,done:!!n&&c===n}} // dq = diferența pe liniile culese
 function fLines(o){const lc=(x,y)=>String(y).localeCompare(String(x),'ro',{numeric:true});
   const L=(o.L||[]).map(l=>({...l,k:fk(l.s),loc:loc(String(l.s))}));
-  // întâi după denumire, apoi după locație (ca la Picking: rândul și alveola descrescător; fără locație la final)
-  L.sort((a,b)=>String(a.d||'').localeCompare(String(b.d||''),'ro',{sensitivity:'base',numeric:true})||(a.loc?0:1)-(b.loc?0:1)||(a.loc&&b.loc?lc(a.loc.c,b.loc.c)||lc(a.loc.a,b.loc.a):0)||String(a.s).localeCompare(String(b.s),'ro',{numeric:true}));
+  // pe tipuri (primul cuvânt din denumire, alfabetic); în fiecare tip întâi cele cu locație, apoi cele fără locație;
+  // în fiecare grupă după denumire, apoi după locație (ca la Picking: rândul și alveola descrescător) — la cererea utilizatorului
+  const cmp=(x,y)=>String(x||'').localeCompare(String(y||''),'ro',{sensitivity:'base',numeric:true}),tip=l=>(String(l.d||'').trim().split(/\s+/)[0]||'').replace(/[,.;:]+$/,'');
+  L.sort((a,b)=>cmp(tip(a),tip(b))||(a.loc?0:1)-(b.loc?0:1)||cmp(a.d,b.d)||(a.loc&&b.loc?lc(a.loc.c,b.loc.c)||lc(a.loc.a,b.loc.a):0)||String(a.s).localeCompare(String(b.s),'ro',{numeric:true}));
   return L}
 async function fPut(id,obj){
   const o=fbes[id]||{},n={...o,...obj};if(obj.p)n.p={...(o.p||{}),...obj.p};fbes[id]=n;renderFbe();
