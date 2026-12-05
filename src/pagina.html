@@ -224,7 +224,7 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .hn,.hlogo{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .hlogo .hring{transition:stroke-width .18s}
 /* sigla din centru (doar desktop): la apăsare se rotește până se reîncarcă pagina */
-.hlogo .hlimg{transform-box:fill-box;transform-origin:50% 50%}.hlogo.spin .hlimg{animation:hspin .7s linear infinite}@keyframes hspin{to{transform:rotate(360deg)}}@media (hover:hover){.hlogo:hover .hring,.hlogo:focus-visible .hring{stroke-width:5;filter:url(#hglow2)}}
+.hlogo .hlimg{transform-box:fill-box;transform-origin:50% 50%}.hlogo.spin .hlimg{animation:hspin .9s cubic-bezier(.45,0,.25,1) forwards}@keyframes hspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@media (hover:hover){.hlogo:hover .hring,.hlogo:focus-visible .hring{stroke-width:5;filter:url(#hglow2)}}
 .hn .hl{stroke:#00D8F2;stroke-opacity:.45;stroke-width:1.6;transition:stroke-opacity .18s,stroke-width .18s}
 .hn .hr{fill:none;stroke:#00D8F2;stroke-width:0;transition:stroke-width .18s}
 .hn .hc{fill:#ECE6DA;transition:fill .18s}
@@ -2169,7 +2169,7 @@ $('mOut').onclick=()=>{const b=$('logout');if(b)b.click()}; // Acasă pe telefon
   const reload0=()=>{try{ls.set('sectiune','home');location.reload()}catch(e){}}; // sigla din centru = refresh (rămâne pe Acasă)
   let spun=false;const reload=()=>{const g=$('homeArt').querySelector('.hlogo');
     // pe calculator sigla face o rotație (0,7 s), apoi se reîncarcă pagina; se rotește până apare pagina nouă
-    if(g&&g.querySelector('.hlimg')&&window.matchMedia('(min-width:861px)').matches){if(spun)return;spun=true;g.classList.add('spin');setTimeout(reload0,700)}else reload0()};
+    if(g&&g.querySelector('.hlimg')&&window.matchMedia('(min-width:861px)').matches){if(spun)return;spun=true;const im=g.querySelector('.hlimg');let done=false;const go=()=>{if(done)return;done=true;reload0()};im.addEventListener('animationend',go,{once:true});g.classList.add('spin');setTimeout(go,1200)/* o tură lină, oprită exact în poziția normală; refresh-ul abia după oprire */}else reload0()};
   $('homeArt').addEventListener('click',e=>{if(e.target.closest('.hlogo')){reload();return}const n=e.target.closest('[data-go]');if(n){try{n.blur()}catch(x){}go(n.dataset.go)}});
   $('homeArt').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.hlogo')){e.preventDefault();reload();return}const n=e.target.closest&&e.target.closest('[data-go]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(n.dataset.go)}});
 }
