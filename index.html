@@ -322,8 +322,11 @@ tr.flash,.pcard.flash{outline:3px solid transparent;outline-offset:-3px;animatio
 .rc-d{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin:8px 0 4px;font-size:17px;color:#4a4a52}.rc-d b{color:#1A1C21;font-variant-numeric:tabular-nums}
 .rc-m{font-size:18px;margin-top:4px}.rc-s{margin-top:6px;font-size:17px}.rc-s .rwait{font-size:15px;padding:3px 12px}.rc-o{margin-top:6px;font-size:16px;color:#4a4a52;font-style:italic}
 .rc-b{display:flex;justify-content:center;gap:10px;margin-top:12px}.rc-b button{font-size:17px;padding:10px 18px}.rcard b.rbad{color:#c0261c;text-decoration:underline dotted}
-.esrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:8px 0}.esrow label:not(.ck){display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.esrow input:not([type=checkbox]),.esrow select{min-height:40px}#esUrl{width:min(560px,80vw)}#esKey{width:240px}.tcard+.tcard{margin-top:12px}.espl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}.espl:empty{display:none}.espl>b{font-size:14px}.espl .ck{min-height:36px!important}.espl small{color:#6b665c;font-weight:600}.tcard .espl button{min-height:34px;padding:6px 12px;font-size:14px;background:transparent!important;color:#1A1C21!important;border:2px solid #1A1C21!important}.tcard button{background:#1A1C21!important;color:#ECE6DA!important;border:0!important;border-radius:10px;padding:10px 18px;font-weight:700;min-height:42px;cursor:pointer}.tcard .ck{color:#1A1C21!important;font-weight:600;min-height:42px;display:inline-flex;align-items:center;gap:8px}.tcard .msg:empty{display:none}.tcard .msg.ok{color:#0a7d55!important;font-weight:600}.tcard .msg.err{color:#b3261e!important;font-weight:600}.tcard .msg{color:#4a463e}
+.esrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:8px 0}.esrow label:not(.ck){display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.esrow input:not([type=checkbox]),.esrow select{min-height:40px}#esUrl{width:min(560px,80vw)}#esKey{width:240px}.tcard+.tcard{margin-top:12px}.tcard button:disabled{opacity:.4;cursor:default}#esBody td.essel,#esBody th.essel{width:44px;text-align:center}#esBody td.essel input,#esBody th.essel input{width:22px;height:22px;cursor:pointer}#esBody tr.essl td{background:#d9ecdf}#esBody .inl{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:#0a8fa3;color:#fff;font-size:12px;font-weight:700}.espl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}.espl:empty{display:none}.espl>b{font-size:14px}.espl .ck{min-height:36px!important}.espl small{color:#6b665c;font-weight:600}.tcard .espl button{min-height:34px;padding:6px 12px;font-size:14px;background:transparent!important;color:#1A1C21!important;border:2px solid #1A1C21!important}.tcard button{background:#1A1C21!important;color:#ECE6DA!important;border:0!important;border-radius:10px;padding:10px 18px;font-weight:700;min-height:42px;cursor:pointer}.tcard .ck{color:#1A1C21!important;font-weight:600;min-height:42px;display:inline-flex;align-items:center;gap:8px}.tcard .msg:empty{display:none}.tcard .msg.ok{color:#0a7d55!important;font-weight:600}.tcard .msg.err{color:#b3261e!important;font-weight:600}.tcard .msg{color:#4a463e}
 #esBody{margin-top:12px}#esBody tr.esr{cursor:pointer}#esBody tr.esraw td{background:#fff;padding:0}#esBody pre{margin:0;padding:12px;max-height:420px;overflow:auto;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}#esBody .esmore{margin:10px 0}
+#testBar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:10px;background:#E5A400;color:#1A1C21;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 4px 18px rgba(0,0,0,.45);font-size:14px;white-space:nowrap;max-width:calc(100vw - 16px)}
+#testBar.hidden{display:none}#testBar b{font-weight:900;letter-spacing:.04em}#testBar button{background:#1A1C21;color:#ECE6DA;border:0;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer}
+body.testm{padding-bottom:64px}body.testm .ptitle::after{content:" · TEST";color:#E5A400}@media(max-width:420px){#testBar span{display:none}}
 .tcard{background:#ECE6DA;color:#1A1C21;border-radius:14px;padding:18px 22px;max-width:900px}.tcard h3{margin:0 0 8px;font:800 22px/1.2 'Barlow Condensed',sans-serif}.tcard p,.tcard li{font-size:16px;line-height:1.5}.tcard ol{margin:6px 0 10px;padding-left:22px}.tcard .tstat{font-weight:700;color:#0a8fa3}.tcard .muted{color:#6b665c;font-size:14px}.tnote{margin:0 0 12px}
 .subtabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 14px;background:#24272e;border:1px solid #33363e;border-radius:12px;flex-wrap:wrap}
 .subtabs button{background:transparent;border:0;color:#ECE6DA;font:600 16px/1.2 inherit;padding:10px 18px;border-radius:9px;cursor:pointer}
@@ -668,6 +671,7 @@ body.rzopen{overflow:hidden}
 <div class="tpdlg hidden" id="gDlg" role="dialog" aria-modal="true" aria-labelledby="gdT"><div class="tpbox gbox" id="gDlgBox"></div></div>
 <div class="tpdlg hidden" id="fcDlg" role="dialog" aria-modal="true" aria-labelledby="fcT"><div class="tpbox fcbox" id="fcBox"></div></div>
 <div class="tpdlg hidden" id="rDlg" role="dialog" aria-modal="true" aria-labelledby="rzT"><div class="tpbox rzbox" id="rDlgBox"></div></div>
+<div id="testBar" class="hidden" role="status"><b>MOD TEST</b><span>date de test, separate de cele reale</span><button id="testExit">Ieși din test</button></div>
 <header class="band" id="topband" style="padding-top:12px;padding-bottom:0"><div class="wrap">
   <div class="msg" id="msg"></div>
 </div></header>
@@ -757,8 +761,9 @@ body.rzopen{overflow:hidden}
     <p class="note tnote">Doar administratorii văd această secțiune. Aici încercăm funcții noi; datele de test sunt separate de cele reale (listele zilei, bifele, facturarea și Dashboard-ul nu sunt atinse).</p>
     <div class="subtabs" role="tablist" aria-label="Teste">
       <button role="tab" id="tt-es" data-tsub="es" aria-selected="true">easySales API</button>
-      <button role="tab" id="tt-ver" data-tsub="ver" aria-selected="false">Lista comenzi (test)</button>
-      <button role="tab" id="tt-pick" data-tsub="pick" aria-selected="false">Picking (test)</button>
+      <button role="tab" id="tt-ver" data-tgo="verif" aria-selected="false">Lista comenzi (test)</button>
+      <button role="tab" id="tt-pick" data-tgo="pick" aria-selected="false">Picking (test)</button>
+      <button role="tab" id="tt-amb" data-tgo="amb" aria-selected="false">Ambalare (test)</button>
     </div>
     <div id="ts-es">
       <div class="tcard escfg"><h3>easySales API · legătura</h3>
@@ -776,14 +781,12 @@ body.rzopen{overflow:hidden}
           <label class="ck"><input type="checkbox" id="esAwb"> Doar cu AWB</label>
         </div>
         <div class="espl" id="esSt"></div>
-        <div class="esrow"><button id="esGo">Citește comenzile</button></div>
+        <div class="esrow"><button id="esGo">Citește comenzile</button><button id="esMake" disabled>Creează lista de comenzi (0)</button></div>
         <div class="msg" id="esMsg"></div>
         <div id="esPl" class="espl"></div>
       </div>
       <div id="esBody"></div>
     </div>
-    <div id="ts-ver" class="hidden"><div class="tcard"><h3>Lista comenzi (test)</h3><p>Comenzile citite din easySales, afișate ca în Lista comenzi. Se completează după ce merge conexiunea cu easySales.</p></div></div>
-    <div id="ts-pick" class="hidden"><div class="tcard"><h3>Picking (test)</h3><p>Calupuri făcute din comenzile de test, cu bifare și scanare, ca să încercăm pe Zebra fără să atingem picking-ul real. Urmează după Lista comenzi (test).</p></div></div>
   </section>
 
   <section id="p-setari" class="hidden">
@@ -975,6 +978,11 @@ const dshort=k=>k.split('-').reverse().join('.');
 const LUNI=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
 const ZILE=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'];
 let curDay=dkey(new Date()),dayIdx={},localDays={},dayOff=null,calMonth=null;
+/* Mod test (decembrie 2026, la cererea utilizatorului, doar administratori): Lista comenzi / Picking / Ambalare / Dashboard lucrează pe liste separate.
+   Ziua din interfață rămâne aceeași; în baza de date documentele zilei au cheia „T<zi>” (m_T…, p_T…_i, câmpul day = „T…”) și calendarul are indexul lui (`index_t`).
+   Pornit doar pe dispozitivul curent, până la închiderea tabului (sessionStorage test_mode). */
+let testMode=(()=>{try{return sessionStorage.getItem('test_mode')==='1'}catch(e){return false}})(),idxOff=null,snapDay=null;
+const SD=d=>testMode&&d&&d[0]!=='T'?'T'+d:d, IDX=()=>testMode?'index_t':'index';
 // la refresh rămâne deschis calupul din aceeași zi
 try{const v=sessionStorage.getItem('pick_open');if(v){const i=v.indexOf('|');openBDay=v.slice(0,i);openB=v.slice(i+1)}}catch(e){}
 
@@ -1010,11 +1018,11 @@ function parse(rows){
   out.forEach((o,i)=>o.nr=i+1);
   return out;
 }
-async function load(file){
+async function load(file,rows,rname){
   try{
-    const list=parse(await readBook(file));
+    const list=parse(rows||await readBook(file));
     if(!list.length)throw new Error('Fișierul nu conține comenzi.');
-    const name=file.name.replace(/\.[^.]+$/,'');
+    const name=rname||file.name.replace(/\.[^.]+$/,'');
     say($('msg'),'','');
     if(orders.length){
       const ids=new Set(orders.map(o=>o.id)),nou=list.filter(o=>!ids.has(o.id)).length,dup=list.length-nou,last=maxNr();
@@ -1029,11 +1037,11 @@ async function load(file){
 const maxNr=()=>orders.reduce((m,o)=>Math.max(m,o.nr),0);
 const tranches=()=>meta?.tranches?.length?meta.tranches:(orders.length?[{from:1,to:maxNr(),at:meta?.at,by:meta?.by,file:meta?.file}]:[]);
 async function writeList(list,m,old){
-  const zi=store.col('zi'),day=m.day,CH=150,parts=Math.ceil(list.length/CH),rev=Date.now().toString(36);
+  const zi=store.col('zi'),uday=m.day&&m.day[0]==='T'?m.day.slice(1):m.day,day=SD(uday),CH=150,parts=Math.ceil(list.length/CH),rev=Date.now().toString(36);
   for(let i=0;i<parts;i++)await zi.doc(`p_${day}_${i}`).set({day,listId:m.listId,rev,i,orders:list.slice(i*CH,(i+1)*CH)});
   await zi.doc('m_'+day).set({...m,day,n:list.length,parts,rev});
   if(old)for(let i=parts;i<(old.parts||0);i++)await zi.doc(`p_${day}_${i}`).delete().catch(()=>{});
-  await merge(zi.doc('index'),{days:{[day]:{n:list.length,tr:(m.tranches||[]).length}}}).catch(()=>{});
+  await merge(zi.doc(IDX()),{days:{[uday]:{n:list.length,tr:(m.tranches||[]).length}}}).catch(()=>{});
 }
 async function publish(list,name){
   $('repl').classList.add('hidden');pending=null;
@@ -1044,7 +1052,7 @@ async function publish(list,name){
   try{
     const old=meta;await writeList(list,m,old);noteMissing(list,curDay);
     if(old?.listId)await store.col('bife').doc(old.listId).delete().catch(()=>{});
-    say($('msg'),`Lista „${name}” e salvată pe ${dshort(curDay)} și o vede toată echipa.`,'ok');
+    say($('msg'),testMode?`Lista de test „${name}” e salvată pe ${dshort(curDay)} (doar în modul test).`:`Lista „${name}” e salvată pe ${dshort(curDay)} și o vede toată echipa.`,'ok');
   }catch(e){say($('msg'),'Lista nu a putut fi trimisă: '+(e.message||e.code),'err')}
 }
 async function append(list,name){
@@ -1066,7 +1074,8 @@ function placeDay(t){const b=$('dayBlock');
   else b.classList.add('hidden')}
 
 /* ---------- zile și calendar ---------- */
-function saveLocalDay(){if(store)return;if(orders.length)localDays[curDay]={orders,meta,prog};else delete localDays[curDay];dayIdx={};for(const [k,v] of Object.entries(localDays))dayIdx[k]={n:v.orders.length,tr:(v.meta?.tranches||[]).length}}
+function saveLocalDay(){if(store)return;const K=SD(curDay);if(orders.length)localDays[K]={orders,meta,prog};else delete localDays[K];localIdx()}
+function localIdx(){dayIdx={};for(const [k,v] of Object.entries(localDays)){const t=k[0]==='T';if(t!==testMode)continue;dayIdx[t?k.slice(1):k]={n:v.orders.length,tr:(v.meta?.tranches||[]).length}}}
 function applyDay(m,list){
   const changed=(meta?.listId||null)!==(m?.listId||null);
   meta=m||null;orders=list||[];
@@ -1075,19 +1084,25 @@ function applyDay(m,list){
   if(m?.bsize&&document.activeElement!==$('bsize'))$('bsize').value=m.bsize;
   renderAll();
 }
+function setTestMode(on){on=!!on&&isAdmin;if(on===testMode)return;testMode=on;try{on?sessionStorage.setItem('test_mode','1'):sessionStorage.removeItem('test_mode')}catch(e){}
+  document.body.classList.toggle('testm',on);$('testBar').classList.toggle('hidden',!on);
+  if(typeof setOpenB==='function')setOpenB(null);
+  if(store){saveLocalDay();if(idxOff)idxOff();dayIdx={};idxOff=store.col('zi').doc(IDX()).onSnapshot(s=>{const x=s.exists?(s.data().days||{}):{};dayIdx={};for(const k in x)if(x[k])dayIdx[k]=x[k];renderDay()},()=>{})}
+  else{saveLocalDay()}
+  const d=curDay;curDay='';snapDay=null;setDay(d);if(!store)localIdx();renderAll();if(typeof renderEs==='function')renderEs()}
 function setDay(d){
   if(d===curDay&&(store?dayOff:true))return renderDay();
   saveLocalDay();curDay=d;pending=null;$('repl').classList.add('hidden');$('delBox').classList.add('hidden');$('part').value='all';
-  if(!store){const x=localDays[d];meta=null;applyDay(x?.meta,x?.orders);if(x)prog=x.prog;renderAll();return}
+  if(!store){const x=localDays[SD(d)];meta=null;applyDay(x?.meta,x?.orders);if(x)prog=x.prog;renderAll();return}
   if(dayOff)dayOff();
   orders=[];applyDay(null,[]);
-  dayOff=store.col('zi').where('day','==',d).onSnapshot(daySnap(d),e=>say($('msg'),'Nu pot citi lista zilei: '+(e.code||e.message),'err'));
+  dayOff=store.col('zi').where('day','==',SD(d)).onSnapshot(daySnap(d),e=>say($('msg'),'Nu pot citi lista zilei: '+(e.code||e.message),'err'));
 }
 function daySnap(d){return s=>{
-    if(d!==curDay)return;
-    const docs=new Map(s.docs.map(x=>[x.id,x.data()]));const m=docs.get('m_'+d);
+    if(d!==curDay)return;snapDay=SD(d);const sd=SD(d);
+    const docs=new Map(s.docs.map(x=>[x.id,x.data()]));const m=docs.get('m_'+sd);
     if(!m)return applyDay(null,[]);
-    const parts=[];for(let i=0;i<m.parts;i++){const p=docs.get(`p_${d}_${i}`);if(!p||p.listId!==m.listId||p.rev!==m.rev)return;parts.push(...p.orders)}
+    const parts=[];for(let i=0;i<m.parts;i++){const p=docs.get(`p_${sd}_${i}`);if(!p||p.listId!==m.listId||p.rev!==m.rev)return;parts.push(...p.orders)}
     applyDay(m,parts);
   }}
 /* Reîmprospătare la deschiderea unei secțiuni (decembrie 2026, la cererea utilizatorului): fără reîncărcarea paginii, datele se cer din nou de pe server.
@@ -1095,7 +1110,7 @@ function daySnap(d){return s=>{
    Fără mesaj „actualizat”; doar „Fără conexiune” cât nu răspunde serverul. */
 let rfBusy=false,rfLast=0;
 function netState(ok){$('offBar').classList.toggle('hidden',!!ok)}
-function resubDay(){if(!store)return;const d=curDay;if(dayOff)dayOff();dayOff=store.col('zi').where('day','==',d).onSnapshot(daySnap(d),()=>{});
+function resubDay(){if(!store)return;const d=curDay;if(dayOff)dayOff();dayOff=store.col('zi').where('day','==',SD(d)).onSnapshot(daySnap(d),()=>{});
   if(bifeOff&&meta){const id=meta.listId;bifeOff();bifeOff=store.col('bife').doc(id).onSnapshot(b=>{if(!meta||meta.listId!==id)return;const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{},r:x.r||{}};renderAll()},()=>{})}}
 async function softRefresh(){
   renderAll();
@@ -1139,19 +1154,19 @@ function askEvery(){
   const zile=Object.keys(dayIdx).filter(k=>dayIdx[k]).sort();
   $('delBox').innerHTML=`<span style="flex-basis:100%">Sigur ștergi toate listele din ${zile.length} ${zile.length>1?'zile':'zi'} (${dshort(zile[0])} – ${dshort(zile[zile.length-1])}), pentru toată echipa? Nu se mai pot recupera. Locațiile produselor rămân.</span><button data-del="every!">Da, șterge tot</button><button class="ghost" data-del="no">Anulează</button>`;
 }
-async function delDay(day){
-  const zi=store.col('zi'),m=await zi.doc('m_'+day).get();const old=m.exists?m.data():null;
+async function delDay(uday){
+  const day=SD(uday),zi=store.col('zi'),m=await zi.doc('m_'+day).get();const old=m.exists?m.data():null;
   await zi.doc('m_'+day).delete();for(let i=0;i<(old?.parts||0);i++)await zi.doc(`p_${day}_${i}`).delete().catch(()=>{});
   if(old?.listId)await store.col('bife').doc(old.listId).delete().catch(()=>{});
-  await merge(zi.doc('index'),{days:{[day]:null}}).catch(()=>{});
+  await merge(zi.doc(IDX()),{days:{[uday]:null}}).catch(()=>{});
 }
 async function doDel(k){
   if(k==='every')return askEvery();
   $('delBox').classList.add('hidden');if(k==='no')return;
   if(k==='every!'){
     const zile=Object.keys(dayIdx).filter(x=>dayIdx[x]);
-    try{if(!store){localDays={};orders=[];meta=null;prog=P0();dayIdx={};renderAll()}
-      else{say($('msg'),'Șterg listele…','');for(const d of zile)await delDay(d);await store.col('zi').doc('index').set({days:{}})}
+    try{if(!store){for(const k of Object.keys(localDays))if((k[0]==='T')===testMode)delete localDays[k];orders=[];meta=null;prog=P0();dayIdx={};renderAll()}
+      else{say($('msg'),'Șterg listele…','');for(const d of zile)await delDay(d);await store.col('zi').doc(IDX()).set({days:{}})}
       say($('msg'),`Am șters toate listele din ${zile.length} ${zile.length>1?'zile':'zi'}.`,'ok');
     }catch(e){say($('msg'),'Nu am putut șterge: '+(e.message||e.code),'err')}
     return;
@@ -1214,10 +1229,11 @@ function renderParts(){
 }
 let farLoc={};   // SKU fără locație văzute în toate listele: sku -> {p: denumire, d: ziua}
 function missingIn(list,day){const r={};for(const o of list)for(const l of o.lines)if(!loc(l.sku)&&!r[l.sku])r[l.sku]={p:l.prod,d:day};return r}
-async function noteMissing(list,day){if(!store)return;const items=missingIn(list,day);if(Object.keys(items).length)await merge(store.col('zi').doc('faraloc'),{items}).catch(()=>{})}
+async function noteMissing(list,day){if(!store||testMode)return; // listele de test nu intră în „Fără locație”
+  const items=missingIn(list,day);if(Object.keys(items).length)await merge(store.col('zi').doc('faraloc'),{items}).catch(()=>{})}
 async function backfillMissing(){ // o singură dată: caută în listele din zilele trecute
   try{const q=await store.col('zi').get();const items={};
-    for(const d of q.docs){const x=d.data();if(!x||!Array.isArray(x.orders))continue;Object.assign(items,missingIn(x.orders,x.day||''),items)}
+    for(const d of q.docs){const x=d.data();if(!x||!Array.isArray(x.orders)||String(x.day||'')[0]==='T')continue;Object.assign(items,missingIn(x.orders,x.day||''),items)}
     await merge(store.col('zi').doc('faraloc'),{items,bf:true})}catch(e){}
 }
 function allMissing(){
@@ -1572,7 +1588,8 @@ async function lfSave(){
   if(c!==''){await putLoc(sku,c,a);done.push('locație salvată')}else if(ren&&L0)await putLoc(sku,L0.c,L0.a);
   if(ren){if(extra.has(old))await delLoc(old);await prodPut(old,{del:1,to:sku});done.push(`SKU schimbat din ${old} în ${sku}`)}
   return done.length?`${sku}: ${done.join(', ')}.`:`${sku}: nimic de schimbat.`}
-function renderAll(){setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan();homeNumsUpd();if(typeof renderFbe==='function')renderFbe();if(typeof renderGest==='function')renderGest()}
+function renderAll(){try{if(esOrders.length)renderEs()}catch(e){} // esOrders e declarat mai jos (let): înainte de declarare intră în catch
+  setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan();homeNumsUpd();if(typeof renderFbe==='function')renderFbe();if(typeof renderGest==='function')renderGest()}
 
 /* ---------- bife ---------- */
 async function setProg(upd){
@@ -1978,7 +1995,7 @@ function applyRO(){for(const k of ['verif','fact','pick','amb','fbe','fbec','inv
   document.body.classList.toggle('no-ack',!canEdit('pick')&&!canEdit('amb'));
   /* banda „Doar vizualizare” a fost scoasă la cererea utilizatorului; rămâne mesajul de jos (roMsg) la încercarea de modificare */}
 function applyAccess(list){
-  allowed=list?new Set(list):null;
+  allowed=list?new Set(list):null;if(!isAdmin&&testMode)setTestMode(false);
   for(const t of tabs)$('t-'+t).classList.toggle('hidden',!canSee(t)||t==='fact'||(t==='test'&&!isAdmin)); // Facturare e acum în Lista comenzi
   $('st-prod').classList.toggle('hidden',!canSee('invp'));$('st-amb').classList.toggle('hidden',!canSee('inva'));
   $('st-prod').parentElement.classList.toggle('hidden',!(canSee('invp')&&canSee('inva'))); // cu o singură subsecțiune, butoanele nu mai au rost
@@ -2610,7 +2627,9 @@ let esSel=new Set((()=>{try{const v=JSON.parse(ls.get('es_st')||'null');return A
 const esStOf=o=>{if(o._st!=null)return o._st;const v=o.status&&typeof o.status==='object'?(o.status.id??o.status.value):o.status;return /^[0-6]$/.test(String(v))?String(v):null};
 function renderEsSt(){const c=new Map();for(const o of esOrders){const k=esStOf(o);if(k==null)continue;c.set(k,(c.get(k)||0)+1)}
   $('esSt').innerHTML=`<b>Status:</b>${ES_STO.map(k=>`<label class="ck"><input type="checkbox" data-esst="${k}" ${esSel.has(k)?'checked':''}> ${ES_ST[k]}${c.has(k)?` <small>(${c.get(k)})</small>`:''}</label>`).join('')}<button data-esstall="1">Toate</button><button data-esstall="0">Niciunul</button>`}
-let esOrders=[],esPage=0,esMore=false,esOpen=null,esBusy=false;
+let esOrders=[],esPage=0,esMore=false,esOpen=null,esBusy=false,esPick=new Set();
+const esId=o=>String(o.id!=null?o.id:o.order_display_id);
+const esNr=o=>String(o.order_display_id||o.internal_id||o.id||'');
 // platformele debifate (după numele trimis de easySales), ținute pe dispozitiv; filtrarea se face după citire
 let esHide=new Set((()=>{try{return JSON.parse(ls.get('es_hide')||'[]')}catch(e){return []}})());
 const esPlat=o=>esRow(o).pl||'(fără platformă)';
@@ -2626,7 +2645,7 @@ function esRow(o){const P=Array.isArray(o.products)?o.products:[],S=Array.isArra
   const awb=o.awb_id||(S.find(x=>x&&x.awb_id)||{}).awb_id||'',inv=I.length?I.map(x=>[x.series,x.number].filter(Boolean).join(' ')).filter(Boolean).join(', '):[o.invoice_series,o.invoice_nr].filter(Boolean).join(' ');
   const c=o.customer||{};return {id:o.id,nr:o.order_display_id||o.internal_id||o.id,pl:esTxt(o.marketplace)||esTxt(o.website),dt:String(o.order_date||o.created_at||'').replace('T',' ').slice(0,16),
     st:esStOf(o)!=null?ES_ST[esStOf(o)]:esTxt(o.status),cl:esTxt(c.name)||[c.first_name,c.last_name].filter(Boolean).join(' '),pr:P.map(x=>`${x.quantity||1} × ${x.sku||(x.product_data||{}).sku||'?'}`),awb,inv}}
-function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();const pb=$('esPl');if(!esOrders.length){b.innerHTML='';pb.innerHTML='';return}
+function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();esMakeBtn();const pb=$('esPl');if(!esOrders.length){b.innerHTML='';pb.innerHTML='';return}
   const cnt=new Map();for(const o of esOrders){const k=esPlat(o);cnt.set(k,(cnt.get(k)||0)+1)}
   const P=[...cnt.keys()].sort((a,c)=>a.localeCompare(c,'ro'));
   pb.innerHTML=`<b>Platforme:</b>${P.map(k=>`<label class="ck"><input type="checkbox" data-espl="${esc(k)}" ${esHide.has(k)?'':'checked'}> ${esc(k)} <small>(${cnt.get(k)})</small></label>`).join('')}<button data-esall="1">Toate</button><button data-esall="0">Niciuna</button>`;
@@ -2636,9 +2655,32 @@ function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();const pb=$('es
   const vis=esOrders.map((o,i)=>[o,i]).filter(([o])=>stOk(o)&&!esHide.has(esPlat(o))&&(!wantAwb||esRow(o).awb));
   {const c=$('esCnt'),newSt=[...esSel].filter(k=>!esReadSt.has(k)).map(k=>ES_ST[k]);if(c)c.textContent=(offSt?` · ${offSt} cu alt status ascunse`:'')+(noAwb?` · ${noAwb} fără AWB ascunse`:'')+(esReadSt.size&&newSt.length?` · ${newSt.join(', ')}: apasă din nou „Citește comenzile”`:'')+(vis.length===esOrders.length?'':` · ${vis.length} afișate`)}
   if(!vis.length){b.innerHTML='<div class="empty">Nicio comandă pe filtrele bifate.</div>';return}
-  b.innerHTML=`<div class="batch"><div class="scroll"><table class="stack"><thead><tr><th>Nr. comandă</th><th>Platformă</th><th>Data</th><th>Status</th><th>Client</th><th>Produse</th><th>AWB</th><th>Factură</th></tr></thead><tbody>${vis.map(([o,i])=>{const x=esRow(o);
-    return `<tr class="esr" data-esi="${i}" tabindex="0" title="Apasă ca să vezi datele brute"><td><b>${esc(x.nr)}</b></td><td>${esc(x.pl)}</td><td>${esc(x.dt)}</td><td>${esc(x.st)}</td><td>${esc(x.cl)}</td><td>${x.pr.map(esc).join('<br>')||'—'}</td><td>${x.awb?esc(x.awb):'<span class="muted">—</span>'}</td><td>${x.inv?esc(x.inv):'<span class="muted">—</span>'}</td></tr>`+
-      (esOpen===i?`<tr class="esraw"><td colspan="8"><pre>${esc(JSON.stringify(o,null,2))}</pre></td></tr>`:'')}).join('')}</tbody></table></div></div>${esMore?'<button class="ghost esmore" id="esNext">Mai citește (au rămas comenzi necitite)</button>':''}`}
+  const inL=new Set(testMode?orders.map(o=>String(o.id)):[]),allOn=vis.length&&vis.every(([o])=>esPick.has(esId(o)));
+  b.innerHTML=`<div class="batch"><div class="scroll"><table class="stack"><thead><tr><th class="essel"><input type="checkbox" id="esAll" title="Bifează toate comenzile afișate" ${allOn?'checked':''}></th><th>Nr. comandă</th><th>Platformă</th><th>Data</th><th>Status</th><th>Client</th><th>Produse</th><th>AWB</th><th>Factură</th></tr></thead><tbody>${vis.map(([o,i])=>{const x=esRow(o);
+    const on=esPick.has(esId(o));
+    return `<tr class="esr${on?' essl':''}" data-esi="${i}" tabindex="0" title="Apasă ca să vezi datele brute"><td class="essel"><input type="checkbox" data-essel="${esc(esId(o))}" ${on?'checked':''} aria-label="Bifează comanda ${esc(x.nr)}"></td><td><b>${esc(x.nr)}</b>${inL.has(esNr(o))?'<span class="inl">în listă</span>':''}</td><td>${esc(x.pl)}</td><td>${esc(x.dt)}</td><td>${esc(x.st)}</td><td>${esc(x.cl)}</td><td>${x.pr.map(esc).join('<br>')||'—'}</td><td>${x.awb?esc(x.awb):'<span class="muted">—</span>'}</td><td>${x.inv?esc(x.inv):'<span class="muted">—</span>'}</td></tr>`+
+      (esOpen===i?`<tr class="esraw"><td colspan="9"><pre>${esc(JSON.stringify(o,null,2))}</pre></td></tr>`:'')}).join('')}</tbody></table></div></div>${esMore?'<button class="ghost esmore" id="esNext">Mai citește (au rămas comenzi necitite)</button>':''}`}
+function esMakeBtn(){const n=esOrders.filter(o=>esPick.has(esId(o))).length,bt=$('esMake');bt.disabled=!n;bt.textContent=`Creează lista de comenzi (${n})`}
+// comanda easySales → rândurile exportului Excel (aceleași coloane pe care le citește parse(): ID comandă, Canal, Nume produs, SKU, Cantitate, Nume client, Nume companie, Cod fiscal, Nume livrare, Telefon, EAN)
+function esPickF(o,keys){for(const k of keys){const v=k.split('.').reduce((a,x)=>a&&a[x],o);if(v!=null&&v!==''&&typeof v!=='object')return String(v).trim()}return ''}
+function esToRows(list){const R=[['ID comandă','Canal','Nume','SKU','Cantitate','Nume','Nume companie','Cod fiscal','Nume','Telefon','EAN']];
+  for(const o of list){const B=o.billing_address||{},S=o.shipping_address||{},C=o.customer||{},nm=x=>esPickF(x,['name','full_name','contact_name'])||[x.first_name,x.last_name].filter(Boolean).join(' ');
+    const client=nm(B)||nm(C)||nm(S),firma=esPickF(B,['company','company_name','legal_name'])||esPickF(C,['company','company_name']),cf=esPickF(B,['vat_number','vat','fiscal_code','cui','cif','tax_id','registration_number'])||esPickF(C,['vat_number','fiscal_code','cui','cif']);
+    const deleg=nm(S)||client,tel=esPickF(S,['phone','phone_number','telephone'])||esPickF(B,['phone','phone_number'])||esPickF(C,['phone','phone_number']);
+    for(const x of (Array.isArray(o.products)?o.products:[])){const pd=x.product_data||{};
+      R.push([esNr(o),esPlat(o),x.name||pd.name||'',x.sku||pd.sku||'',String(x.quantity||1),client,firma,cf,deleg,tel,String(pd.ean||x.ean||'')])}}
+  return R}
+async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o)));if(!sel.length)return;const m=$('esMsg');
+  if(!canEdit('verif'))return roMsg();
+  const rows=esToRows(sel),fara=sel.filter(o=>!(Array.isArray(o.products)&&o.products.length)).length;
+  if(rows.length<2){say(m,'Comenzile bifate nu au produse.','err');return}
+  setTestMode(true);say(m,'Pregătesc lista de test…','');
+  // așteaptă lista de test a zilei (Adaugă în continuare / Înlocuiește au nevoie de ea)
+  for(let i=0;i<60&&store&&snapDay!==SD(curDay);i++)await new Promise(r=>setTimeout(r,100));
+  $('t-verif').click();
+  const t=new Date(),nm=`easySales ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+  await load(null,rows,nm);esPick.clear();renderEs();
+  say(m,`Am trimis ${sel.length} comenzi în Lista comenzi (test)${fara?` (${fara} fără produse, sărite)`:''}. Calupurile de picking se fac singure.`,'ok')}
 async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>esSel.has(k));
   if(!S.length){say(m,'Bifează cel puțin un status.','err');return}esBusy=true;
   try{esOrders=[];esOpen=null;esMore=false;const seen=new Set(),cut=[];
@@ -2657,16 +2699,21 @@ async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>e
 {const c=esCfg();$('esUrl').value=c.u;$('esKey').value=c.k;renderEsSt()}
 $('esSave').onclick=async()=>{ls.set('es_proxy',$('esUrl').value.trim()===ES_PROXY?null:$('esUrl').value.trim());ls.set('es_key',$('esKey').value.trim()||null);const m=$('esCfgMsg');
   try{say(m,'Verific legătura…','');await esCall({action:'ping'});say(m,'Legătura merge: intermediarul a acceptat cheia.','ok')}catch(e){say(m,e.message||String(e),'err')}};
-$('esGo').onclick=()=>esLoad();
+$('esGo').onclick=()=>esLoad();$('esMake').onclick=()=>esMake();
 $('esSt').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.esst;if(k==null)return;e.target.checked?esSel.add(k):esSel.delete(k);ls.set('es_st',JSON.stringify([...esSel]));renderEs()});
 $('esSt').addEventListener('click',e=>{const b=e.target.closest('button[data-esstall]');if(!b)return;esSel=new Set(b.dataset.esstall==='1'?ES_STO:[]);ls.set('es_st',JSON.stringify([...esSel]));renderEs()});$('esAwb').onchange=()=>renderEs();
 $('esPl').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.espl;if(k==null)return;e.target.checked?esHide.delete(k):esHide.add(k);ls.set('es_hide',JSON.stringify([...esHide]));renderEs()});
 $('esPl').addEventListener('click',e=>{const b=e.target.closest('button[data-esall]');if(!b)return;const P=[...new Set(esOrders.map(esPlat))];if(b.dataset.esall==='1')P.forEach(k=>esHide.delete(k));else P.forEach(k=>esHide.add(k));ls.set('es_hide',JSON.stringify([...esHide]));renderEs()});
-$('esBody').addEventListener('click',e=>{const r=e.target.closest('tr.esr');if(r){const i=+r.dataset.esi;esOpen=esOpen===i?null:i;renderEs()}});
+$('esBody').addEventListener('click',e=>{const cb=e.target.closest('input[data-essel],#esAll');
+  if(cb){e.stopPropagation();if(cb.id==='esAll'){const V=[...document.querySelectorAll('#esBody input[data-essel]')].map(x=>x.dataset.essel);cb.checked?V.forEach(k=>esPick.add(k)):V.forEach(k=>esPick.delete(k))}else{cb.checked?esPick.add(cb.dataset.essel):esPick.delete(cb.dataset.essel)}renderEs();return}
+  if(e.target.closest('td.essel'))return;const r=e.target.closest('tr.esr');if(r){const i=+r.dataset.esi;esOpen=esOpen===i?null:i;renderEs()}});
 $('esBody').addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('tr.esr');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click()}});
-function testSub(k){for(const x of ['es','ver','pick']){$('tt-'+x).setAttribute('aria-selected',x===k);$('ts-'+x).classList.toggle('hidden',x!==k)}ls.set('test_sub',k)}
-for(const x of ['es','ver','pick'])$('tt-'+x).onclick=()=>testSub(x);
-testSub(['es','ver','pick'].includes(ls.get('test_sub'))?ls.get('test_sub'):'es');
+function testSub(k){$('tt-es').setAttribute('aria-selected','true');$('ts-es').classList.remove('hidden')}
+$('tt-es').onclick=()=>testSub('es');testSub('es');
+// Lista comenzi / Picking / Ambalare (test) = aceleași secțiuni, în modul test
+for(const b of document.querySelectorAll('#p-test [data-tgo]'))b.onclick=()=>{setTestMode(true);$('t-'+b.dataset.tgo).click()};
+$('testExit').onclick=()=>setTestMode(false);
+document.body.classList.toggle('testm',testMode);$('testBar').classList.toggle('hidden',!testMode);
 function gestSub(k){gSub=k;for(const x of ['miss','prod','ean']){$('gt-'+x).setAttribute('aria-selected',x===k);$('g-'+x).classList.toggle('hidden',x!==k)}ls.set('gest_sub',k)}
 for(const x of ['miss','prod','ean'])$('gt-'+x).onclick=()=>gestSub(x);
 function gProducts(){const C=catalog(),S=new Set([...C.S,...Object.keys(specDb||{}).filter(k=>specDb[k])]);
@@ -2933,7 +2980,7 @@ function connect(st,label){
   store.col('zi').doc('pnk').onSnapshot(d=>{pnkDb=(d.exists&&(d.data()||{}).items)||{}},()=>{});
   let specSeeded=false;store.col('zi').doc('specs').onSnapshot(d=>{if(!d.exists){specDb=specSeedItems();renderGest();if(!specSeeded&&!(d.metadata&&d.metadata.fromCache)){specSeeded=true;merge(store.col('zi').doc('specs'),{tip:'specs',items:specSeedItems()}).catch(()=>{})}return}specDb=(d.data()||{}).items||{};renderGest()},()=>{});
   store.col('zi').doc('faraloc').onSnapshot(d=>{const x=d.exists?d.data():{};farLoc=x.items||{};if(!x.bf&&!bfDone){bfDone=true;backfillMissing()}renderStats();renderMiss()},()=>{});
-  store.col('zi').doc('index').onSnapshot(s=>{
+  idxOff=store.col('zi').doc(IDX()).onSnapshot(s=>{
     if(!s.metadata.fromCache){clearTimeout(timer);team(label,true)}
     const x=s.exists?(s.data().days||{}):{};dayIdx={};for(const k in x)if(x[k])dayIdx[k]=x[k];renderDay();
   },fail);
