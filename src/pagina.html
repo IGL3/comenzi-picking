@@ -91,6 +91,7 @@ body.pickpg.pbopen #partBar,#p-pick.bview #pTools{display:none}
 #p-verif #dCal,#p-verif #cal{display:none}
 #partBar #vFactL{margin-left:4px}
 .bfinfo{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--mut);font-weight:600}.bfbtns{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px}
+.fbq{display:inline-flex;align-items:center;gap:8px;margin-left:auto}#fbQ{width:300px;max-width:40vw}#fbQn{color:var(--mut);white-space:nowrap}@media(max-width:860px){.fbq{display:none!important}}
 .bvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}.bvbar #pBInfo{color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .bvbar.hidden{display:none}
 .ptitle .prange{color:inherit}
@@ -838,7 +839,7 @@ body.rzopen{overflow:hidden}
       <div id="fbList"></div>
     </div>
     <div id="fbOrdV" class="hidden">
-      <div class="bvbar" id="fbBack"><button class="ghost" id="fbBackBtn">← Toate comenzile FBE</button><label class="ck" id="fbHideL"><input type="checkbox" id="fbHide"> Doar ce nu e cules</label></div>
+      <div class="bvbar" id="fbBack"><button class="ghost" id="fbBackBtn">← Toate comenzile FBE</button><label class="ck" id="fbHideL"><input type="checkbox" id="fbHide"> Doar ce nu e cules</label><span class="fbq"><input id="fbQ" type="text" placeholder="Caută SKU, EAN sau denumire…" autocomplete="off" spellcheck="false" aria-label="Caută în comanda FBE"><button class="ghost sm hidden" id="fbQx" aria-label="Golește căutarea">✕</button><small id="fbQn"></small></span></div>
       <div class="scanbar empty" id="fbBar">
         <input id="fbScan" class="scanhide" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" tabindex="-1" aria-hidden="true">
         <div class="scanmsg hidden" id="fbMsg"></div>
@@ -2288,7 +2289,7 @@ async function fPut(id,obj){
   if(!store){try{ls.set('fbe_db',JSON.stringify(fbes))}catch(e){}return}
   try{await merge(store.col('zi').doc('fbe_'+id),{tip:'fbe',...obj})}catch(e){fSay('Nu s-a salvat: '+(e.message||e.code),'err')}
 }
-function fSetOpen(id){fOpen=id;try{id?sessionStorage.setItem('fbe_open',id):sessionStorage.removeItem('fbe_open')}catch(e){}}
+function fSetOpen(id){if(id!==fOpen){const q=$('fbQ');if(q)q.value=''}fOpen=id;try{id?sessionStorage.setItem('fbe_open',id):sessionStorage.removeItem('fbe_open')}catch(e){}}
 function fOpenOrd(id){fSetOpen(id);fEd=null;try{history.pushState({fbe:id},'')}catch(e){}renderFbe();fSay('');scrollTo(0,0);setTimeout(fFocus,60)}
 function fCloseOrd(){if(history.state&&history.state.fbe){history.back();return}fSetOpen(null);fEd=null;renderFbe();scrollTo(0,0)}
 addEventListener('popstate',()=>{if(!fOpen)return;fSetOpen(null);fEd=null;if(fScOpen)fDlgClose();renderFbe();scrollTo(0,0)});
@@ -2312,9 +2313,13 @@ function renderFbeList(A){
       <div class="fi-sub" style="font-weight:500">Creată de ${esc(o.by||'—')} · ${fDate(o.at)}${o.c?` · închisă de ${esc(o.c.n||'—')} · ${fDate(o.c.t)}`:''}</div>
       <div class="fi-bar"><i style="width:${pc}%"></i></div></div>`}).join('')}
 function renderFbeOrd(o){
-  const s=fStat(o),hide=$('fbHide').checked,L=fLines(o).filter(l=>!hide||!fP(o,l.k)),dif=s.dq;
+  // căutare (doar pe calculator): SKU, EAN-ul liniei sau din baza EAN, bucată din denumire
+  const fq=(isPhone()||innerWidth<861)?'':$('fbQ').value.trim().toLowerCase(),EM=fq?catalog().EM:null;
+  const fqm=l=>!fq||String(l.s).toLowerCase().includes(fq)||String(l.e||'').includes(fq)||(EM.get(String(l.s))||[]).some(e=>e.includes(fq))||String(l.d||'').toLowerCase().includes(fq);
+  const s=fStat(o),hide=$('fbHide').checked,L=fLines(o).filter(l=>(!hide||!fP(o,l.k))&&fqm(l)),dif=s.dq;
+  $('fbQx').classList.toggle('hidden',!fq);$('fbQn').textContent=fq?(L.length===1?'1 produs găsit':`${L.length} produse găsite`):'';
   const head=`<div class="fsum"><span>Cerut <b>${s.q}</b> buc.</span><span>Cules <b>${s.cq}</b> buc.</span><span>Linii culese <b>${s.c}/${s.n}</b></span>${s.c?`<span class="${dif<0?'neg':dif>0?'pos':''}">Diferență la cele culese <b>${dif>0?'+':''}${dif}</b></span>`:''}${o.c?`<span class="chip">Închisă de ${esc(o.c.n||'—')} · ${fDate(o.c.t)}</span>`:''}</div>`;
-  const cards=L.map(l=>fcard(o,l)).join('')||'<div class="empty" style="margin:0">Toate produsele sunt culese.</div>';
+  const cards=L.map(l=>fcard(o,l)).join('')||`<div class="empty" style="margin:0">${fq?'Niciun produs nu se potrivește căutării.':'Toate produsele sunt culese.'}</div>`;
   const nc=s.n-s.c;
   // „Închide comanda”: și cei cu picking FBE (fbe); restul doar cei cu „Creare comandă FBE” (fbec, clasa fbc)
   const foot=`<div class="bfoot">${o.c?'<button class="ghost sm fbc" data-freopen="1">Redeschide comanda</button>':`<button class="sm" data-fclose="1" data-left="${nc}">Închide comanda</button><button class="ghost sm fbc" data-fedit="1">Modifică produsele</button>`}<button class="ghost sm fbc" data-fdel="1">Șterge comanda</button><button class="ghost sm fbc dl" data-frec="1">Descarcă recepția (Excel)</button><span class="grow"></span><span style="color:var(--mut)">Creată de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
@@ -2373,6 +2378,9 @@ function fArm(b,txt){if(b.dataset.arm==='1')return true;const old=b.textContent;
 $('fbList').addEventListener('click',e=>{const c=e.target.closest('[data-fopen]');if(c)fOpenOrd(c.dataset.fopen)});
 $('fbList').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('[data-fopen]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fOpenOrd(c.dataset.fopen)}});
 $('fbBackBtn').onclick=()=>fCloseOrd();
+$('fbQ').addEventListener('input',()=>renderFbe());
+$('fbQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';renderFbe()}e.stopPropagation()});
+$('fbQx').onclick=()=>{$('fbQ').value='';renderFbe();fFocus()};
 $('fbHide').onchange=()=>{renderFbe();fFocus()};
 $('fbNew').onclick=()=>{if(!canEdit('fbec'))return roMsg();fcOpen(null)};
 { // lista de picking FBE: apăsare = bifează/debifează (cantitatea cerută), apăsare lungă = editor −/+ (și peste cantitatea cerută)
