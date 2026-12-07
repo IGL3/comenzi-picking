@@ -695,6 +695,13 @@ body.rzopen{overflow:hidden}
 #side .mbd{min-width:30px;height:28px;padding:0 9px;box-sizing:border-box;border-radius:8px;font:700 15px Barlow,sans-serif;display:flex;align-items:center;justify-content:center;background:#123b43;color:#00D8F2;flex:none}
 #side .mbd:empty{display:none}#side .mbd.ye{background:#3d3214;color:#FFC21A}#side .mbd.rd{background:#43201f;color:#ff8a80}
 #side .foot{margin-top:auto;padding:14px 22px 6px;border-top:1px solid #2c3036;font-size:14px;font-weight:600;color:#8f949c}
+
+/* filtrele „Doar de facturat / Doar ce nu e cules / Doar ce nu e trimis” = comutatoare, ca în Setări → permisiuni */
+.ck input.fsw{-webkit-appearance:none;appearance:none;width:52px!important;height:30px!important;min-height:0;margin:0 4px 0 0;border:0;border-radius:999px;background:#b9b2a5;position:relative;flex:none;cursor:pointer;transition:background .2s}
+.ck input.fsw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.ck input.fsw:checked{background:#0a8fa3}.ck input.fsw:checked::after{transform:translateX(22px)}
+.ck input.fsw:focus-visible{outline:2px solid #00D8F2;outline-offset:2px}
+.ck:has(input.fsw){gap:8px;min-height:44px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -783,7 +790,7 @@ body.rzopen{overflow:hidden}
   </div>
   <div class="confirm hidden" id="repl"><span id="replTxt" style="flex-basis:100%"></span><button id="replAdd">Adaugă în continuare</button><button class="ghost" id="replYes">Înlocuiește lista</button><button class="ghost" id="replNo">Anulează</button></div>
     </div>
-    <div class="bar"><label class="ck" id="vFactL"><input type="checkbox" id="vFact"> Doar de facturat</label><span class="parth" data-ph="verif"></span><span class="grow" id="vInfo"></span>
+    <div class="bar"><label class="ck" id="vFactL"><input type="checkbox" class="fsw" id="vFact"> Doar de facturat</label><span class="parth" data-ph="verif"></span><span class="grow" id="vInfo"></span>
       <span id="awbMsg" class="awbmsg"></span><button class="ghost" id="awbSync" title="Aduce din easySales AWB-urile comenzilor din listă care nu au încă AWB">Sincronizează AWB</button>
       <button class="ghost dl" id="dlV">Descarcă Excel</button>
       <button class="ghost dl" id="prV">Printează</button></div>
@@ -795,7 +802,7 @@ body.rzopen{overflow:hidden}
     <div id="pickDay"></div>
     <div class="bvbar hidden" id="pBack"><button class="ghost" id="pBackBtn">← Toate calupurile</button><span id="pBInfo"></span></div>
     <div class="bar" id="pTools">
-      <label class="ck" id="pHideL"><input type="checkbox" id="pHide"> Doar ce nu e cules</label><span class="parth" data-ph="pick"></span>
+      <label class="ck" id="pHideL"><input type="checkbox" class="fsw" id="pHide"> Doar ce nu e cules</label><span class="parth" data-ph="pick"></span>
       <span class="grow"></span>
       <button class="ghost dl" id="dlP">Descarcă Excel</button>
       <button class="ghost dl" id="prP">Printează</button>
@@ -826,7 +833,7 @@ body.rzopen{overflow:hidden}
     <div class="tpdlg hidden" id="aDlg" role="dialog" aria-modal="true"><div class="tpbox" id="aDlgBox"></div></div>
     <div class="bar aqbar"><span class="aqw"><input type="text" id="aQ" placeholder="Caută comandă, client, SKU, AWB…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Caută în Ambalare"><button type="button" class="aqx hidden" id="aQx" aria-label="Golește căutarea">✕</button></span><span class="parth" data-ph="amb"></span><span class="aqn" id="aQn" aria-live="polite"></span></div>
     <div class="bar"><span class="grow" id="aInfo"></span>
-      <label class="ck"><input type="checkbox" id="aHide" checked> Doar ce nu e trimis</label>
+      <label class="ck"><input type="checkbox" class="fsw" id="aHide" checked> Doar ce nu e trimis</label>
       <button class="ghost" id="aAll">Selectează toate comenzile (trimise)</button></div>
     <div id="aBody"></div>
   </section>
@@ -1014,7 +1021,7 @@ body.rzopen{overflow:hidden}
       <div id="fbList"></div>
     </div>
     <div id="fbOrdV" class="hidden">
-      <div class="bvbar" id="fbBack"><button class="ghost" id="fbBackBtn">← Toate comenzile FBE</button><label class="ck" id="fbHideL"><input type="checkbox" id="fbHide"> Doar ce nu e cules</label><span class="fbq"><input id="fbQ" type="text" placeholder="Caută SKU, EAN sau denumire…" autocomplete="off" spellcheck="false" aria-label="Caută în comanda FBE"><button class="ghost sm hidden" id="fbQx" aria-label="Golește căutarea">✕</button><small id="fbQn"></small></span></div>
+      <div class="bvbar" id="fbBack"><button class="ghost" id="fbBackBtn">← Toate comenzile FBE</button><label class="ck" id="fbHideL"><input type="checkbox" class="fsw" id="fbHide"> Doar ce nu e cules</label><span class="fbq"><input id="fbQ" type="text" placeholder="Caută SKU, EAN sau denumire…" autocomplete="off" spellcheck="false" aria-label="Caută în comanda FBE"><button class="ghost sm hidden" id="fbQx" aria-label="Golește căutarea">✕</button><small id="fbQn"></small></span></div>
       <div class="scanbar empty" id="fbBar">
         <input id="fbScan" class="scanhide" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" tabindex="-1" aria-hidden="true">
         <div class="scanmsg hidden" id="fbMsg"></div>
