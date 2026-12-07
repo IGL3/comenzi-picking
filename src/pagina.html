@@ -702,6 +702,18 @@ body.rzopen{overflow:hidden}
 .ck input.fsw:checked{background:#0a8fa3}.ck input.fsw:checked::after{transform:translateX(22px)}
 .ck input.fsw:focus-visible{outline:2px solid #00D8F2;outline-offset:2px}
 .ck:has(input.fsw){gap:8px;min-height:44px}
+
+/* Dashboard pe telefon: carduri ca cele trei cifre de pe Acasă (cifră mare colorată, eticheta dedesubt), la cererea utilizatorului */
+@media(max-width:700px){
+#dBody .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+#dBody .kpi{background:#23262c!important;border:0!important;border-radius:16px;padding:14px 6px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:0;color:#c7c2b8}
+#dBody .kpi b{order:1;font:800 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;color:#4fc6dc}
+#dBody .kpi .k{order:2;font-size:14px;font-weight:500;color:#c7c2b8;line-height:1.2;overflow-wrap:break-word}
+#dBody .kpi small,#dBody .kpi .meter,#dBody .kpi .warn-tri{display:none}
+#dBody .kpi.kc-tq b{color:#4fc6dc}#dBody .kpi.kc-ye b{color:#f2c14e}#dBody .kpi.kc-gr b{color:#6fd49a}#dBody .kpi.kc-rd b{color:#ff7a66}
+#dBody .kpi.old::after{content:'';position:absolute;top:8px;right:9px;width:16px;height:14px;background:#FFC21A;-webkit-clip-path:polygon(50% 0,100% 100%,0 100%);clip-path:polygon(50% 0,100% 100%,0 100%)}
+}
+@media(max-width:380px){#dBody .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1579,25 +1591,25 @@ function renderDash(){
   $('dashT').textContent='Dashboard';
   const AM=allMissing(),lim=dkey(new Date(Date.now()-7*864e5)),vechi=AM.filter(x=>x.day&&x.day<lim).length;
   const tri='<svg class="warn-tri" viewBox="0 0 100 90" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M50 4 97 86H3z" fill="#FFC21A" stroke="#E0A000" stroke-width="4" stroke-linejoin="round"/><rect x="45" y="30" width="10" height="32" rx="4" fill="#8A6200"/><circle cx="50" cy="73" r="6" fill="#8A6200"/></svg>';
-  let missCard=`<div class="kpi go${AM.length?' bad':''}${vechi?' old':''}" role="button" tabindex="0" data-go="loc">${vechi?tri:''}<span class="k">SKU fără locație</span><b>${AM.length}</b><small>${AM.length?(vechi?`${vechi} de peste o săptămână · `:'')+'din toate listele · apasă ca să le adaugi':'toate produsele au locație'}</small></div>`;
+  let missCard=`<div class="kpi kc-rd go${AM.length?' bad':''}${vechi?' old':''}" role="button" tabindex="0" data-go="loc">${vechi?tri:''}<span class="k">SKU fără locație</span><b>${AM.length}</b><small>${AM.length?(vechi?`${vechi} de peste o săptămână · `:'')+'din toate listele · apasă ca să le adaugi':'toate produsele au locație'}</small></div>`;
   // Retururi: la fel în fiecare zi (nu depinde de ziua aleasă)
   const RA=Object.values(rets),RW=RA.filter(r=>!r.s).length;
-  const retCard=`<div class="kpi go ret" role="button" tabindex="0" data-go="ret" title="Deschide Retururi"><span class="k">Retururi</span><b>${RW}</b><small>${RA.length?`în așteptare · din ${RA.length} retururi`:'încă niciun retur'}</small></div>`;
+  const retCard=`<div class="kpi kc-ye go ret" role="button" tabindex="0" data-go="ret" title="Deschide Retururi"><span class="k">Retururi</span><b>${RW}</b><small>${RA.length?`în așteptare · din ${RA.length} retururi`:'încă niciun retur'}</small></div>`;
   // Comenzi FBE: cele deschise (neînchise), din toate zilele
   let fbCard='';try{const FO=Object.values((typeof fbes!=='undefined'&&fbes)||{}).filter(o=>o&&o.id&&!o.del&&!o.c);let fd=0,fp=0,fn=0;for(const o of FO){const st=fStat(o);if(st.done)fd++;else if(st.c)fp++;else fn++}
     const parts=[fn?`${fn} de pickuit`:'',fp?`${fp} în picking`:'',fd?`${fd} ${fd===1?'pickuită':'pickuite'}`:''].filter(Boolean).join(' · ');
-    fbCard=`<div class="kpi go fbek${FO.length?'':' zero'}" role="button" tabindex="0" data-go="fbe" title="Deschide FBE"><span class="k">Comenzi FBE</span><b>${FO.length}</b><small>${FO.length?parts+' · neînchise':'nicio comandă FBE în lucru'}</small></div>`}catch(e){}
+    fbCard=`<div class="kpi kc-tq go fbek${FO.length?'':' zero'}" role="button" tabindex="0" data-go="fbe" title="Deschide FBE"><span class="k">Comenzi FBE</span><b>${FO.length}</b><small>${FO.length?parts+' · neînchise':'nicio comandă FBE în lucru'}</small></div>`}catch(e){}
   missCard+=retCard+fbCard;
   if(!orders.length){$('dBody').innerHTML=`<div class="kpis">${missCard}</div><div class="empty">Ziua asta nu are comenzi. Alege altă zi din bara de sus sau din calendar.</div>`;$('c-dash').textContent='';return}
   const S={...dayStats(orders),miss:missing().length},pc=x=>S.n?Math.round(x/S.n*100):0;
   $('c-dash').textContent=`${S.am}/${S.n} trimise`;
   const SL=sentList(),FT={n:SL.reduce((s,x)=>s+x.os.filter(o=>!isAnul(o)).length,0),f:SL.reduce((s,x)=>s+x.os.filter(o=>prog.f[o.nr]&&!isAnul(o)).length,0)};
-  const K=[['main','Total comenzi',S.n,'în '+tranches().length+' '+(tranches().length>1?'liste':'listă')],['todo go','De pickuit',S.dp,pc(S.dp)+'% din total',null,'pick'],['todo go','De facturat',FT.n-FT.f,FT.n?`din ${FT.n} trimise la facturare`:'niciun calup trimis încă',null,'fact'],['','Facturate',S.fc,pc(S.fc)+'% din total',S.fc],['todo go','De ambalat',S.de,'facturate, încă neambalate',null,'amb'],['','Ambalate și trimise',S.am,pc(S.am)+'% din total',S.am]];
+  const KC=['kc-tq','kc-ye','kc-ye','kc-gr','kc-ye','kc-gr'];const K=[['main','Total comenzi',S.n,'în '+tranches().length+' '+(tranches().length>1?'liste':'listă')],['todo go','De pickuit',S.dp,pc(S.dp)+'% din total',null,'pick'],['todo go','De facturat',FT.n-FT.f,FT.n?`din ${FT.n} trimise la facturare`:'niciun calup trimis încă',null,'fact'],['','Facturate',S.fc,pc(S.fc)+'% din total',S.fc],['todo go','De ambalat',S.de,'facturate, încă neambalate',null,'amb'],['','Ambalate și trimise',S.am,pc(S.am)+'% din total',S.am]];
   // comenzi pickuite cu cantități mai mici (cel puțin o linie cu lipsă)
   const PB=orders.filter(hasShort).sort((a,b)=>a.nr-b.nr),PU=PB.filter(o=>!RZ(o)).length,AN=orders.filter(isAnul).length;
-  const probCard=`<div class="kpi go${PU?' bad':''}" role="button" tabindex="0" data-go="prob" title="Du-mă la comanda cu probleme"><span class="k">Comenzi cu probleme</span><b>${PB.length}</b><small>${PB.length?(PU?`${PU} de rezolvat`+(PB.length-PU?` · ${PB.length-PU} ${PB.length-PU===1?'rezolvată':'rezolvate'}`:''):'toate rezolvate')+' · cantități mai mici':'nicio comandă cu cantități lipsă'}</small></div><div class="kpi go${AN?'':' zero'}${anAlert().length?' bad':''}" role="button" tabindex="0" data-go="danul" title="Vezi comenzile anulate"><span class="k">Comenzi anulate</span><b>${AN}</b><small>${AN?(anAlert().length?`${anAlert().length} ${anAlert().length===1?'colet':'colete'} de scos din ambalate`:'apasă ca să vezi lista'):'nicio comandă anulată'}</small></div>`;
+  const probCard=`<div class="kpi kc-rd go${PU?' bad':''}" role="button" tabindex="0" data-go="prob" title="Du-mă la comanda cu probleme"><span class="k">Comenzi cu probleme</span><b>${PB.length}</b><small>${PB.length?(PU?`${PU} de rezolvat`+(PB.length-PU?` · ${PB.length-PU} ${PB.length-PU===1?'rezolvată':'rezolvate'}`:''):'toate rezolvate')+' · cantități mai mici':'nicio comandă cu cantități lipsă'}</small></div><div class="kpi kc-rd go${AN?'':' zero'}${anAlert().length?' bad':''}" role="button" tabindex="0" data-go="danul" title="Vezi comenzile anulate"><span class="k">Comenzi anulate</span><b>${AN}</b><small>${AN?(anAlert().length?`${anAlert().length} ${anAlert().length===1?'colet':'colete'} de scos din ambalate`:'apasă ca să vezi lista'):'nicio comandă anulată'}</small></div>`;
   K.splice(3,0,null);
-  const kp=missCard+K.map(k=>!k?probCard:`<div class="kpi ${k[0]}"${k[5]?` role="button" tabindex="0" data-go="${k[5]}" title="Deschide ${{pick:'Picking',fact:'Facturare',amb:'Ambalare'}[k[5]]}"`:''}><span class="k">${k[1]}</span><b>${k[2]}</b><small>${k[3]}</small>${k[4]!=null?`<div class="meter"><i style="width:${pc(k[4])}%"></i></div>`:''}</div>`).join('');
+  let ki=0;const kp=missCard+K.map(k=>!k?probCard:`<div class="kpi ${KC[ki++]||''} ${k[0]}"${k[5]?` role="button" tabindex="0" data-go="${k[5]}" title="Deschide ${{pick:'Picking',fact:'Facturare',amb:'Ambalare'}[k[5]]}"`:''}><span class="k">${k[1]}</span><b>${k[2]}</b><small>${k[3]}</small>${k[4]!=null?`<div class="meter"><i style="width:${pc(k[4])}%"></i></div>`:''}</div>`).join('');
   const fl=[['Picking',S.pk],['Facturare',S.fc],['Ambalare și trimitere',S.am]].map(x=>`<div><span class="t">${x[0]}</span> <span class="v">${x[1]}/${S.n} · ${pc(x[1])}%</span><div class="meter"><i style="width:${pc(x[1])}%"></i></div></div>`).join('');
   $('dBody').innerHTML=`<div class="kpis">${kp}</div><div class="flow">${fl}</div>
 `;
