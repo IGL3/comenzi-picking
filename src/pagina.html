@@ -674,6 +674,27 @@ body.rzopen{overflow:hidden}
 .rzbtns{display:flex;gap:10px;align-items:center;margin-top:14px;flex:none}.rzbtns .grow{flex:1}.rzbtns button{min-height:48px;font-size:17px;padding:0 18px}
 @media(max-width:700px){.rzopts{grid-template-columns:1fr}.rzbox .rzo{min-height:0}.rzbtns button{padding:0 12px}.rzbox h3{font-size:24px}}
 .pcard.mp:not(.done):not(.short){background:#F8EBC0}
+
+/* Meniul din stânga, organizat pe grupe (decembrie 2026, după preview-ul aprobat) */
+#side{padding:0 0 10px;gap:0}
+#side .mhead{display:flex;align-items:center;gap:8px;padding:14px 12px 14px 16px;border-bottom:1px solid #2c3036;margin-bottom:4px}
+#side a.brand{display:flex;align-items:center;gap:12px;width:auto;flex:1;min-width:0;margin:0;padding:2px;border-radius:12px;text-decoration:none}
+#side a.brand .logo-wrap{width:58px;height:58px;flex:none}
+#side .mbrand{font:800 24px/1 'Barlow Condensed',sans-serif;color:#ECE6DA;white-space:nowrap}
+#side .mbrand small{display:block;font:600 14px Barlow,sans-serif;color:#8f949c;margin-top:4px}
+#side .mclose{width:44px;height:44px;min-height:44px;padding:0;flex:none;border:0;border-radius:12px;background:#262a31;color:#ECE6DA;display:flex;align-items:center;justify-content:center;flex-direction:row}
+#side .mclose svg{width:22px;height:22px}#side .mclose:hover{background:#30343c}
+#side .lbl.mg{margin:18px 22px 6px;font:700 12px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8f949c}
+#side button[role=tab]{flex-direction:row;align-items:center;gap:14px;width:calc(100% - 20px);margin:2px 10px;min-height:50px;padding:0 12px 0 14px;border:1.5px solid transparent;border-radius:14px;font:600 18px Barlow,sans-serif;color:#ECE6DA;box-shadow:none;background:transparent}
+#side button[role=tab].hidden{display:none}
+#side button[role=tab]:hover{background:#22252b}
+#side button[role=tab][aria-selected=true]{background:#14161a;border-color:rgba(0,216,242,.45);color:#00D8F2;font-weight:700;box-shadow:none}
+#side .mic{width:24px;height:24px;flex:none;color:#00D8F2;display:flex}#side .mic svg{width:24px;height:24px}
+#side .mtx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side .cnt{display:none!important}
+#side .mbd{min-width:30px;height:28px;padding:0 9px;box-sizing:border-box;border-radius:8px;font:700 15px Barlow,sans-serif;display:flex;align-items:center;justify-content:center;background:#123b43;color:#00D8F2;flex:none}
+#side .mbd:empty{display:none}#side .mbd.ye{background:#3d3214;color:#FFC21A}#side .mbd.rd{background:#43201f;color:#ff8a80}
+#side .foot{margin-top:auto;padding:14px 22px 6px;border-top:1px solid #2c3036;font-size:14px;font-weight:600;color:#8f949c}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -698,20 +719,23 @@ body.rzopen{overflow:hidden}
 <div class="mback" id="mback"></div>
 <div class="shell">
 <aside class="side" id="side" role="tablist" aria-label="Secțiuni">
-  <a class="brand" id="brand" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a>
-  <div class="lbl">Deschide</div>
-  <button role="tab" id="t-home" aria-selected="false">Acasă<span class="cnt" id="c-home"></span></button>
-  <button role="tab" id="t-dash" aria-selected="false">Dashboard<span class="cnt" id="c-dash"></span></button>
-  <button role="tab" id="t-verif" aria-selected="true">Lista comenzi<span class="cnt" id="c-verif"></span></button>
-  <button role="tab" id="t-pick" aria-selected="false">Picking<span class="cnt" id="c-pick"></span></button>
-  <button role="tab" id="t-fact" aria-selected="false" class="hidden">Facturare<span class="cnt" id="c-fact"></span></button>
-  <button role="tab" id="t-amb" aria-selected="false">Ambalare<span class="cnt" id="c-amb"></span></button>
-  <button role="tab" id="t-fbe" aria-selected="false">FBE<span class="cnt" id="c-fbe"></span></button>
-  <button role="tab" id="t-inv" aria-selected="false">Inventar<span class="cnt" id="c-inv"></span></button>
-  <button role="tab" id="t-ret" aria-selected="false">Retururi<span class="cnt" id="c-ret"></span></button>
-  <button role="tab" id="t-gest" aria-selected="false">Gestiune<span class="cnt" id="c-gest"></span></button>
-  <button role="tab" id="t-test" aria-selected="false">Teste<span class="cnt" id="c-test">doar administratori</span></button>
-  <button role="tab" id="t-setari" aria-selected="false">Setări<span class="cnt" id="c-setari"></span></button>
+  <div class="mhead"><a class="brand" id="brand" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span><span class="mbrand">Quasar &amp; Co.<small>Comenzi și depozit</small></span></a><button type="button" class="mclose" id="mClose" aria-label="Închide meniul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div>
+  <div class="lbl mg">Principal</div>
+  <button role="tab" id="t-home" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="mtx">Acasă</span><span class="cnt" id="c-home"></span><span class="mbd" id="b-home"></span></button>
+  <button role="tab" id="t-dash" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 1 1 16 0M12 15l4-4M7 19h10"/></svg></span><span class="mtx">Dashboard</span><span class="cnt" id="c-dash"></span><span class="mbd" id="b-dash"></span></button>
+  <div class="lbl mg">Operațiuni zilnice</div>
+   <button role="tab" id="t-verif" aria-selected="true"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M9 14l2 2 4-4"/></svg></span><span class="mtx">Lista comenzi</span><span class="cnt" id="c-verif"></span><span class="mbd" id="b-verif"></span></button>
+  <button role="tab" id="t-pick" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2M14 18h2M18 14v6M20 17h-2"/></svg></span><span class="mtx">Picking</span><span class="cnt" id="c-pick"></span><span class="mbd" id="b-pick"></span></button>
+  <button role="tab" id="t-fact" aria-selected="false" class="hidden"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span><span class="mtx">Facturare</span><span class="cnt" id="c-fact"></span><span class="mbd" id="b-fact"></span></button>
+  <button role="tab" id="t-amb" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span><span class="mtx">Ambalare</span><span class="cnt" id="c-amb"></span><span class="mbd" id="b-amb"></span></button>
+  <button role="tab" id="t-fbe" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12M8 21v-7h8v7"/></svg></span><span class="mtx">FBE</span><span class="cnt" id="c-fbe"></span><span class="mbd" id="b-fbe"></span></button>
+  <div class="lbl mg">Gestiune și stoc</div>
+   <button role="tab" id="t-inv" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4zM6 9V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M4 14h16"/></svg></span><span class="mtx">Inventar</span><span class="cnt" id="c-inv"></span><span class="mbd" id="b-inv"></span></button>
+  <button role="tab" id="t-ret" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><span class="mtx">Retururi</span><span class="cnt" id="c-ret"></span><span class="mbd" id="b-ret"></span></button>
+  <button role="tab" id="t-gest" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg></span><span class="mtx">Gestiune</span><span class="cnt" id="c-gest"></span><span class="mbd" id="b-gest"></span></button>
+  <div class="lbl mg">Sistem</div>
+   <button role="tab" id="t-test" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/></svg></span><span class="mtx">Teste</span><span class="cnt" id="c-test">doar administratori</span><span class="mbd" id="b-test"></span></button>
+  <button role="tab" id="t-setari" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="mtx">Setări</span><span class="cnt" id="c-setari"></span><span class="mbd" id="b-setari"></span></button>
   <div class="foot" id="sideFoot"></div>
 </aside>
 <div class="content">
@@ -1719,7 +1743,7 @@ async function lfSave(){
   if(c!==''){await putLoc(sku,c,a);done.push('locație salvată')}else if(ren&&L0)await putLoc(sku,L0.c,L0.a);
   if(ren){if(extra.has(old))await delLoc(old);await prodPut(old,{del:1,to:sku});done.push(`SKU schimbat din ${old} în ${sku}`)}
   return done.length?`${sku}: ${done.join(', ')}.`:`${sku}: nimic de schimbat.`}
-function renderAll(){try{if(esOrders.length)renderEs()}catch(e){} // esOrders e declarat mai jos (let): înainte de declarare intră în catch
+function renderAll(){try{if(esOrders.length)renderEs()}catch(e){}setTimeout(()=>{try{menuBadges()}catch(e){}},0); // esOrders e declarat mai jos (let): înainte de declarare intră în catch
   setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan();homeNumsUpd();if(typeof renderFbe==='function')renderFbe();if(typeof renderGest==='function')renderGest()}
 
 /* ---------- bife ---------- */
@@ -2164,6 +2188,20 @@ function menu(o){const was=$('side').classList.contains('open');$('side').classL
   if(o&&!was){menuY=window.scrollY;Object.assign(document.body.style,{position:'fixed',top:-menuY+'px',left:'0',right:'0',overflow:'hidden'})}
   else if(!o&&was){Object.assign(document.body.style,{position:'',top:'',left:'',right:'',overflow:''});window.scrollTo(0,menuY)}}
 syncTitle();
+
+/* cifrele din meniu (etichetele din dreapta): ce e de făcut în fiecare secțiune; 0 = fără etichetă */
+function menuBadges(){try{
+  const set=(k,n,c,t)=>{const b=$('b-'+k);if(!b)return;b.textContent=n>0?String(n):'';b.className='mbd'+(c?' '+c:'');b.title=n>0?t:''};
+  const SL=sentList(),df=SL.reduce((s,x)=>s+x.os.filter(o=>!isAnul(o)&&!prog.f[o.nr]).length,0);
+  set('verif',df,'',`${df} de facturat`);
+  const dp=orders.length?dayStats(orders).dp:0;set('pick',dp,'ye',`${dp} de pickuit`);
+  const da=orders.filter(o=>isF(o)&&!isA(o)&&!isAnul(o)).length;set('amb',da,'',`${da} de ambalat`);
+  const fo=Object.values((typeof fbes!=='undefined'&&fbes)||{}).filter(o=>o&&o.id&&!o.del&&!o.c).length;set('fbe',fo,'',`${fo} comenzi FBE deschise`);
+  const rw=Object.values((typeof rets!=='undefined'&&rets)||{}).filter(r=>r&&!r.s).length;set('ret',rw,'ye',`${rw} retururi în așteptare`);
+  const fl=allMissing().length;set('gest',fl,'rd',`${fl} produse fără locație`);
+}catch(e){}}
+setInterval(menuBadges,2000);
+$('mClose').onclick=()=>menu(false);
 $('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('hMenu').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare (în Lista comenzi)'],['amb','Ambalare'],['fbe','FBE (picking)'],['fbec','Creare comandă FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse'],['gest','Gestiune (specificații)'],['prod','Modificare EAN, SKU, denumire']];
