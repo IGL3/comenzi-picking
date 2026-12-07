@@ -734,9 +734,51 @@ body.rzopen{overflow:hidden}
 #auth.land .acard{display:none}
 #auth:not(.land) .aland{filter:brightness(.35);pointer-events:none}
 #auth .acard{position:relative;z-index:2}
-#auth .aclose{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:10px;background:none;color:#5b6470;font-size:22px;z-index:3}
-#auth .aclose:hover{background:rgba(0,0,0,.06)}
-@media(max-width:700px){#auth:not(.land){place-items:end center}#auth .acard{width:100%;border-radius:22px 22px 0 0;max-height:92%;overflow:auto}#auth .albtn{width:100%}}
+@media(max-width:700px){#auth:not(.land){place-items:end center}#auth .acard{width:100%;border-radius:28px 28px 0 0;max-height:94%;overflow:auto;padding:22px 20px 26px}#auth .albtn{width:100%}}
+
+/* Fereastra de logare „în relief” pe culoarea închisă (decembrie 2026) */
+#auth:not(.land){background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(0,216,242,.10),rgba(0,216,242,0) 40%),#1A1C21}
+#auth .acard{width:min(420px,100%);padding:24px 26px 22px;border-radius:28px;background:linear-gradient(155deg,#272a31,#1f2127 60%,#1b1d22);border:1px solid rgba(255,255,255,.07);color:#ECE6DA;font-family:Barlow,sans-serif;box-shadow:var(--sx,4px) var(--sy,20px) 50px rgba(0,0,0,.75),var(--hx,0px) var(--hy,0px) 30px rgba(0,216,242,.06),inset 0 1px 0 rgba(255,255,255,.07)}
+#auth .atop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+#auth .alw{display:flex;align-items:center;gap:10px;min-width:0}#auth .alw .logo{width:34px;height:34px;flex:none}
+#auth .abr{display:flex;flex-direction:column;gap:3px;font:800 19px/1 "Barlow Condensed",sans-serif;color:#ECE6DA}
+#auth .abr small{font:800 11px/1 Barlow,sans-serif;letter-spacing:.16em;color:#00D8F2}
+#auth .aclose{flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:linear-gradient(155deg,#2c2f37,#22252b);color:#c9c4b9;display:grid;place-items:center;box-shadow:3px 4px 8px rgba(0,0,0,.6),-2px -2px 6px rgba(255,255,255,.06)}
+#auth .agroove{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;border-radius:999px;background:#15171b;box-shadow:inset 2px 3px 6px rgba(0,0,0,.6),inset -2px -2px 5px rgba(255,255,255,.05)}
+#auth .agth{position:absolute;top:3px;left:3px;width:calc(50% - 3px);height:calc(100% - 6px);border-radius:999px;background:linear-gradient(160deg,#363a44,#2a2d34);box-shadow:2px 2px 6px rgba(0,0,0,.6),-1px -1px 4px rgba(255,255,255,.06);transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .2s}
+#auth .agroove.up .agth{transform:translateX(100%)}#auth .agroove.rs .agth{opacity:0}
+#auth .agroove button{position:relative;z-index:1;min-height:40px;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;font:700 15px Barlow,sans-serif;color:#8f949c}
+#auth .agroove button[aria-pressed=true]{color:#ECE6DA}
+#auth .adial{position:relative;width:76px;height:76px;margin:16px auto 12px;border-radius:50%;background:#15171b;display:grid;place-items:center;box-shadow:inset 3px 4px 8px rgba(0,0,0,.6),inset -3px -3px 7px rgba(255,255,255,.05)}
+#auth .adt{position:absolute;top:6px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;transform-origin:3px 32px;transform:rotate(calc(var(--i)*45deg));background:rgba(236,230,218,.14);transition:background .2s,box-shadow .2s}
+#auth .adt.on{background:#00D8F2;box-shadow:0 0 6px rgba(0,216,242,.75)}
+#auth .acap{position:relative;width:40px;height:40px;border-radius:50%;background:linear-gradient(155deg,#2c2f37,#22252b);display:grid;place-items:center;box-shadow:3px 4px 8px rgba(0,0,0,.6),-2px -2px 6px rgba(255,255,255,.06);transition:background .25s}
+#auth .anee{position:absolute;inset:0;transform:rotate(var(--n,0deg));transition:transform .32s cubic-bezier(.22,1,.36,1)}
+#auth .anee::after{content:"";position:absolute;top:5px;left:50%;width:3px;height:10px;margin-left:-1.5px;border-radius:2px;background:#00D8F2}
+#auth .acap svg{display:none}#auth .adial.done .acap{background:#00D8F2}#auth .adial.done .anee{display:none}#auth .adial.done .acap svg{display:block}
+#auth:not([data-pane=authForm]) .agroove,#auth:not([data-pane=authForm]) .adial{display:none}
+#auth .acard h2{margin:0 0 4px;font:800 30px/1.05 "Barlow Condensed",sans-serif;text-align:center;color:#ECE6DA}
+#auth .acard .note{margin:0 0 4px;font:500 14px/1.4 Barlow,sans-serif;text-align:center;color:#a9a49a}
+#auth .acard form label:not(.ck){display:block;font:700 13px/1.3 Barlow,sans-serif;color:#a9a49a}
+#auth .acard form input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;height:46px;min-height:46px;margin-top:6px;padding:0 14px;border:0;border-radius:13px;background:#15171b;color:#ECE6DA;font:600 16px Barlow,sans-serif;box-shadow:inset 3px 4px 8px rgba(0,0,0,.6),inset -2px -3px 6px rgba(255,255,255,.05);outline:none}
+#auth .acard form input::placeholder{color:#6f747c}
+#auth .acard form input:not([type=checkbox]):focus{outline:2px solid #00B8D0;outline-offset:2px}
+#auth .acard form input:-webkit-autofill{-webkit-text-fill-color:#ECE6DA;-webkit-box-shadow:0 0 0 1000px #15171b inset;transition:background-color 999999s}
+#authForm #lRem{color:#c9c4b9;font-size:14px;gap:12px;cursor:pointer}
+#authForm #lRem input{appearance:none;-webkit-appearance:none;flex:0 0 46px;width:46px;height:26px;min-height:26px;margin:0;padding:0;border:0;border-radius:999px;background:#15171b;position:relative;cursor:pointer;box-shadow:inset 2px 2px 5px rgba(0,0,0,.65),inset -2px -2px 4px rgba(255,255,255,.05);transition:background .2s}
+#authForm #lRem input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#ECE6DA;box-shadow:1px 2px 4px rgba(0,0,0,.6);transition:transform .22s cubic-bezier(.22,1,.36,1)}
+#authForm #lRem input:checked{background:#0a8fa3}#authForm #lRem input:checked::after{transform:translateX(20px)}
+#authForm #lRem input:focus-visible{outline:2px solid #00B8D0;outline-offset:2px}
+#auth #aGo,#auth #aWait .alinks button,#auth #aNoAcc .alinks button{min-height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(155deg,#2c2f37,#22252b);color:#ECE6DA;font:800 17px Barlow,sans-serif;box-shadow:4px 6px 14px rgba(0,0,0,.6),-4px -4px 10px rgba(255,255,255,.05);transition:background .25s,color .25s}
+#auth #aGo.ready,#auth #aCheck,#auth #aRetry{background:#00D8F2;color:#0d1114;border-color:#00D8F2}
+#auth #aGo:active{transform:translateY(1px)}
+#auth #aWait .alinks button,#auth #aNoAcc .alinks button{min-height:46px;font-size:15px;padding:0 16px}
+#auth #aWait p,#auth #aNoAcc p{color:#c9c4b9;line-height:1.45}
+#auth .acard .msg{margin:10px 0 0;text-align:center;font:600 14px/1.35 Barlow,sans-serif;background:none;border:0;padding:0}
+#auth .acard .msg.err{color:#ff8a80}#auth .acard .msg.ok{color:#00D8F2}
+#auth .acard>.alinks{display:flex;justify-content:center;margin-top:6px}#auth #aSwitch{display:none}
+#auth #aForgot{background:none;border:0;box-shadow:none;color:#00D8F2;font:700 14px Barlow,sans-serif;min-height:44px;padding:0 8px}
+#auth #aForgot:hover{color:#7ae9f7;text-decoration:underline}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -753,15 +795,20 @@ body.rzopen{overflow:hidden}
   <div class="alsp alsp2"></div>
   <div class="alfoot">Quasar Comex SRL · Focșani</div>
 </div>
-<div class="acard">
-  <button type="button" class="aclose" id="aClose" aria-label="Închide">✕</button>
-  <div class="hz" style="border-radius:10px 10px 0 0;margin:-28px -28px 22px"></div>
-  <h2 id="authT">Intră în cont</h2>
-  <p class="note" id="authSub">EcomFlow · Quasar &amp; Co.</p>
+<div class="acard" id="aCard">
+  <!-- fereastra de logare „în relief” pe culoarea închisă (decembrie 2026, după preview-ul aprobat; adaptată din modelul trimis de utilizator) -->
+  <div class="atop"><span class="alw"><span class="logo" aria-hidden="true"></span><span class="abr">Quasar &amp; Co.<small>ECOMFLOW</small></span></span>
+    <button type="button" class="aclose" id="aClose" aria-label="Închide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="agroove" id="aGroove"><span class="agth" aria-hidden="true"></span><button type="button" data-am="in" aria-pressed="true">Intră</button><button type="button" data-am="up" aria-pressed="false">Cont nou</button></div>
+  <div class="adial" id="aDial" role="img" aria-label="Completat 0 din 8"><i class="adt" style="--i:0"></i><i class="adt" style="--i:1"></i><i class="adt" style="--i:2"></i><i class="adt" style="--i:3"></i><i class="adt" style="--i:4"></i><i class="adt" style="--i:5"></i><i class="adt" style="--i:6"></i><i class="adt" style="--i:7"></i>
+    <span class="acap"><span class="anee"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d1114" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+  <h2 id="authT">Bine ai revenit.</h2>
+  <p class="note" id="authSub">Intră cu emailul și parola contului tău din echipă.</p>
   <form id="authForm" autocomplete="on">
     <label id="lNume" class="hidden">Numele tău (îl văd colegii la bife)<input id="aNume" autocomplete="name" placeholder="ex. Ionuț Găină"></label>
-    <label>Email<input id="aMail" type="email" autocomplete="username" required></label>
-    <label id="lPass">Parolă<input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label>Email<input id="aMail" type="email" autocomplete="username" required placeholder="nume@firma.ro"></label>
+    <label id="lPass">Parolă<input id="aPass" type="password" autocomplete="current-password" minlength="6" required placeholder="Cel puțin 6 caractere"></label>
+    <label id="lConf" class="hidden">Confirmă parola<input id="aConf" type="password" autocomplete="new-password" placeholder="Scrie parola din nou"></label>
     <label class="ck" id="lRem"><input type="checkbox" id="aRem" checked> Ține minte datele de logare pe acest dispozitiv</label>
     <button type="submit" id="aGo">Intră</button>
   </form>
@@ -2261,7 +2308,12 @@ setInterval(menuBadges,2000);
 $('mClose').onclick=()=>menu(false);
 
 /* pagina de start: „Intră în cont” deschide formularul de logare; ✕ / Esc revin la pagina de start */
-$('aLogin').onclick=()=>{const a=$('auth');a.dataset.open='1';a.classList.remove('land');setTimeout(()=>{try{($('aMail').value?$('aPass'):$('aMail')).focus()}catch(e){}},50)};
+$('aLogin').onclick=()=>{const a=$('auth');a.dataset.open='1';a.classList.remove('land');if(window.__aDial)setTimeout(window.__aDial,60);setTimeout(()=>{try{($('aMail').value?$('aPass'):$('aMail')).focus()}catch(e){}},50)};
+/* pe calculator (mouse), umbra cardului și lumina din fundal urmăresc mouse-ul; pe ecranele tactile cardul stă fix */
+(()=>{const a=$('auth');if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  a.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||a.classList.contains('land'))return;
+    const lx=Math.max(-1,Math.min(1,e.clientX/innerWidth*2-1)),ly=Math.max(-1,Math.min(1,e.clientY/innerHeight*2-1)),S=(k,v)=>a.style.setProperty(k,v);
+    S('--sx',(-lx*14).toFixed(1)+'px');S('--sy',(18-ly*16).toFixed(1)+'px');S('--hx',(lx*11).toFixed(1)+'px');S('--hy',(ly*12).toFixed(1)+'px');S('--gx',(50+lx*34).toFixed(1)+'%');S('--gy',(50+ly*34).toFixed(1)+'%')})})();
 $('aClose').onclick=()=>{const a=$('auth');delete a.dataset.open;if(!$('authForm').classList.contains('hidden'))a.classList.add('land')};
 $('auth').addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('auth').classList.contains('land')&&!$('authForm').classList.contains('hidden'))$('aClose').click()});
 $('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('hMenu').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
@@ -3385,11 +3437,20 @@ if(window.claude){
   const aMsg=(t,k)=>say(am,t,k);
   const ER={'auth/invalid-credential':'Email sau parolă greșită.','auth/wrong-password':'Parolă greșită.','auth/user-not-found':'Nu există cont cu emailul ăsta.','auth/email-already-in-use':'Există deja un cont cu emailul ăsta. Intră în cont.','auth/weak-password':'Parola trebuie să aibă cel puțin 6 caractere.','auth/invalid-email':'Emailul nu e corect.','auth/too-many-requests':'Prea multe încercări. Mai încearcă peste câteva minute.','auth/network-request-failed':'Nu e internet.','auth/operation-not-allowed':'Logarea cu email nu e pornită în Firebase (Authentication → Sign-in method → Email/Password).','auth/unauthorized-domain':'Domeniul nu e autorizat în Firebase (Authentication → Settings → Authorized domains).'};
   const em=e=>ER[e?.code]||('Eroare: '+(e?.code||e?.message||e));
-  const panel=w=>{$('auth').classList.remove('hidden');$('auth').classList.toggle('land',w==='authForm'&&!$('auth').dataset.open);$('aClose').classList.toggle('hidden',w!=='authForm');for(const x of ['authForm','aWait','aNoAcc'])$(x).classList.toggle('hidden',x!==w);document.querySelector('.alinks').classList.toggle('hidden',w!=='authForm')};
+  const panel=w=>{$('auth').classList.remove('hidden');$('auth').dataset.pane=w;$('auth').classList.toggle('land',w==='authForm'&&!$('auth').dataset.open);$('aClose').classList.toggle('hidden',w!=='authForm');for(const x of ['authForm','aWait','aNoAcc'])$(x).classList.toggle('hidden',x!==w);document.querySelector('.alinks').classList.toggle('hidden',w!=='authForm')};
   function setMode(m){mode=m;$('lNume').classList.toggle('hidden',m!=='up');$('lPass').classList.toggle('hidden',m==='reset');$('lRem').classList.toggle('hidden',m==='reset');$('aPass').required=m!=='reset';
-    $('authT').textContent={in:'Intră în cont',up:'Creează cont',reset:'Resetează parola'}[m];$('aGo').textContent={in:'Intră',up:'Creează contul',reset:'Trimite emailul de resetare'}[m];
+    $('authT').textContent={in:'Bine ai revenit.',up:'Creează-ți contul.',reset:'Resetează parola'}[m];
+    $('authSub').textContent={in:'Intră cu emailul și parola contului tău din echipă.',up:'Confirmi emailul, apoi administratorul te adaugă în echipă.',reset:'Îți trimitem pe email un link pentru parolă nouă.'}[m];
+    $('lConf').classList.toggle('hidden',m!=='up');$('aConf').required=m==='up';const g=$('aGroove');g.classList.toggle('up',m==='up');g.classList.toggle('rs',m==='reset');
+    g.querySelectorAll('[data-am]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.am===m)));$('aGo').textContent={in:'Intră',up:'Creează contul',reset:'Trimite emailul de resetare'}[m];
     $('aSwitch').textContent=m==='in'?'Nu ai cont? Creează unul':'Ai deja cont? Intră';$('aPass').autocomplete=m==='up'?'new-password':'current-password';aMsg('')}
-  $('aSwitch').onclick=()=>setMode(mode==='in'?'up':'in');$('aForgot').onclick=()=>setMode('reset');
+  $('aSwitch').onclick=()=>setMode(mode==='in'?'up':'in');$('aGroove').querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{setMode(b.dataset.am);aDial()});
+  /* cadranul: punctele se aprind pe măsură ce câmpurile sunt completate corect (la „Intră” 4+4, la „Cont nou” câte 2 pe câmp) */
+  function aDial(){const em=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('aMail').value.trim()),pw=$('aPass').value.length>=6,nm=$('aNume').value.trim().length>=2,cf=pw&&$('aConf').value===$('aPass').value;
+    const n=mode==='up'?(nm?2:0)+(em?2:0)+(pw?2:0)+(cf?2:0):mode==='reset'?(em?8:0):(em?4:0)+(pw?4:0),d=$('aDial');
+    d.querySelectorAll('.adt').forEach((x,i)=>x.classList.toggle('on',i<n));d.style.setProperty('--n',n*45+'deg');d.classList.toggle('done',n===8);$('aGo').classList.toggle('ready',n===8);
+    d.setAttribute('aria-label',n===8?'Totul e completat corect':`Completat ${n} din 8`)}
+  window.__aDial=aDial;$('authForm').addEventListener('input',aDial);$('authForm').addEventListener('change',aDial);$('aForgot').onclick=()=>setMode('reset');
   goLocal('Se verifică contul…');setMode('in');
   (async()=>{
     try{await ld(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);await Promise.all([ld(`https://www.gstatic.com/firebasejs/${V}/firebase-auth-compat.js`),ld(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore-compat.js`)])}
@@ -3407,6 +3468,7 @@ if(window.claude){
       try{
         if(mode==='reset'){await auth.sendPasswordResetEmail(mail);aMsg('Ți-am trimis pe email un link pentru parolă nouă.','ok')}
         else if(mode==='up'){const nume=clean($('aNume').value);if(!nume){aMsg('Scrie-ți numele, ca să-l vadă colegii la bife.','err');$('aGo').disabled=false;return}
+          if($('aConf').value!==pw){aMsg('Parolele nu sunt la fel.','err');$('aGo').disabled=false;return}
           const c=await auth.createUserWithEmailAndPassword(mail,pw);await c.user.updateProfile({displayName:nume});await c.user.sendEmailVerification();onUser(c.user)}
         else await auth.signInWithEmailAndPassword(mail,pw);
         if(mode!=='reset'){rememberLogin(mail,pw);ls.set('amb_sel',null);if(amb)renderAmbInv()} // la fiecare logare: inventarul de ambalaje pornește de la ultimul inventar
@@ -3421,7 +3483,7 @@ if(window.claude){
         // parola o păstrează managerul de parole al browserului / telefonului (Chrome, Safari + iCloud Keychain), nu aplicația
         try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:mail,password:pw,name:mail}))}catch(e){}}
       else{ls.set('login_mail',null);ls.set('login_rem','0')}}
-    function prefillLogin(){const m=ls.get('login_mail');$('aRem').checked=ls.get('login_rem')!=='0';if(m&&!$('aMail').value)$('aMail').value=m;
+    function prefillLogin(){setTimeout(()=>window.__aDial&&window.__aDial(),700);const m=ls.get('login_mail');$('aRem').checked=ls.get('login_rem')!=='0';if(m&&!$('aMail').value)$('aMail').value=m;
       try{if(m&&window.PasswordCredential&&navigator.credentials)navigator.credentials.get({password:true,mediation:'optional'}).then(c=>{if(c&&c.password&&(!c.id||c.id===m||!$('aMail').value)){$('aMail').value=c.id||m;$('aPass').value=c.password;$('aGo').focus()}}).catch(()=>{})}catch(e){}
       if(m&&!$('aPass').value)setTimeout(()=>$('aPass').focus(),50)}
     function dayExpired(){return !!auth.currentUser&&ls.get('login_day')!==today()}
