@@ -284,6 +284,9 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .awbt{font-size:12px;font-weight:600;color:#5b6470;white-space:nowrap;margin-top:2px}.pcard>.awbt{font-size:14px;margin-top:2px}
 #awbSync,.awbmsg{display:none}body.testm #awbSync{display:inline-block}body.testm.no-fact #awbSync{display:none}body.testm .awbmsg:not(:empty){display:inline-block;font-size:14px;color:#a9a39a;margin-right:8px}
 body.testm #aAwbMsg:not(:empty){display:block;margin:-4px 0 8px}.awbmsg.err{color:#ff8a80!important}
+.aqbar{flex-wrap:wrap;gap:10px;align-items:center}.aqw{position:relative;flex:1 1 320px;max-width:560px;display:flex}
+#aQ{width:100%;font-size:16px;padding:10px 40px 10px 14px;border-radius:10px}.aqx{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:#5b6470;font-size:18px;padding:6px 10px;cursor:pointer;min-width:0}
+.aqx.hidden{display:none}.aqn{font-size:14px;color:#a9a39a}.aqn b{color:#ECE6DA}@media(max-width:700px){.aqw{flex-basis:100%;max-width:none}#aQ{font-size:17px}}
 .ascan{display:none}body.testm #p-amb .ascan{display:block;margin:6px 0 10px;padding:8px 14px;border-radius:10px;background:#24272e;color:#a9a39a;font-size:15px}
 body.testm #p-amb .ascan .araw{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}body.testm #p-amb .ascan.ok{background:#1f5b3a;color:#fff;font-weight:700}body.testm #p-amb .ascan.err{background:#8a1c1c;color:#fff;font-weight:700}
 .aid{font-size:18px;font-weight:700;margin:0 0 10px;color:#3a362f}.alns{display:flex;flex-direction:column;gap:8px;margin:6px 0}.aln{display:flex;gap:12px;align-items:baseline;text-align:left;padding:10px 12px;border-radius:10px;background:#fff;border:2px solid #d6cfc2}
@@ -760,6 +763,7 @@ body.rzopen{overflow:hidden}
     <div id="aScanMsg" class="ascan" aria-live="polite">Scanează AWB-ul coletului</div><div id="aAwbMsg" class="awbmsg"></div>
     <div class="tpdlg hidden" id="aDlg" role="dialog" aria-modal="true"><div class="tpbox" id="aDlgBox"></div></div>
     <p class="note" style="margin:0 0 12px">Aici apar comenzile bifate „Facturat”. După ce o comandă e ambalată, bifeaz-o „Trimis”.</p>
+    <div class="bar aqbar"><span class="aqw"><input type="text" id="aQ" placeholder="Caută comandă, client, SKU, AWB…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Caută în Ambalare"><button type="button" class="aqx hidden" id="aQx" aria-label="Golește căutarea">✕</button></span><span class="aqn" id="aQn" aria-live="polite"></span></div>
     <div class="bar"><span class="grow" id="aInfo"></span>
       <label class="ck"><input type="checkbox" id="aHide" checked> Doar ce nu e trimis</label>
       <button class="ghost" id="aAll">Selectează toate comenzile (trimise)</button></div>
@@ -1491,8 +1495,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ack],[data
   if(b.dataset.ackno){ackAsk=null;renderAll();return}
   const nr=b.dataset.ack;if(!b.dataset.ack2){ackAsk=+nr;renderAll();return}
   ackAsk=null;const r=(prog.r||{})[nr];if(!r)return;setProg({r:{[nr]:{...r,ack:{n:me(),t:Date.now()}}}})});
+/* căutarea din Ambalare: toate cuvintele trebuie să apară (fără diacritice) în Nr., Id, client, telefon, companie, delegat, cod fiscal, canal,
+   SKU, EAN (din linie sau din baza EAN), denumire, AWB; la cifre se compară și fără spații/semne (telefon, AWB) */
+function aHay(o,skuE){const P=[o.nr,o.id,o.client,o.tel,o.firma,o.deleg,o.cf,o.canal,awbOf(o)];
+  allL(o).forEach(l=>{P.push(l.sku,l.ean,l.prod);(skuE[String(l.sku)]||[]).forEach(e=>P.push(e))});const t=norm(P.filter(x=>x!=null&&x!=='').join(' | '));return t+' | '+t.replace(/[^0-9a-z]/g,'')}
+function ambList(){const all=orders.filter(isF),hide=$('aHide').checked,q=norm($('aQ').value);let M=all;
+  if(q){const skuE={};for(const e in eanDb){const x=eanDb[e];if(x&&x.s)(skuE[String(x.s)]=skuE[String(x.s)]||[]).push(e)}
+    const T=q.split(/\s+/).filter(Boolean),H=all.map(o=>[o,aHay(o,skuE)]),qd=q.replace(/[^0-9a-z]/g,'');
+    // întâi expresia întreagă (ex. „client 2”), apoi, dacă nu se găsește nimic, fiecare cuvânt oriunde în comandă
+    const P=H.filter(([o,h])=>h.includes(q)||(qd.length>=4&&/\d/.test(qd)&&h.includes(qd)));
+    M=(P.length?P:H.filter(([o,h])=>T.every(t=>h.includes(t)||(/\d/.test(t)&&h.includes(t.replace(/[^0-9a-z]/g,'')))))).map(x=>x[0])}
+  return {all,q,M,L:M.filter(o=>!hide||!isA(o))}}
 function renderAmb(){$('aAnul').innerHTML=anulBar();if(testMode)setTimeout(()=>{try{awbAuto()}catch(e){}},300);
-  const all=orders.filter(isF),hide=$('aHide').checked,L=all.filter(o=>!hide||!isA(o)),na=all.filter(isA).length;
+  const {all,q,M,L}=ambList(),na=all.filter(isA).length,hidQ=M.length-L.length;
+  $('aQx').classList.toggle('hidden',!$('aQ').value);
+  $('aQn').innerHTML=q?`<b>${L.length}</b> ${L.length===1?'comandă găsită':'comenzi găsite'}${hidQ?` · ${hidQ} ${hidQ===1?'ascunsă':'ascunse'} de „Doar ce nu e trimis”`:''}`:'';
+  if(q&&!L.length&&all.length){$('aInfo').textContent=`${all.length} comenzi facturate · ${na} trimise · ${all.length-na} de ambalat`;$('c-amb').textContent=`${all.length-na} de ambalat`;$('aAll').classList.add('hidden');
+    $('aBody').innerHTML=`<div class="empty">Nicio comandă găsită pentru „${esc($('aQ').value.trim())}”${hidQ?' — debifează „Doar ce nu e trimis” ca să vezi și comenzile trimise':''}.</div>`;return}
   $('aInfo').textContent=all.length?`${all.length} comenzi facturate · ${na} trimise · ${all.length-na} de ambalat`:'';
   $('c-amb').textContent=all.length?`${all.length-na} de ambalat`:'';
   $('aAll').classList.toggle('hidden',!all.length||!isAdmin);$('aAll').textContent=all.length&&na===all.length?'Deselectează toate comenzile':'Selectează toate comenzile (trimise)';
@@ -2069,9 +2088,12 @@ function goProb(){
 }
 $('dBody').addEventListener('click',goDash);
 $('dBody').addEventListener('keydown',e=>{if(e.key==='Enter')goDash(e)});$('aHide').onchange=renderAmb;
+$('aQ').addEventListener('input',renderAmb);
+$('aQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('aQ').value='';renderAmb();$('aQ').blur()}else if(e.key==='Enter'){e.preventDefault();$('aQ').blur()}});
+$('aQx').onclick=()=>{$('aQ').value='';renderAmb();if(!isPhone())$('aQ').focus()};
 function ambAll(on,list){const st={n:me(),t:Date.now()},a={};for(const o of list){if(on){if(!isA(o))a[o.nr]=st}else if(isA(o))a[o.nr]=null}if(Object.keys(a).length)setProg({a})}
 $('aAll').onclick=()=>{if(!isAdmin)return;const all=orders.filter(isF);ambAll(all.some(o=>!isA(o)),all)};
-$('aBody').addEventListener('change',e=>{if(e.target.id!=='aAllCk')return;e.stopPropagation();const all=orders.filter(isF),L=$('aHide').checked?all.filter(o=>!isA(o)):all;ambAll(e.target.checked,L)},true);
+$('aBody').addEventListener('change',e=>{if(e.target.id!=='aAllCk')return;e.stopPropagation();const {L}=ambList();ambAll(e.target.checked,L)},true);
 $('pBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.open){openBatch(b.dataset.open);return}
