@@ -714,14 +714,50 @@ body.rzopen{overflow:hidden}
 #dBody .kpi.old::after{content:'';position:absolute;top:8px;right:9px;width:16px;height:14px;background:#FFC21A;-webkit-clip-path:polygon(50% 0,100% 100%,0 100%);clip-path:polygon(50% 0,100% 100%,0 100%)}
 }
 @media(max-width:380px){#dBody .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Pagina de start (înainte de logare, doar pe GitHub): varianta A, pe telefon și pe calculator */
+#auth{background:#1A1C21;padding:0}
+.aland{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:0 24px;color:#ECE6DA;font-family:Barlow,system-ui,sans-serif;transition:filter .2s,opacity .2s}
+.alsp{flex:1}.alsp2{display:none}@media(min-width:701px){.aland .alsp:nth-child(5){flex:0 0 44px}.aland .alsp2{display:block}}
+.alogo{position:relative;width:min(300px,62vw);aspect-ratio:1;flex:none}
+.alogo i{position:absolute;border-radius:50%}
+.alglow{inset:-14%;background:radial-gradient(circle,rgba(0,216,242,.2),rgba(0,216,242,0) 62%)}
+.alr2{inset:0;border:2px dashed rgba(0,216,242,.35);animation:alspinr 60s linear infinite}
+.alr1{inset:11%;border:3px solid transparent;border-top-color:#00D8F2;border-right-color:rgba(0,216,242,.4);animation:alspin 40s linear infinite}
+.allg{position:absolute;inset:24%;display:block}.allg .logo{display:block;width:100%;height:100%}
+@keyframes alspin{to{transform:rotate(360deg)}}@keyframes alspinr{to{transform:rotate(-360deg)}}
+.altitle{margin-top:30px;font:800 clamp(38px,5vw,56px)/1 "Barlow Condensed",sans-serif;text-align:center}
+.alsub{margin-top:10px;font:700 clamp(22px,2.6vw,30px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#00D8F2;text-align:center}
+#auth .albtn{width:min(360px,100%);min-height:58px;border:0;border-radius:16px;background:#00D8F2;color:#0d1114;font:800 19px Barlow,sans-serif;cursor:pointer}
+#auth .albtn:hover{filter:brightness(1.07)}
+.alfoot{margin:16px 0 22px;font-size:13px;color:#8f949c;text-align:center}
+#auth.land .acard{display:none}
+#auth:not(.land) .aland{filter:brightness(.35);pointer-events:none}
+#auth .acard{position:relative;z-index:2}
+#auth .aclose{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:10px;background:none;color:#5b6470;font-size:22px;z-index:3}
+#auth .aclose:hover{background:rgba(0,0,0,.06)}
+@media(max-width:700px){#auth:not(.land){place-items:end center}#auth .acard{width:100%;border-radius:22px 22px 0 0;max-height:92%;overflow:auto}#auth .albtn{width:100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="auth hidden" id="auth" role="dialog" aria-modal="true" aria-labelledby="authT"><div class="acard">
+<div class="auth hidden" id="auth" role="dialog" aria-modal="true" aria-labelledby="authT">
+<!-- pagina de start (varianta A, aprobată de utilizator): sigla cu inele, „Quasar & Co.”, „EcomFlow”, butonul „Intră în cont” -->
+<div class="aland" id="aLand">
+  <div class="alsp"></div>
+  <div class="alogo" aria-hidden="true"><i class="alglow"></i><i class="alr2"></i><i class="alr1"></i><span class="allg"><span class="logo"></span></span></div>
+  <div class="altitle">Quasar &amp; Co.</div>
+  <div class="alsub">EcomFlow</div>
+  <div class="alsp"></div>
+  <button type="button" class="albtn" id="aLogin">Intră în cont</button>
+  <div class="alsp alsp2"></div>
+  <div class="alfoot">Quasar Comex SRL · Focșani</div>
+</div>
+<div class="acard">
+  <button type="button" class="aclose" id="aClose" aria-label="Închide">✕</button>
   <div class="hz" style="border-radius:10px 10px 0 0;margin:-28px -28px 22px"></div>
   <h2 id="authT">Intră în cont</h2>
-  <p class="note" id="authSub">Comenzi și picking · Quasar Comex</p>
+  <p class="note" id="authSub">EcomFlow · Quasar &amp; Co.</p>
   <form id="authForm" autocomplete="on">
     <label id="lNume" class="hidden">Numele tău (îl văd colegii la bife)<input id="aNume" autocomplete="name" placeholder="ex. Ionuț Găină"></label>
     <label>Email<input id="aMail" type="email" autocomplete="username" required></label>
@@ -2223,6 +2259,11 @@ function menuBadges(){try{
 }catch(e){}}
 setInterval(menuBadges,2000);
 $('mClose').onclick=()=>menu(false);
+
+/* pagina de start: „Intră în cont” deschide formularul de logare; ✕ / Esc revin la pagina de start */
+$('aLogin').onclick=()=>{const a=$('auth');a.dataset.open='1';a.classList.remove('land');setTimeout(()=>{try{($('aMail').value?$('aPass'):$('aMail')).focus()}catch(e){}},50)};
+$('aClose').onclick=()=>{const a=$('auth');delete a.dataset.open;if(!$('authForm').classList.contains('hidden'))a.classList.add('land')};
+$('auth').addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('auth').classList.contains('land')&&!$('authForm').classList.contains('hidden'))$('aClose').click()});
 $('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('hMenu').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 const ACC=[['verif','Lista comenzi'],['pick','Picking'],['fact','Facturare (în Lista comenzi)'],['amb','Ambalare'],['fbe','FBE (picking)'],['fbec','Creare comandă FBE'],['invp','Inventar produse'],['inva','Inventar ambalaje'],['ret','Retururi'],['loc','Locații produse'],['gest','Gestiune (specificații)'],['prod','Modificare EAN, SKU, denumire']];
@@ -3344,7 +3385,7 @@ if(window.claude){
   const aMsg=(t,k)=>say(am,t,k);
   const ER={'auth/invalid-credential':'Email sau parolă greșită.','auth/wrong-password':'Parolă greșită.','auth/user-not-found':'Nu există cont cu emailul ăsta.','auth/email-already-in-use':'Există deja un cont cu emailul ăsta. Intră în cont.','auth/weak-password':'Parola trebuie să aibă cel puțin 6 caractere.','auth/invalid-email':'Emailul nu e corect.','auth/too-many-requests':'Prea multe încercări. Mai încearcă peste câteva minute.','auth/network-request-failed':'Nu e internet.','auth/operation-not-allowed':'Logarea cu email nu e pornită în Firebase (Authentication → Sign-in method → Email/Password).','auth/unauthorized-domain':'Domeniul nu e autorizat în Firebase (Authentication → Settings → Authorized domains).'};
   const em=e=>ER[e?.code]||('Eroare: '+(e?.code||e?.message||e));
-  const panel=w=>{$('auth').classList.remove('hidden');for(const x of ['authForm','aWait','aNoAcc'])$(x).classList.toggle('hidden',x!==w);document.querySelector('.alinks').classList.toggle('hidden',w!=='authForm')};
+  const panel=w=>{$('auth').classList.remove('hidden');$('auth').classList.toggle('land',w==='authForm'&&!$('auth').dataset.open);$('aClose').classList.toggle('hidden',w!=='authForm');for(const x of ['authForm','aWait','aNoAcc'])$(x).classList.toggle('hidden',x!==w);document.querySelector('.alinks').classList.toggle('hidden',w!=='authForm')};
   function setMode(m){mode=m;$('lNume').classList.toggle('hidden',m!=='up');$('lPass').classList.toggle('hidden',m==='reset');$('lRem').classList.toggle('hidden',m==='reset');$('aPass').required=m!=='reset';
     $('authT').textContent={in:'Intră în cont',up:'Creează cont',reset:'Resetează parola'}[m];$('aGo').textContent={in:'Intră',up:'Creează contul',reset:'Trimite emailul de resetare'}[m];
     $('aSwitch').textContent=m==='in'?'Nu ai cont? Creează unul':'Ai deja cont? Intră';$('aPass').autocomplete=m==='up'?'new-password':'current-password';aMsg('')}
