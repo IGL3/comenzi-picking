@@ -289,6 +289,43 @@ body.testm #aAwbMsg:not(:empty){display:block;margin:-4px 0 8px}.awbmsg.err{colo
 .aqx.hidden{display:none}.aqn{font-size:14px;color:#a9a39a}.aqn b{color:#ECE6DA}@media(max-width:700px){.aqw{flex-basis:100%;max-width:none}#aQ{font-size:17px}}
 @media(max-width:700px){#aAll{display:none!important}}
 .parth{display:inline-flex;align-items:center}.parth:empty{display:none}#part{margin:0}#part.hidden{display:none}
+
+/* Setări pe telefon (#setM) */
+.setm{display:none}
+@media(max-width:700px){
+#p-setari>:not(.ptitle):not(#setM){display:none!important}
+#p-setari .setm{display:block;font-family:Barlow,system-ui,sans-serif;color:#ECE6DA;padding-bottom:20px}
+}
+.setm .hidden{display:none!important}
+.smlbl{margin:18px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a9a39a}
+.smcard{background:#ECE6DA;border-radius:14px;overflow:hidden;color:#1A1C21}.smpad{padding:14px}
+#setM .smrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;box-sizing:border-box;padding:10px 14px;border:0;border-radius:0;background:none;text-align:left;font:inherit;color:#1A1C21;cursor:pointer}
+#setM .smrow.nt{cursor:default}#setM label.smrow{cursor:pointer}
+#setM .smrow+.smrow{border-top:1px solid #d6cfc1}
+.smic{width:36px;height:36px;border-radius:10px;background:#1A1C21;color:#ECE6DA;display:flex;align-items:center;justify-content:center;flex:none}
+.smav{width:48px;height:48px;border-radius:50%;background:#1A1C21;color:#00D8F2;display:flex;align-items:center;justify-content:center;font:800 20px 'Barlow Condensed',sans-serif;flex:none}
+.smtx{flex:1 1 130px;min-width:0;display:flex;flex-direction:column}
+.smt{font-size:16px;font-weight:700;line-height:1.2;overflow-wrap:break-word}.sms{font-size:13px;font-weight:500;color:#5b6470;margin-top:2px;line-height:1.3;overflow-wrap:anywhere}
+.smchips{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.smchip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;background:#d9efe0;color:#14532d}
+.smchip.adm{background:#1A1C21;color:#00D8F2}.smchip{white-space:nowrap;flex:none}.smchip.off{background:#f6d5d0;color:#8a1c12}.smchip:empty{display:none}
+.smstep{display:flex;align-items:center;gap:6px;margin-left:auto}.smstep b{text-align:center;font-size:17px}
+#setM .smsq{width:44px;height:44px;min-height:44px;padding:0;border-radius:10px;border:1.5px solid #1A1C21;background:#ECE6DA;color:#1A1C21;font-weight:700;font-size:20px;flex:none}
+#setM .smsq:disabled{opacity:.35}
+#setM input.smsw{-webkit-appearance:none;appearance:none;width:52px!important;height:30px!important;min-height:0;margin:0;border:0;border-radius:999px;background:#b9b2a5;position:relative;flex:none;cursor:pointer;transition:background .2s}
+#setM input.smsw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+#setM input.smsw:checked{background:#0a8fa3}#setM input.smsw:checked::after{transform:translateX(22px)}#setM input.smsw:disabled{opacity:.45;cursor:default}
+#setM input.smsw:focus-visible{outline:2px solid #0a8fa3;outline-offset:2px}
+.smval{font-size:14px;font-weight:700}
+#setM .smout{margin-top:22px;width:100%;min-height:50px;border-radius:14px;border:1.5px solid #e2665c;background:none;color:#ff8a80;font-weight:800;font-size:15px;letter-spacing:.06em}
+#setM .smout.arm{background:#c0261c;border-color:#c0261c;color:#fff}
+.smhead{display:flex;align-items:center;gap:10px;margin:6px 0 2px}.smhtx{min-width:0;display:flex;flex-direction:column}
+.smhtx b{font:800 24px/1.05 'Barlow Condensed',sans-serif;color:#ECE6DA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.smhtx span{font-size:13px;color:#a9a39a;overflow-wrap:anywhere}
+#setM .smback{width:44px;height:44px;min-height:44px;padding:0;border-radius:10px;border:1.5px solid #3a3f47;background:none;color:#ECE6DA;display:flex;align-items:center;justify-content:center;flex:none}
+#setM .smin{width:100%;box-sizing:border-box;min-height:46px;border-radius:10px;border:1.5px solid #b9b2a5;background:#fff;padding:0 12px;font:600 16px Barlow,sans-serif;color:#1A1C21}
+#setM .smbtn{min-height:46px;border-radius:10px;border:0;background:#1A1C21;color:#ECE6DA;font-weight:800;font-size:15px}
+.smnote{margin:12px 4px 0;font-size:13px;line-height:1.4;color:#a9a39a}.smnote b{color:#ECE6DA}
+.smmsg{margin:10px 4px 0;font-size:14px;font-weight:600}.smmsg:empty{display:none}.smmsg.ok{color:#7ee2a8}.smmsg.err{color:#ff8a80}
+.smmav{width:40px;height:40px;border-radius:50%;background:#1A1C21;color:#00D8F2;display:flex;align-items:center;justify-content:center;font:800 16px 'Barlow Condensed',sans-serif;flex:none}
 .ascan{display:none}body.testm #p-amb .ascan{display:block;margin:6px 0 10px;padding:8px 14px;border-radius:10px;background:#24272e;color:#a9a39a;font-size:15px}
 body.testm #p-amb .ascan .araw{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}body.testm #p-amb .ascan.ok{background:#1f5b3a;color:#fff;font-weight:700}body.testm #p-amb .ascan.err{background:#8a1c1c;color:#fff;font-weight:700}
 .aid{font-size:18px;font-weight:700;margin:0 0 10px;color:#3a362f}.alns{display:flex;flex-direction:column;gap:8px;margin:6px 0}.aln{display:flex;gap:12px;align-items:baseline;text-align:left;padding:10px 12px;border-radius:10px;background:#fff;border:2px solid #d6cfc2}
@@ -806,6 +843,64 @@ body.rzopen{overflow:hidden}
 
   <section id="p-setari" class="hidden">
     <h2 class="ptitle">Setări</h2>
+    <!-- Setări pe telefon (sub 700px), după modelul aprobat de utilizator; pe calculator rămân setările de mai jos -->
+    <div id="setM" class="setm">
+      <div id="smMain" class="smscr">
+        <div class="smlbl">Cont</div>
+        <div class="smcard"><button type="button" class="smrow" data-smgo="cont" style="min-height:76px">
+          <span class="smav" id="smIni" aria-hidden="true">?</span>
+          <span class="smtx"><span class="smt" id="smName" style="font-size:18px"></span><span class="sms" id="smMail"></span>
+          <span class="smchips"><span class="smchip adm" id="smRole"></span><span class="smchip" id="smConn"></span></span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6470" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        <div class="smlbl">Pe acest dispozitiv</div>
+        <div class="smcard">
+          <div class="smrow nt" style="flex-wrap:wrap"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-16 6 16M6.5 14h7M17 20l2.5-7 2.5 7"/></svg></span><span class="smtx"><span class="smt">Mărimea textului</span><span class="sms">Doar pe acest telefon</span></span>
+            <span class="smstep"><button type="button" class="smsq" id="smZm" aria-label="Text mai mic" style="font-size:15px">A</button><b id="smZv" style="width:52px">100%</b><button type="button" class="smsq" id="smZp" aria-label="Text mai mare" style="font-size:23px">A</button></span></div>
+          <label class="smrow nt"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="smtx"><span class="smt">Sunet și vibrație la scanare</span><span class="sms">Bip și vibrație la Picking, FBE, Ambalare</span></span><input type="checkbox" class="smsw" id="smSnd"></label>
+        </div>
+        <div class="smlbl">Picking</div>
+        <div class="smcard"><div class="smrow nt" style="flex-wrap:wrap"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg></span><span class="smtx"><span class="smt">Comenzi pe calup</span><span class="sms">Pentru toată echipa</span></span>
+          <span class="smstep"><button type="button" class="smsq" id="smBm" aria-label="Mai puține comenzi pe calup">−</button><b id="smBv" style="width:34px;font-size:19px">20</b><button type="button" class="smsq" id="smBp" aria-label="Mai multe comenzi pe calup">+</button></span></div></div>
+        <div id="smTeamBox" class="hidden"><div class="smlbl">Echipă · doar administratori</div>
+        <div class="smcard"><button type="button" class="smrow" data-smgo="echipa"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><span class="smtx"><span class="smt">Membri și permisiuni</span><span class="sms" id="smTeamSum"></span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6470" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+        <div class="smlbl">Despre</div>
+        <div class="smcard"><div class="smrow nt" style="min-height:48px"><span class="smt" style="flex:1;font-size:15px">Conexiune</span><span id="smConn2" class="smval"></span></div>
+          <div class="smrow nt" style="min-height:48px"><span class="smt" style="flex:1;font-size:15px">Versiune</span><span class="smval" style="color:#5b6470">decembrie 2026</span></div></div>
+        <button type="button" class="smout hidden" id="smOut">IEȘI DIN CONT</button>
+      </div>
+      <div id="smCont" class="smscr hidden">
+        <div class="smhead"><button type="button" class="smback" data-smgo="main" aria-label="Înapoi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button><div class="smhtx"><b>Contul meu</b><span>Numele, emailul, ieșirea din cont</span></div></div>
+        <div class="smlbl">Numele tău</div>
+        <div class="smcard smpad"><label for="smNameIn" class="sms" style="display:block;margin:0 0 6px;font-weight:700;color:#1A1C21">Apare la bife, ex. „Cules de …”</label><input id="smNameIn" class="smin" autocomplete="name"></div>
+        <div id="smMailBox"><div class="smlbl">Adresă de email</div><div class="smcard smpad"><div class="smt" id="smMail2"></div><div class="sms">Logarea e valabilă doar azi; mâine se cere din nou.</div></div></div>
+        <div class="smlbl">Rol</div>
+        <div class="smcard smpad" style="display:flex;align-items:center;gap:10px"><span class="smchip adm" id="smRole2" style="font-size:12px"></span><span class="sms" id="smRoleTx" style="margin:0"></span></div>
+        <button type="button" class="smout hidden" id="smOut2">IEȘI DIN CONT</button>
+      </div>
+      <div id="smEchipa" class="smscr hidden">
+        <div class="smhead"><button type="button" class="smback" data-smgo="main" aria-label="Înapoi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button><div class="smhtx"><b>Echipă</b><span id="smTeamSum2"></span></div></div>
+        <div class="smlbl">Adaugă coleg</div>
+        <form class="smcard smpad" id="smAdd" style="display:flex;flex-direction:column;gap:10px">
+          <label for="smAddMail" class="sms" style="margin:0;font-weight:700;color:#1A1C21">Email coleg</label>
+          <input id="smAddMail" class="smin" type="email" required placeholder="nume@firma.ro" style="margin-top:-4px" autocapitalize="off">
+          <label class="smrow nt" style="padding:0;min-height:44px"><span class="smt" style="flex:1;font-size:15px">Administrator</span><input type="checkbox" class="smsw" id="smAddAdm"></label>
+          <button type="submit" class="smbtn">Adaugă</button>
+        </form>
+        <div class="smmsg" id="smMsg" aria-live="polite"></div>
+        <p class="smnote">Toată lumea vede toate secțiunile. Permisiunile spun ce poate <b>modifica</b> fiecare.</p>
+        <div class="smlbl" id="smMemLbl">Membri</div>
+        <div class="smcard" id="smMembers"></div>
+      </div>
+      <div id="smPerm" class="smscr hidden">
+        <div class="smhead"><button type="button" class="smback" data-smgo="echipa" aria-label="Înapoi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button><div class="smhtx"><b id="smPName"></b><span id="smPMail"></span></div></div>
+        <div class="smmsg" id="smMsg2" aria-live="polite"></div>
+        <div class="smcard" style="margin-top:14px"><label class="smrow nt"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg></span><span class="smtx"><span class="smt">Administrator</span><span class="sms" id="smPAdmTx">Poate modifica tot, vede Echipă și Teste</span></span><input type="checkbox" class="smsw" id="smPAdm"></label></div>
+        <div class="smlbl" id="smPCnt">Poate modifica</div>
+        <p class="smnote hidden" id="smPAdmNote" style="margin-top:0">Administratorul poate modifica tot; bifele de mai jos nu mai contează.</p>
+        <div class="smcard" id="smPerms"></div>
+        <p class="smnote">Se salvează imediat, pentru toată echipa.</p>
+        <button type="button" class="smout" id="smRm">Scoate din echipă</button>
+      </div>
+    </div>
   <div class="team" id="team"><span class="dot"></span><span id="teamTxt" class="grow">Se pornește…</span>
     <label style="display:flex;gap:6px;align-items:center">Numele tău <input id="me" placeholder="ex. Ionuț" style="width:150px;min-height:38px"></label>
     <span id="userBox" class="hidden" style="display:flex;gap:8px;align-items:center"><span id="userMail" style="color:var(--mut)"></span><button class="ghost sm" id="logout">Ieși din cont</button></span></div>
@@ -1010,7 +1105,7 @@ const docId=s=>{let d=s.replace(/[^A-Za-z0-9_\-.~:@+]/g,'_');return d==='.'||d==
 const say=(el,t,k)=>{el.textContent=t;el.className='msg'+(k?' '+k:'')};
 const me=()=>clean($('me').value);
 const hhmm=t=>t?new Date(t).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}):'';
-const team=(t,live)=>{$('teamTxt').textContent=t;$('team').classList.toggle('live',!!live);$('sideFoot').textContent=live?`● Conectat${me()?' ca '+me():''}`:'● Neconectat';$('c-setari').textContent=live?'cont și conexiune':'neconectat'};
+const team=(t,live)=>{setTimeout(()=>{try{smRender()}catch(e){}},0);$('teamTxt').textContent=t;$('team').classList.toggle('live',!!live);$('sideFoot').textContent=live?`● Conectat${me()?' ca '+me():''}`:'● Neconectat';$('c-setari').textContent=live?'cont și conexiune':'neconectat'};
 async function merge(ref,obj){if(store.kind==='fb')return ref.set(obj,{merge:true});try{await ref.update(obj)}catch(e){await ref.set(obj)}}
 
 /* ---------- citire export ---------- */
@@ -1998,7 +2093,7 @@ function setMbh(){try{document.documentElement.style.setProperty('--mbh',($('mba
 /* mărimea textului și a imaginii: zoom CSS pe toată pagina (se reface aranjarea, nu se întinde imaginea), ținut per dispozitiv în localStorage ui_zoom */
 const zNow=()=>parseFloat(ls.get('ui_zoom'))||1;
 function setVp(){const z=zNow(),r=document.documentElement.style;r.setProperty('--z',z);r.setProperty('--vh100',innerHeight/z+'px');r.setProperty('--vw100',innerWidth/z+'px');syncTitle()}
-function zShow(z){const p=Math.round(z*100);$('zRange').value=p;$('zVal').textContent=p+'%';$('zMinus').disabled=p<=70;$('zPlus').disabled=p>=150;$('zReset').disabled=p===100}
+function zShow(z){setTimeout(()=>{try{smRender()}catch(e){}},0);const p=Math.round(z*100);$('zRange').value=p;$('zVal').textContent=p+'%';$('zMinus').disabled=p<=70;$('zPlus').disabled=p>=150;$('zReset').disabled=p===100}
 function applyZoom(z){
   z=Math.min(1.5,Math.max(.7,Math.round(z*20)/20));
   document.documentElement.style.zoom=z===1?'':String(z);ls.set('ui_zoom',z===1?null:String(z));
@@ -2007,7 +2102,61 @@ function applyZoom(z){
 window.addEventListener('resize',setVp);
 $('zRange').addEventListener('input',()=>{$('zVal').textContent=$('zRange').value+'%'});   // în timp ce tragi: doar cifra
 $('zRange').addEventListener('change',()=>applyZoom($('zRange').value/100));               // la eliberare: se aplică
-$('zMinus').onclick=()=>applyZoom(zNow()-.05);$('zPlus').onclick=()=>applyZoom(zNow()+.05);$('zReset').onclick=()=>applyZoom(1);
+$('zMinus').onclick=()=>applyZoom(zNow()-.05);
+/* ---------- Setări pe telefon (#setM): aceleași setări, alt aspect; folosesc controalele existente (#me, #bsize, zoom, echipa) ---------- */
+let smScr='main',smSel=null,smArm=null;
+function smIni(n,m){n=(n||'').trim();return (n?n.split(/\s+/).map(w=>w[0]).slice(0,2).join(''):(m||'?')[0]).toUpperCase()}
+function smGo(x){smScr=x;['main','cont','echipa','perm'].forEach(k=>$('sm'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==x));smArm=null;smRender();try{window.scrollTo(0,0)}catch(e){}}
+function smRender(){if(!$('setM'))return;
+  const mail=$('userBox').classList.contains('hidden')?'':$('userMail').textContent,nm=me(),live=$('team').classList.contains('live'),T=window.__team;
+  $('smIni').textContent=smIni(nm,mail);$('smName').textContent=nm||'Fără nume';$('smMail').textContent=mail||'pagina Claude · fără cont';
+  $('smRole').textContent=isAdmin?'ADMINISTRATOR':'MEMBRU';$('smRole2').textContent=$('smRole').textContent;
+  $('smRoleTx').textContent=isAdmin?'Poți modifica tot și vezi Echipă, Teste, Coduri EAN.':'Vezi toate secțiunile; modifici doar ce ți-a dat administratorul.';
+  const c=$('smConn');c.textContent=live?'● CONECTAT':'● NECONECTAT';c.className='smchip'+(live?'':' off');
+  $('smConn2').textContent=live?'● Conectat':'● Neconectat';$('smConn2').style.color=live?'#14532d':'#8a1c12';
+  $('smMail2').textContent=mail;$('smMailBox').classList.toggle('hidden',!mail);
+  ['smOut','smOut2'].forEach(id=>$(id).classList.toggle('hidden',!mail));
+  if(document.activeElement!==$('smNameIn'))$('smNameIn').value=nm;
+  $('smZv').textContent=$('zVal').textContent;$('smZm').disabled=$('zMinus').disabled;$('smZp').disabled=$('zPlus').disabled;
+  $('smBv').textContent=bsize();$('smSnd').checked=sndOn();
+  const team=!!(T&&T.adm);$('smTeamBox').classList.toggle('hidden',!team);
+  if(!team){if(smScr==='echipa'||smScr==='perm')smGo('main');return}
+  const na=T.admini.length,sum=`${T.emails.length} ${T.emails.length===1?'cont':'conturi'} · ${na} ${na===1?'administrator':'administratori'}`;
+  $('smTeamSum').textContent=sum;$('smTeamSum2').textContent=sum;$('smMemLbl').textContent='Membri · '+T.emails.length;
+  const acc=m=>[...document.querySelectorAll(`#memBody input[data-acc="${CSS.escape(m)}"]`)];
+  $('smMembers').innerHTML=T.emails.map(m=>{const a=T.admini.includes(m),n=T.nm(m),on=acc(m).filter(x=>x.checked).length;
+    const sub=a?'Administrator · poate tot':!T.seen(m)?'Încă n-a intrat în aplicație':`${on} din ${ACC.length} permisiuni`,col=a?'#0a6f80':!T.seen(m)?'#8a5a00':'#5b6470';
+    return `<button type="button" class="smrow" data-smsel="${esc(m)}"><span class="smmav" aria-hidden="true">${esc(smIni(n,m))}</span><span class="smtx"><span class="smt" style="font-size:15px">${esc(n||(T.seen(m)?'conectat, fără nume':'încă fără nume'))}${m===T.self?' (tu)':''}</span><span class="sms">${esc(m)}</span><span class="sms" style="font-weight:700;color:${col}">${sub}</span></span>${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6470" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'}</button>`}).join('');
+  if(smScr!=='perm')return;
+  const m=smSel;if(!m||!T.emails.includes(m)){smGo('echipa');return}
+  const a=T.admini.includes(m),self=m===T.self,n=T.nm(m),boxes=acc(m);
+  $('smPName').textContent=n||m;$('smPMail').textContent=n?m:(T.seen(m)?'conectat, fără nume':'încă n-a intrat în aplicație');
+  $('smPAdm').checked=a;$('smPAdm').disabled=self;$('smPAdmTx').textContent=self?'Nu-ți poți scoate singur rolul de administrator':'Poate modifica tot, vede Echipă și Teste';
+  $('smPAdmNote').classList.toggle('hidden',!a);$('smRm').classList.toggle('hidden',self);
+  $('smRm').classList.toggle('arm',smArm==='rm');$('smRm').textContent=smArm==='rm'?'Apasă din nou ca să-l scoți':'Scoate din echipă';
+  const on=boxes.filter(x=>x.checked).length;$('smPCnt').textContent='Poate modifica · '+(a?'tot':`${on} din ${ACC.length}`);
+  $('smPerms').innerHTML=ACC.map(([t,lbl])=>{const b=boxes.find(x=>x.dataset.tab===t),ck=a||(b&&b.checked);
+    return `<label class="smrow" style="min-height:54px"><span class="smtx"><span class="smt" style="font-size:15px">${esc(lbl)}</span>${t==='prod'?'<span class="sms" style="font-size:12px">doar dacă e bifată explicit</span>':''}</span><input type="checkbox" class="smsw" data-smacc="${t}" ${ck?'checked':''} ${a||!b?'disabled':''} aria-label="${esc(lbl)}"></label>`}).join('');
+  $('smPerms').style.opacity=a?'.75':''}
+$('setM').addEventListener('click',e=>{const g=e.target.closest('[data-smgo]');if(g){smGo(g.dataset.smgo);return}
+  const s=e.target.closest('[data-smsel]');if(s){smSel=s.dataset.smsel;smGo('perm');return}
+  if(e.target.closest('#smOut,#smOut2')){$('logout').click();return}
+  if(e.target.closest('#smZm')){$('zMinus').click();smRender();return}
+  if(e.target.closest('#smZp')){$('zPlus').click();smRender();return}
+  const bb=e.target.closest('#smBm,#smBp');if(bb){if(!isAdmin&&!canEdit('pick')){roMsg();return}const v=Math.min(100,Math.max(1,bsize()+(bb.id==='smBp'?1:-1)));$('bsize').value=v;$('bsize').oninput();$('bsize').onchange();smRender();return}
+  if(e.target.closest('#smRm')){if(smArm!=='rm'){smArm='rm';smRender();setTimeout(()=>{if(smArm==='rm'){smArm=null;smRender()}},4000);return}
+    smArm=null;const b=document.querySelector(`#memBody button[data-rm="${CSS.escape(smSel)}"]`);if(b){b.click();smGo('echipa')}return}});
+$('setM').addEventListener('change',e=>{const t=e.target;
+  if(t.id==='smSnd'){ls.set('scan_snd',t.checked?null:'0');if(t.checked)scBeep(true);return}
+  if(t.id==='smPAdm'){const b=document.querySelector(`#memBody button[data-adm="${CSS.escape(smSel)}"]`);if(b)b.click();else smRender();return}
+  if(t.dataset.smacc){const b=document.querySelector(`#memBody input[data-acc="${CSS.escape(smSel)}"][data-tab="${t.dataset.smacc}"]`);if(!b){smRender();return}
+    b.checked=t.checked;b.dispatchEvent(new Event('change',{bubbles:true}));smRender()}});
+$('smNameIn').addEventListener('input',()=>{$('me').value=$('smNameIn').value;$('me').oninput&&$('me').oninput();smRender()});
+$('smNameIn').addEventListener('change',()=>{$('me').onchange&&$('me').onchange()});
+$('smAdd').addEventListener('submit',e=>{e.preventDefault();$('memMail').value=$('smAddMail').value;$('memAdm').checked=$('smAddAdm').checked;
+  const f=$('memForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));$('smAddMail').value='';$('smAddAdm').checked=false});
+if(window.MutationObserver){new MutationObserver(()=>{const m=$('memMsg');['smMsg','smMsg2'].forEach(id=>{$(id).textContent=m.textContent;$(id).className='smmsg'+(m.classList.contains('ok')?' ok':m.classList.contains('err')?' err':'')})}).observe($('memMsg'),{childList:true,characterData:true,subtree:true,attributes:true})}
+$('zPlus').onclick=()=>applyZoom(zNow()+.05);$('zReset').onclick=()=>applyZoom(1);
 zShow(zNow());
 {const mo=new MutationObserver(syncTitle);document.querySelectorAll('main .ptitle').forEach(t=>mo.observe(t,{childList:true,subtree:true,characterData:true}))}
 let menuY=0;
@@ -2042,7 +2191,7 @@ function applyAccess(list){
 }
 function show(t){dashSub=null;if(t==='test'&&!isAdmin)t='dash'; // Teste: doar administratorii
   if(t==='loc'){t='gest';gestSub('miss')} // vechiul tab Locații → Gestiune → Produse fără locație
-  if(t==='dash')setTimeout(renderDash,0);setTimeout(syncVF,0);if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
+  if(t==='dash')setTimeout(renderDash,0);setTimeout(syncVF,0);if(t==='setari'){try{smGo('main')}catch(e){}}if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();if(x==='fbe'&&fOpen)fCloseOrd();show(x);softRefresh();if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80);if(x==='fbe')setTimeout(fFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');if(ls.get('sectiune')==='loc'){ls.set('sectiune','gest');ls.set('gest_sub','miss')}// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
@@ -2271,8 +2420,8 @@ $('mOut').onclick=()=>{const b=$('logout');if(b)b.click()}; // Acasă pe telefon
 /* ---------- Scanare la Picking (terminale Zebra: DataWedge trimite codul ca tastare + Enter, într-un câmp ascuns) ---------- */
 function pickVisible(){return !$('p-pick').classList.contains('hidden')}
 function pSay(t,cls,sub){const m=$('pMsg');m.className='scanmsg'+(cls?' '+cls:'')+(t?'':' hidden');m.innerHTML=t?esc(t)+(sub?`<small>${esc(sub)}</small>`:''):'';$('pBar').classList.toggle('empty',!t)}
-let scAudio=null;
-function scBeep(ok){
+let scAudio=null;const sndOn=()=>ls.get('scan_snd')!=='0';
+function scBeep(ok){if(!sndOn())return;
   try{const C=window.AudioContext||window.webkitAudioContext;if(C){scAudio=scAudio||new C();const o=scAudio.createOscillator(),g=scAudio.createGain();o.type='square';o.frequency.value=ok?1400:220;g.gain.value=.06;o.connect(g);g.connect(scAudio.destination);o.start();o.stop(scAudio.currentTime+(ok?.12:.5))}}catch(e){}
   try{if(navigator.vibrate)navigator.vibrate(ok?60:[220,90,220])}catch(e){}
 }
@@ -2316,7 +2465,7 @@ function scMulti(l){
     <div class="tpbig">${l.qty} buc.</div><div class="tpsku">${esc(l.sku)}</div><div class="tpname">${esc(l.prod)}</div>
     <div class="tpbtns"><button class="tpyes" data-dlg="da">Da</button><button class="tpnoR" data-dlg="nu">Nu</button></div><div class="tpbtns tpb2"><button class="tpnoB" data-dlg="ed">Modifică cantitatea</button></div>`);
   pSay(`Comanda ${l.nr}: ${l.qty} bucăți × ${l.sku}. Confirmă.`,'');
-  try{if(navigator.vibrate)navigator.vibrate([60,60,60])}catch(e){}
+  try{if(navigator.vibrate&&sndOn())navigator.vibrate([60,60,60])}catch(e){}
 }
 function scMq(l,v){ // „Modifică cantitatea” la Picking: doar în minus (0 = lipsă), ca editorul de pe card
   scDlg('mq',{l,v},`<div class="tpord"><span>Comanda</span><b>${l.nr}</b></div><h3 class="tpwh"><span class="tpwarn">Modifică cantitatea</span></h3><div class="tpsku">${esc(l.sku)}</div><div class="tpname">${esc(l.prod)}</div>
@@ -2530,7 +2679,7 @@ function fDlgClose(){fScOpen=null;$('fbDlg').classList.add('hidden');setTimeout(
 function fMulti(o,l){
   fDlgOpen('multi',{o:o.id,l},`<h3 class="tpwh"><span class="tpwarn">Bucăți multiple</span></h3><div class="tpbig">${+l.q} buc.</div><div class="tpsku">${esc(l.s)}</div><div class="tpname">${esc(l.d||'')}</div>
     <div class="tpbtns"><button class="tpyes" data-fd="da">Da</button><button class="tpnoR" data-fd="nu">Nu</button></div><div class="tpbtns tpb2"><button class="tpnoB" data-fd="ed">Modifică cantitatea</button></div>`);
-  fSay(`${l.q} bucăți × ${l.s}. Confirmă.`,'');try{navigator.vibrate&&navigator.vibrate([60,60,60])}catch(e){}}
+  fSay(`${l.q} bucăți × ${l.s}. Confirmă.`,'');try{navigator.vibrate&&sndOn()&&navigator.vibrate([60,60,60])}catch(e){}}
 function fMq(oid,l,v){ // „Modifică cantitatea” din fereastra de la scanare: − / + (și peste cantitatea cerută), OK = bifează cu cantitatea aleasă
   fDlgOpen('mq',{o:oid,l,v},`<h3 class="tpwh"><span class="tpwarn">Modifică cantitatea</span></h3><div class="tpsku">${esc(l.s)}</div><div class="tpname">${esc(l.d||'')}</div>
     <div class="fqe"><button class="tpnoB" data-fd="m" aria-label="Mai puțin" ${v<=0?'disabled':''}>−</button><b>${v}</b><button class="tpnoB" data-fd="p" aria-label="Mai mult">+</button></div>
@@ -3212,6 +3361,7 @@ if(window.claude){
       const nm=m=>(names[akey(m)]||{}).n;
       $('memBody').innerHTML=`<table class="stack"><thead><tr><th>Nume</th><th>Adresă de email</th><th>Rol</th><th>Poate modifica (toți văd toate secțiunile)</th><th></th></tr></thead><tbody>${members.emails.map(m=>`<tr><td><b>${nm(m)?esc(nm(m)):names[akey(m)]?'<span style="color:var(--mut);font-weight:400">conectat, fără nume</span>':'<span style="color:var(--mut);font-weight:400" title="Contul n-a intrat încă în aplicație: fie nu s-a logat, fie n-a confirmat emailul.">încă n-a intrat în aplicație</span>'}</b></td><td>${esc(m)}</td><td>${members.admini.includes(m)?'administrator':'membru'}</td><td>${members.admini.includes(m)?'<span style="color:var(--mut)">toate (administrator)</span>':ACC.map(([t,lbl])=>{const a=accOf(m);return `<label class="ck" style="margin:2px 12px 2px 0"><input type="checkbox" data-acc="${esc(m)}" data-tab="${t}" ${t==='prod'?(a&&a.includes('prod')?'checked':''):!a||a.includes(t)||((t==='invp'||t==='inva')&&a.includes('inv'))?'checked':''}${isAdm?'':' disabled'}> ${lbl}</label>`}).join('')}</td><td style="white-space:nowrap">${isAdm&&m!==auth.currentUser.email.toLowerCase()?`<button class="ghost sm" data-adm="${esc(m)}">${members.admini.includes(m)?'Fă-l membru':'Fă-l administrator'}</button> <button class="ghost sm" data-rm="${esc(m)}">Scoate</button>`:''}</td></tr>`).join('')}</tbody></table>`;
       const code=ls.get('cod_echipa');
+      window.__team={emails:members.emails,admini:members.admini,nm:m=>(names[akey(m)]||{}).n,seen:m=>!!names[akey(m)],self:(auth.currentUser&&auth.currentUser.email||'').toLowerCase(),adm:isAdm};try{smRender()}catch(e){}
       $('migBox').innerHTML=isAdm&&code?`<div class="confirm" style="margin-top:18px"><span style="flex-basis:100%">Pe acest calculator există date salvate cu vechiul cod de echipă. Le muți în contul echipei (liste, bife, locații)?</span><button id="migGo">Mută datele vechi</button><button class="ghost" id="migNo">Nu, ignoră-le</button></div>`:'';
     }
     const upd=x=>fs.doc('echipa/membri').update(x);
