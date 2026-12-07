@@ -717,7 +717,7 @@ body.rzopen{overflow:hidden}
 
 /* Pagina de start (înainte de logare, doar pe GitHub): varianta A, pe telefon și pe calculator */
 #auth{background:#1A1C21;padding:0}
-.aland{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:0 24px;color:#ECE6DA;font-family:Barlow,system-ui,sans-serif;transition:filter .2s,opacity .2s}
+.aland{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:0 24px;color:#ECE6DA;font-family:Barlow,system-ui,sans-serif;transition:filter .35s,opacity .35s}
 .alsp{flex:1}.alsp2{display:none}@media(min-width:701px){.aland .alsp:nth-child(5){flex:0 0 44px}.aland .alsp2{display:block}}
 .alogo{position:relative;width:min(300px,62vw);aspect-ratio:1;flex:none}
 .alogo i{position:absolute;border-radius:50%}
@@ -734,7 +734,7 @@ body.rzopen{overflow:hidden}
 #auth.land .acard{display:none}
 #auth:not(.land) .aland{filter:brightness(.35);pointer-events:none}
 #auth .acard{position:relative;z-index:2}
-@media(max-width:700px){#auth:not(.land){place-items:end center}#auth .acard{width:100%;border-radius:28px 28px 0 0;max-height:94%;overflow:auto;padding:22px 20px 26px}#auth .albtn{width:100%}}
+@media(max-width:700px){#auth .albtn{width:100%}}
 
 /* Fereastra de logare „în relief” pe culoarea închisă (decembrie 2026) */
 #auth:not(.land){background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(0,216,242,.10),rgba(0,216,242,0) 40%),#1A1C21}
@@ -779,6 +779,30 @@ body.rzopen{overflow:hidden}
 #auth .acard>.alinks{display:flex;justify-content:center;margin-top:6px}#auth #aSwitch{display:none}
 #auth #aForgot{background:none;border:0;box-shadow:none;color:#00D8F2;font:700 14px Barlow,sans-serif;min-height:44px;padding:0 8px}
 #auth #aForgot:hover{color:#7ae9f7;text-decoration:underline}
+
+/* fereastra de logare pe mijlocul ecranului și pe telefon, adaptată la ecranele mici, cu animație la deschidere/închidere */
+#auth:not(.land){padding:12px}
+#auth .acard{max-height:calc(var(--vh100,100vh) - 24px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#auth .adt{top:var(--dt,6px);transform-origin:3px var(--dr,32px)}
+@keyframes acIn{0%{opacity:0;transform:translateY(26px) scale(.9)}65%{opacity:1;transform:translateY(-3px) scale(1.015)}100%{opacity:1;transform:none}}
+@keyframes acOut{to{opacity:0;transform:translateY(14px) scale(.94)}}
+@keyframes acFade{from{opacity:0}}
+@keyframes adSweep{0%,100%{background:rgba(236,230,218,.14);box-shadow:none}45%{background:#00D8F2;box-shadow:0 0 8px rgba(0,216,242,.9)}}
+#auth:not(.land) .acard{animation:acIn .42s cubic-bezier(.2,.9,.3,1) both}
+#auth.closing .acard{animation:acOut .19s ease-in both}
+#auth .adial.sweep .adt{animation:adSweep .5s ease;animation-delay:calc(.32s + var(--i)*.07s)}
+@media(prefers-reduced-motion:reduce){#auth:not(.land) .acard{animation:acFade .2s both}#auth.closing .acard{animation:none;opacity:0}#auth .adial.sweep .adt{animation:none}}
+@media(max-width:700px){#auth .acard{padding:20px 18px 18px;border-radius:24px}#auth .acard h2{font-size:28px}}
+@media(max-height:760px){#auth .adial{width:64px;height:64px;margin:12px auto 8px;--dt:5px;--dr:27px}#auth .acap{width:34px;height:34px}
+  #auth .atop{margin-bottom:12px}#auth .acard h2{font-size:26px}#auth .acard .note{font-size:13px}#auth .acard form{gap:10px;margin-top:10px}
+  #auth .acard form input:not([type=checkbox]){height:44px;min-height:44px;margin-top:4px}#auth #aGo{min-height:48px}}
+@media(max-height:620px){#auth .acard{padding:14px 14px 12px}#auth .adial{width:52px;height:52px;margin:8px auto 6px;--dt:4px;--dr:22px}#auth .acap{width:28px;height:28px}
+  #auth .anee::after{top:3px;height:8px}#auth .acap svg{width:14px;height:14px}
+  #auth .atop{margin-bottom:10px}#auth .alw .logo{width:28px;height:28px}#auth .abr{font-size:17px}
+  #auth .agroove button{min-height:38px;font-size:14px}#auth .acard h2{font-size:23px}#auth .acard .note{font-size:12.5px;margin-bottom:0}
+  #auth .acard form{gap:8px;margin-top:8px}#auth .acard form label:not(.ck){font-size:12px}#authForm #lRem{font-size:13px;margin:0}
+  #auth #aGo{min-height:46px;font-size:16px}#auth .acard .msg{margin-top:6px;font-size:13px}#auth .acard>.alinks{margin-top:0}}
+@media(max-height:560px){#auth .acard .note{display:none}#auth .adial{width:46px;height:46px;margin:6px auto 4px;--dt:4px;--dr:19px}#auth .acap{width:24px;height:24px}#auth .anee::after{top:2px;height:7px}#auth .acap svg{width:12px;height:12px}#auth .acard h2{font-size:22px;margin-bottom:2px}#auth .atop{margin-bottom:8px}#auth #aForgot{min-height:40px}#auth .acard form input:not([type=checkbox]){height:42px;min-height:42px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -2308,13 +2332,13 @@ setInterval(menuBadges,2000);
 $('mClose').onclick=()=>menu(false);
 
 /* pagina de start: „Intră în cont” deschide formularul de logare; ✕ / Esc revin la pagina de start */
-$('aLogin').onclick=()=>{const a=$('auth');a.dataset.open='1';a.classList.remove('land');if(window.__aDial)setTimeout(window.__aDial,60);setTimeout(()=>{try{($('aMail').value?$('aPass'):$('aMail')).focus()}catch(e){}},50)};
+$('aLogin').onclick=()=>{const a=$('auth');a.dataset.open='1';a.classList.remove('land','closing');const dl=$('aDial');dl.classList.remove('sweep');void dl.offsetWidth;dl.classList.add('sweep');setTimeout(()=>dl.classList.remove('sweep'),1500);if(window.__aDial)setTimeout(window.__aDial,60);setTimeout(()=>{try{($('aMail').value?$('aPass'):$('aMail')).focus()}catch(e){}},50)};
 /* pe calculator (mouse), umbra cardului și lumina din fundal urmăresc mouse-ul; pe ecranele tactile cardul stă fix */
 (()=>{const a=$('auth');if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
   a.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||a.classList.contains('land'))return;
     const lx=Math.max(-1,Math.min(1,e.clientX/innerWidth*2-1)),ly=Math.max(-1,Math.min(1,e.clientY/innerHeight*2-1)),S=(k,v)=>a.style.setProperty(k,v);
     S('--sx',(-lx*14).toFixed(1)+'px');S('--sy',(18-ly*16).toFixed(1)+'px');S('--hx',(lx*11).toFixed(1)+'px');S('--hy',(ly*12).toFixed(1)+'px');S('--gx',(50+lx*34).toFixed(1)+'%');S('--gy',(50+ly*34).toFixed(1)+'%')})})();
-$('aClose').onclick=()=>{const a=$('auth');delete a.dataset.open;if(!$('authForm').classList.contains('hidden'))a.classList.add('land')};
+$('aClose').onclick=()=>{const a=$('auth');delete a.dataset.open;if($('authForm').classList.contains('hidden'))return;a.classList.add('closing');setTimeout(()=>{a.classList.remove('closing');if(!a.dataset.open)a.classList.add('land')},190)};
 $('auth').addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('auth').classList.contains('land')&&!$('authForm').classList.contains('hidden'))$('aClose').click()});
 $('menuBtn').onclick=()=>menu(!$('side').classList.contains('open'));$('hMenu').onclick=()=>menu(!$('side').classList.contains('open'));$('mback').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
