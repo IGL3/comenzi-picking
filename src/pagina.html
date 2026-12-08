@@ -803,6 +803,71 @@ body.rzopen{overflow:hidden}
   #auth .acard form{gap:8px;margin-top:8px}#auth .acard form label:not(.ck){font-size:12px}#authForm #lRem{font-size:13px;margin:0}
   #auth #aGo{min-height:46px;font-size:16px}#auth .acard .msg{margin-top:6px;font-size:13px}#auth .acard>.alinks{margin-top:0}}
 @media(max-height:560px){#auth .acard .note{display:none}#auth .adial{width:46px;height:46px;margin:6px auto 4px;--dt:4px;--dr:19px}#auth .acap{width:24px;height:24px}#auth .anee::after{top:2px;height:7px}#auth .acap svg{width:12px;height:12px}#auth .acard h2{font-size:22px;margin-bottom:2px}#auth .atop{margin-bottom:8px}#auth #aForgot{min-height:40px}#auth .acard form input:not([type=checkbox]){height:42px;min-height:42px}}
+
+/* Setări pe calculator (#setD): meniul setărilor în stânga, panoul ales în dreapta, pe culoarea închisă */
+.setd{display:none}
+@media(min-width:701px){#p-setari>:not(.ptitle):not(#setD){display:none!important}#p-setari .setd{display:flex}}
+.setd{gap:28px;align-items:flex-start;font-family:Barlow,system-ui,sans-serif;color:#ECE6DA;margin-top:8px}
+.sdnav{width:290px;flex:none;box-sizing:border-box;padding:14px;border-radius:24px;background:#202329;border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:6px;position:sticky;top:20px}
+#setD .sdnav button{display:flex;align-items:center;gap:14px;width:100%;min-height:0;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid transparent;background:transparent;box-shadow:none;color:#ECE6DA;font:700 17px/1.2 Barlow,sans-serif;cursor:pointer}
+#setD .sdnav button:hover{background:rgba(255,255,255,.04)}
+#setD .sdnav button[aria-current=page]{border-color:rgba(0,216,242,.55);background:rgba(0,216,242,.07);color:#00D8F2}
+#setD .sdnav .sdic{flex:none;color:#8f949c}#setD .sdnav button[aria-current=page] .sdic{color:#00D8F2}
+#setD .sdnav small{display:block;margin-top:2px;font:500 13px Barlow,sans-serif;color:#8f949c}
+.sdmain{flex:1;min-width:0;box-sizing:border-box;padding:34px 38px 36px;border-radius:26px;background:#202329;border:1px solid rgba(255,255,255,.06)}
+#setD h3{margin:0;font:800 32px/1.05 "Barlow Condensed",sans-serif;color:#ECE6DA}
+#setD .sdd{margin:8px 0 24px;max-width:640px;font:500 16px/1.45 Barlow,sans-serif;color:#a9a49a}
+#setD .sdhead{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}#setD .sdhead .sdd{margin-bottom:0}
+#setD .sdacts{display:flex;align-items:center;gap:14px;flex:none}
+#setD .sdsaved{font:700 14px Barlow,sans-serif;color:#00D8F2}
+#setD .sdpri{min-height:48px;padding:0 22px;border:0;border-radius:14px;background:#00D8F2;color:#0d1114;font:800 16px Barlow,sans-serif;box-shadow:none;cursor:pointer}
+#setD .sdgh{min-height:46px;padding:0 18px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:transparent;color:#ECE6DA;font:700 15px Barlow,sans-serif;box-shadow:none;cursor:pointer}
+#setD .sdout{min-height:46px;padding:0 20px;border-radius:12px;border:1.5px solid #ff8a80;background:transparent;color:#ff8a80;font:700 15px Barlow,sans-serif;box-shadow:none;cursor:pointer}
+#setD .sdout.arm{background:#ff8a80;color:#1A1C21}
+#setD .sdlink{min-height:40px;padding:0 10px;border:0;background:none;box-shadow:none;color:#00D8F2;font:700 15px Barlow,sans-serif;cursor:pointer}
+#setD .sdadd{display:flex;align-items:flex-end;gap:12px;margin-top:18px;padding:16px;border-radius:16px;background:#181a1f;border:1px solid rgba(0,216,242,.35)}
+#setD .sdadd.hidden{display:none}
+#setD .sdfl{display:block;flex:1;font:700 13px Barlow,sans-serif;color:#a9a49a}
+#setD .sdfl input{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:46px;min-height:46px;padding:0 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#15171b;color:#ECE6DA;font:600 16px Barlow,sans-serif}
+#setD .sdck{display:flex;align-items:center;gap:8px;min-height:46px;font:600 15px Barlow,sans-serif;color:#c9c4b9}
+#setD .sdmsg{margin-top:12px;font:600 14px Barlow,sans-serif;color:#a9a49a}#setD .sdmsg:empty{display:none}#setD .sdmsg.ok{color:#00D8F2}#setD .sdmsg.err{color:#ff8a80}
+#setD .sdhr{height:1px;background:rgba(255,255,255,.07);margin:24px 0 20px}
+#setD .sdlbl{font:800 12px Barlow,sans-serif;letter-spacing:.14em;color:#8f949c;margin-bottom:12px}
+#setD .sdmems{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+#setD .sdroles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+#setD .sdcard{display:flex;gap:12px;align-items:center;text-align:left;min-height:0;padding:16px 18px;border-radius:18px;border:1.5px solid rgba(255,255,255,.07);background:#1c1f24;box-shadow:none;color:#ECE6DA;font:inherit;cursor:pointer}
+#setD .sdcard:hover:not(:disabled){border-color:rgba(0,216,242,.45)}#setD .sdcard.on{border-color:#00D8F2;background:rgba(0,216,242,.07)}#setD .sdcard:disabled{opacity:.45;cursor:not-allowed}
+#setD .sdcard .sdt{display:block;font:700 17px/1.2 Barlow,sans-serif}
+#setD .sdcard .sds{display:block;margin-top:2px;font:500 13.5px Barlow,sans-serif;color:#a9a49a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#setD .sdcard .sdr{display:block;margin-top:6px;font:800 11px Barlow,sans-serif;letter-spacing:.1em;color:#8f949c}
+#setD .sdroles .sdcard{display:block}#setD .sdroles .sds{white-space:normal;font-size:14px;line-height:1.35;margin-top:6px}
+#setD .sdroles .sdt{display:flex;justify-content:space-between;gap:8px}#setD .sdroles .sdt i{font:800 11px Barlow,sans-serif;letter-spacing:.08em;color:#00D8F2;font-style:normal;white-space:nowrap;flex:none;padding-top:3px}
+#setD .sdav{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 16px Barlow,sans-serif;background:#2c3038;color:#ECE6DA}
+#setD .sdav.adm{background:#00D8F2;color:#0d1114}#setD .sdav.big{width:64px;height:64px;font-size:22px;background:#00D8F2;color:#0d1114}
+#setD .sdrh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:26px 0 12px}#setD .sdrt{font:500 14px Barlow,sans-serif;color:#a9a49a}#setD .sdrt b{color:#ECE6DA}
+#setD .sdtbl{margin-top:26px;border-radius:20px;background:#181a1f;border:1px solid rgba(255,255,255,.06);overflow:hidden}
+#setD .sdth{display:flex;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.06);font:800 13px Barlow,sans-serif;letter-spacing:.12em;color:#8f949c}#setD .sdth b{color:#ECE6DA}
+#setD .sdadm,#setD .sdperms label{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 22px;cursor:pointer}
+#setD .sdadm{padding:16px 22px;background:rgba(0,216,242,.05);border-bottom:1px solid rgba(255,255,255,.06)}
+#setD .sdadm b,#setD .sdperms b{display:block;font:700 16.5px Barlow,sans-serif;color:#ECE6DA}#setD .sdadm small,#setD .sdperms small{display:block;margin-top:2px;font:500 13.5px/1.3 Barlow,sans-serif;color:#a9a49a}
+#setD .sdperms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#setD .sdperms label{border-bottom:1px solid rgba(255,255,255,.05)}#setD .sdperms label:nth-child(odd){border-right:1px solid rgba(255,255,255,.05)}
+#setD .sdperms.ro{opacity:.75}
+#setD input.sdsw{-webkit-appearance:none;appearance:none;width:52px!important;height:30px!important;min-height:0;margin:0;padding:0;border:0;border-radius:999px;background:#3a3e46;position:relative;flex:none;cursor:pointer;box-shadow:none;transition:background .2s}
+#setD input.sdsw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .22s cubic-bezier(.22,1,.36,1)}
+#setD input.sdsw:checked{background:#00D8F2}#setD input.sdsw:checked::after{transform:translateX(22px)}#setD input.sdsw:disabled{opacity:.45;cursor:not-allowed}
+#setD input.sdsw:focus-visible,#setD button:focus-visible{outline:2px solid #00D8F2;outline-offset:2px}
+#setD .sdfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}#setD .sdfoot p{margin:0;font:500 14px Barlow,sans-serif;color:#8f949c}
+#setD .sdbox{padding:20px 22px;border-radius:20px;background:#181a1f;border:1px solid rgba(255,255,255,.06);max-width:760px;box-sizing:border-box}
+#setD .sdrow{display:flex;align-items:center;justify-content:space-between;gap:16px}#setD .sdcol{display:flex;flex-direction:column;gap:14px}
+#setD .sdbox b{font:700 18px Barlow,sans-serif;color:#ECE6DA}
+#setD .sdme{display:flex;align-items:center;gap:18px}#setD .sdnm{font:700 20px Barlow,sans-serif}#setD .sdsub{font:500 15px Barlow,sans-serif;color:#a9a49a}
+#setD .sdchip{padding:6px 12px;border-radius:999px;background:rgba(0,216,242,.12);color:#00D8F2;font:800 12px Barlow,sans-serif;letter-spacing:.1em;white-space:nowrap}
+#setD .sdbig{font:800 30px 'Barlow Condensed',sans-serif;color:#00D8F2}
+#setD .sdsq{width:48px;height:48px;min-height:48px;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#23262c;color:#ECE6DA;font:800 18px Barlow,sans-serif;box-shadow:none;cursor:pointer;flex:none}#setD .sdsq:disabled{opacity:.35}
+#setD input[type=range]{flex:1;accent-color:#00D8F2;min-height:0}
+#setD .sddot{width:10px;height:10px;border-radius:50%;background:#00D8F2;box-shadow:0 0 8px rgba(0,216,242,.8);flex:none}#setD .sddot.off{background:#ff8a80;box-shadow:none}
+@media(max-width:1100px){#setD .sdperms{grid-template-columns:minmax(0,1fr)}#setD .sdperms label:nth-child(odd){border-right:0}.sdnav{width:240px}.sdmain{padding:26px 24px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1049,6 +1114,53 @@ body.rzopen{overflow:hidden}
         <div class="smcard" id="smPerms"></div>
         <p class="smnote">Se salvează imediat, pentru toată echipa.</p>
         <button type="button" class="smout" id="smRm">Scoate din echipă</button>
+      </div>
+    </div>
+
+    <!-- Setări pe calculator (peste 700px; decembrie 2026, după preview-ul aprobat de utilizator, adaptat din modelul lui); folosesc controalele vechi de mai jos (#me, zoom, #bsize, #memBody, #memForm) -->
+    <div id="setD" class="setd">
+      <nav class="sdnav" aria-label="Setări"><button type="button" data-sdsec="team" id="sdN-team"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z M9 12l2 2 4-4"/></svg><span>Echipă și permisiuni<small>Doar administratori</small></span></button><button type="button" data-sdsec="acc" id="sdN-acc"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Contul meu<small>Nume, email, ieșire</small></span></button><button type="button" data-sdsec="dev" id="sdN-dev"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H4z M9 20h6 M12 16v4"/></svg><span>Pe acest dispozitiv<small>Text, sunet la scanare</small></span></button><button type="button" data-sdsec="pick" id="sdN-pick"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M4 12h10 M4 17h6 M17 14l3 3-3 3"/></svg><span>Picking<small>Comenzi pe calup</small></span></button><button type="button" data-sdsec="about" id="sdN-about"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v6 M12 7.5v.5"/></svg><span>Despre<small>Conexiune, versiune</small></span></button></nav>
+      <div class="sdmain">
+        <div class="sdp" data-sdp="team">
+          <div class="sdhead"><div><h3>Echipă și permisiuni</h3><p class="sdd">Toată lumea vede toate secțiunile. Comutatoarele decid cine poate modifica. Se salvează pe loc.</p></div>
+            <div class="sdacts"><span id="sdSaved" class="sdsaved" role="status"></span><button type="button" class="sdpri" id="sdAddBtn">+ Adaugă coleg</button></div></div>
+          <form id="sdAdd" class="sdadd hidden"><label class="sdfl">Emailul colegului<input type="email" id="sdAddMail" required placeholder="nume@firma.ro"></label>
+            <label class="sdck"><input type="checkbox" id="sdAddAdm"> administrator</label><button type="submit" class="sdpri">Adaugă</button><button type="button" class="sdgh" id="sdAddNo">Renunță</button></form>
+          <div class="sdmsg" id="sdMsg" role="status"></div>
+          <div class="sdhr"></div>
+          <div class="sdlbl">COLEGI · <span id="sdMemCnt"></span></div>
+          <div class="sdmems" id="sdMems"></div>
+          <div class="sdrh"><div class="sdlbl" style="margin:0">ROLURI RAPIDE</div><div class="sdrt">O apăsare pornește comutatoarele rolului pentru <b id="sdSelName"></b></div></div>
+          <div class="sdroles" id="sdRoles"></div>
+          <div class="sdtbl">
+            <div class="sdth"><span>PERMISIUNI · <b id="sdSelName2"></b></span><span>POATE MODIFICA</span></div>
+            <label class="sdadm"><span><b>Administrator</b><small id="sdAdmTx">Poate tot, inclusiv Echipă și Coduri EAN</small></span><input type="checkbox" class="sdsw" id="sdAdm" aria-label="Administrator"></label>
+            <div class="sdperms" id="sdPerms"></div>
+          </div>
+          <div class="sdfoot"><p>Fără nicio permisiune pornită, colegul poate doar să vadă.</p><button type="button" class="sdout" id="sdRm">Scoate din echipă</button></div>
+        </div>
+        <div class="sdp" data-sdp="acc">
+          <h3>Contul meu</h3><p class="sdd">Numele tău apare la bife, ca echipa să știe cine a făcut ce.</p>
+          <div class="sdbox sdme"><span class="sdav big" id="sdIni" aria-hidden="true"></span><div style="flex:1;min-width:0"><div class="sdnm" id="sdName"></div><div class="sdsub" id="sdMail"></div></div><span class="sdchip" id="sdRole"></span></div>
+          <label class="sdfl" style="max-width:640px;margin-top:22px">Numele tău<input type="text" id="sdNameIn" placeholder="ex. Ionuț"></label>
+          <button type="button" class="sdout" id="sdOut" style="margin-top:28px">Ieși din cont</button>
+        </div>
+        <div class="sdp" data-sdp="dev">
+          <h3>Pe acest dispozitiv</h3><p class="sdd">Se păstrează doar pe calculatorul ăsta, nu la toată echipa.</p>
+          <div class="sdbox sdcol"><div class="sdrow"><b>Mărimea textului</b><span class="sdbig" id="sdZv"></span></div>
+            <div class="sdrow" style="gap:14px"><button type="button" class="sdsq" id="sdZm" aria-label="Text mai mic">A−</button><input type="range" id="sdZr" min="70" max="150" step="5" aria-label="Mărimea textului"><button type="button" class="sdsq" id="sdZp" aria-label="Text mai mare">A+</button></div>
+            <div class="sdrow"><span class="sdsub">Mărește sau micșorează tot ce e pe ecran, doar pe acest dispozitiv.</span><button type="button" class="sdlink" id="sdZr0">Revino la 100%</button></div></div>
+          <label class="sdbox sdrow" style="margin-top:16px;cursor:pointer"><span><b>Sunet și vibrație la scanare</b><small class="sdsub" style="display:block;margin-top:3px">Bipul de la Picking, Ambalare și FBE</small></span><input type="checkbox" class="sdsw" id="sdSnd" aria-label="Sunet și vibrație la scanare"></label>
+        </div>
+        <div class="sdp" data-sdp="pick">
+          <h3>Picking</h3><p class="sdd">Câte comenzi intră într-un calup la Picking (implicit 20).</p>
+          <div class="sdbox sdrow"><b>Comenzi pe calup</b><span class="sdrow" style="gap:12px"><button type="button" class="sdsq" id="sdBm" aria-label="Mai puține">−</button><span class="sdbig" id="sdBv" style="min-width:64px;text-align:center"></span><button type="button" class="sdsq" id="sdBp" aria-label="Mai multe">+</button></span></div>
+        </div>
+        <div class="sdp" data-sdp="about">
+          <h3>Despre</h3>
+          <div class="sdbox sdme" style="margin-top:22px"><span class="logo" aria-hidden="true" style="width:58px;height:58px;flex:none"></span><div><div class="sdnm" style="font:800 26px 'Barlow Condensed',sans-serif">Quasar &amp; Co. · <span style="color:#00D8F2">EcomFlow</span></div><div class="sdsub">Quasar Comex SRL · Focșani · versiune decembrie 2026</div></div></div>
+          <div class="sdbox sdrow" style="margin-top:14px;justify-content:flex-start;gap:12px"><span class="sddot" id="sdDot"></span><span id="sdConn"></span></div>
+        </div>
       </div>
     </div>
   <div class="team" id="team"><span class="dot"></span><span id="teamTxt" class="grow">Se pornește…</span>
@@ -2259,7 +2371,7 @@ $('zMinus').onclick=()=>applyZoom(zNow()-.05);
 let smScr='main',smSel=null,smArm=null;
 function smIni(n,m){n=(n||'').trim();return (n?n.split(/\s+/).map(w=>w[0]).slice(0,2).join(''):(m||'?')[0]).toUpperCase()}
 function smGo(x){smScr=x;['main','cont','echipa','perm'].forEach(k=>$('sm'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==x));smArm=null;smRender();try{window.scrollTo(0,0)}catch(e){}}
-function smRender(){if(!$('setM'))return;
+function smRender(){try{sdRender()}catch(e){console.warn(e)}if(!$('setM'))return;
   const mail=$('userBox').classList.contains('hidden')?'':$('userMail').textContent,nm=me(),live=$('team').classList.contains('live'),T=window.__team;
   $('smIni').textContent=smIni(nm,mail);$('smName').textContent=nm||'Fără nume';$('smMail').textContent=mail||'pagina Claude · fără cont';
   $('smRole').textContent=isAdmin?'ADMINISTRATOR':'MEMBRU';$('smRole2').textContent=$('smRole').textContent;
@@ -2308,6 +2420,65 @@ $('smNameIn').addEventListener('change',()=>{$('me').onchange&&$('me').onchange(
 $('smAdd').addEventListener('submit',e=>{e.preventDefault();$('memMail').value=$('smAddMail').value;$('memAdm').checked=$('smAddAdm').checked;
   const f=$('memForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));$('smAddMail').value='';$('smAddAdm').checked=false});
 if(window.MutationObserver){new MutationObserver(()=>{const m=$('memMsg');['smMsg','smMsg2'].forEach(id=>{$(id).textContent=m.textContent;$(id).className='smmsg'+(m.classList.contains('ok')?' ok':m.classList.contains('err')?' err':'')})}).observe($('memMsg'),{childList:true,characterData:true,subtree:true,attributes:true})}
+
+/* ---------- Setări pe calculator (#setD): același mecanism ca la telefon — folosesc controalele vechi (#me, zoom, #bsize, #memBody, #memForm) ---------- */
+const SD_DESC={verif:'Încărcare export, ștergere liste',pick:'Bife, scanare, trimitere calup',fact:'Bifa Facturat, Rezolvă, Anulează',amb:'Bifa Trimis, scanare AWB',fbe:'Cules comenzi FBE, închidere',fbec:'Creare, modificare, recepție',invp:'Completare inventar',inva:'Inventare, intrări, produse',ret:'Adăugare, modificare, import',loc:'Rând, alveolă, EAN lipsă',gest:'Import și modificare specificații',prod:'Doar dacă e pornit explicit'};
+const SD_ROLES=[['Operator picking',['pick','fbe','loc']],['Facturare & call center',['verif','fact']],['Ambalare & AWB',['amb']],['Gestionar stoc',['invp','inva','ret','gest','loc']]];
+let sdSec=ls.get('set_sec')||'team',sdSel=null,sdArm=false,sdSavedT=null;
+function sdRender(){if(!$('setD'))return;
+  const T=window.__team,team=!!(T&&T.adm),mail=$('userBox').classList.contains('hidden')?'':$('userMail').textContent,nm=me(),live=$('team').classList.contains('live');
+  $('sdN-team').classList.toggle('hidden',!team);const sec=sdSec==='team'&&!team?'acc':sdSec;
+  document.querySelectorAll('#setD [data-sdsec]').forEach(b=>{if(b.dataset.sdsec===sec)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelectorAll('#setD .sdp').forEach(p=>p.classList.toggle('hidden',p.dataset.sdp!==sec));
+  $('sdIni').textContent=smIni(nm,mail);$('sdName').textContent=nm||'Fără nume';$('sdMail').textContent=mail||'pagina Claude · fără cont';$('sdRole').textContent=isAdmin?'ADMINISTRATOR':'MEMBRU';
+  $('sdOut').classList.toggle('hidden',!mail);if(document.activeElement!==$('sdNameIn'))$('sdNameIn').value=nm;
+  $('sdZv').textContent=$('zVal').textContent;$('sdZr').value=$('zRange').value;$('sdZm').disabled=$('zMinus').disabled;$('sdZp').disabled=$('zPlus').disabled;
+  $('sdSnd').checked=sndOn();$('sdBv').textContent=bsize();
+  $('sdDot').classList.toggle('off',!live);$('sdConn').textContent=live?'Conectat · toată echipa vede aceleași liste și bife în timp real':($('teamTxt').textContent||'Neconectat');
+  if(!team)return;
+  const acc=m=>[...document.querySelectorAll(`#memBody input[data-acc="${CSS.escape(m)}"]`)];
+  if(!sdSel||!T.emails.includes(sdSel))sdSel=T.emails.find(m=>m!==T.self)||T.emails[0];
+  $('sdMemCnt').textContent=T.emails.length;
+  $('sdMems').innerHTML=T.emails.map(m=>{const a=T.admini.includes(m),n=T.nm(m),on=acc(m).filter(x=>x.checked).length;
+    const r=a?'ADMINISTRATOR':!T.seen(m)?'ÎNCĂ N-A INTRAT ÎN APLICAȚIE':on?`MEMBRU · ${on} ${on===1?'PERMISIUNE':'PERMISIUNI'}`:'MEMBRU · DOAR VEDE',c=a?'#00D8F2':!T.seen(m)?'#E5A400':'#8f949c';
+    return `<button type="button" class="sdcard${m===sdSel?' on':''}" data-sdm="${esc(m)}" aria-pressed="${m===sdSel}"><span class="sdav${a?' adm':''}" aria-hidden="true">${esc(smIni(n,m))}</span><span style="min-width:0;flex:1"><span class="sdt">${esc(n||(T.seen(m)?'conectat, fără nume':m.split('@')[0]))}${m===T.self?' (tu)':''}</span><span class="sds">${esc(m)}</span><span class="sdr" style="color:${c}">${r}</span></span></button>`}).join('');
+  const m=sdSel,a=T.admini.includes(m),self=m===T.self,n=T.nm(m)||m.split('@')[0],boxes=acc(m),cur=boxes.filter(x=>x.checked).map(x=>x.dataset.tab);
+  $('sdSelName').textContent=n;$('sdSelName2').textContent=n;
+  $('sdRoles').innerHTML=SD_ROLES.map(([t,k],i)=>{const match=!a&&cur.length===k.length&&k.every(x=>cur.includes(x));
+    return `<button type="button" class="sdcard${match?' on':''}" data-sdrole="${i}" ${a?'disabled':''}><span class="sdt">${esc(t)}<i>${match?'✓ ACTUAL':''}</i></span><span class="sds">${k.map(x=>(ACC.find(y=>y[0]===x)||[,x])[1]).join(', ')}</span></button>`}).join('');
+  $('sdAdm').checked=a;$('sdAdm').disabled=self;$('sdAdmTx').textContent=self?'Nu-ți poți scoate singur rolul de administrator':'Poate tot, inclusiv Echipă și Coduri EAN';
+  $('sdPerms').classList.toggle('ro',a);
+  $('sdPerms').innerHTML=ACC.map(([t,lbl])=>{const b=boxes.find(x=>x.dataset.tab===t),ck=a||(b&&b.checked);
+    return `<label><span style="min-width:0"><b>${esc(lbl)}</b><small>${esc(SD_DESC[t]||'')}</small></span><input type="checkbox" class="sdsw" data-sdacc="${t}" ${ck?'checked':''} ${a||!b?'disabled':''} aria-label="${esc(lbl)}"></label>`}).join('');
+  $('sdRm').classList.toggle('hidden',self);$('sdRm').classList.toggle('arm',sdArm);$('sdRm').textContent=sdArm?`Apasă din nou ca să-l scoți pe ${n}`:'Scoate din echipă'}
+$('setD').addEventListener('click',e=>{
+  const g=e.target.closest('[data-sdsec]');if(g){sdSec=g.dataset.sdsec;ls.set('set_sec',sdSec);sdArm=false;sdRender();return}
+  const c=e.target.closest('[data-sdm]');if(c){sdSel=c.dataset.sdm;sdArm=false;sdRender();return}
+  const r=e.target.closest('[data-sdrole]');if(r){const k=SD_ROLES[+r.dataset.sdrole][1],bx=[...document.querySelectorAll(`#memBody input[data-acc="${CSS.escape(sdSel)}"]`)];
+    if(!bx.length)return;bx.forEach(x=>x.checked=k.includes(x.dataset.tab));bx[0].dispatchEvent(new Event('change',{bubbles:true}));sdRender();return}
+  if(e.target.closest('#sdAddBtn')){$('sdAdd').classList.remove('hidden');$('sdAddMail').focus();return}
+  if(e.target.closest('#sdAddNo')){$('sdAdd').classList.add('hidden');$('sdAddMail').value='';return}
+  if(e.target.closest('#sdRm')){if(!sdArm){sdArm=true;sdRender();setTimeout(()=>{if(sdArm){sdArm=false;sdRender()}},4000);return}
+    sdArm=false;const b=document.querySelector(`#memBody button[data-rm="${CSS.escape(sdSel)}"]`);if(b){b.click();sdSel=null}return}
+  if(e.target.closest('#sdOut')){$('logout').click();return}
+  if(e.target.closest('#sdZm')){$('zMinus').click();return}
+  if(e.target.closest('#sdZp')){$('zPlus').click();return}
+  if(e.target.closest('#sdZr0')){$('zReset').click();return}
+  const bb=e.target.closest('#sdBm,#sdBp');if(bb){if(!isAdmin&&!canEdit('pick')){roMsg();return}const v=Math.min(100,Math.max(1,bsize()+(bb.id==='sdBp'?1:-1)));$('bsize').value=v;$('bsize').oninput();$('bsize').onchange();sdRender();return}});
+$('setD').addEventListener('change',e=>{const t=e.target;
+  if(t.id==='sdSnd'){ls.set('scan_snd',t.checked?null:'0');if(t.checked)scBeep(true);return}
+  if(t.id==='sdZr'){$('zRange').value=t.value;$('zRange').dispatchEvent(new Event('change'));return}
+  if(t.id==='sdAdm'){const b=document.querySelector(`#memBody button[data-adm="${CSS.escape(sdSel)}"]`);if(b)b.click();else sdRender();return}
+  if(t.dataset.sdacc){const b=document.querySelector(`#memBody input[data-acc="${CSS.escape(sdSel)}"][data-tab="${t.dataset.sdacc}"]`);if(!b){sdRender();return}
+    b.checked=t.checked;b.dispatchEvent(new Event('change',{bubbles:true}));sdRender()}});
+$('sdZr').addEventListener('input',()=>{$('sdZv').textContent=$('sdZr').value+'%'});
+$('sdNameIn').addEventListener('input',()=>{$('me').value=$('sdNameIn').value;$('me').oninput&&$('me').oninput();sdRender()});
+$('sdNameIn').addEventListener('change',()=>{$('me').onchange&&$('me').onchange()});
+$('sdAdd').addEventListener('submit',e=>{e.preventDefault();$('memMail').value=$('sdAddMail').value;$('memAdm').checked=$('sdAddAdm').checked;
+  const f=$('memForm');if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}));sdSel=clean($('sdAddMail').value).toLowerCase()||sdSel;$('sdAddMail').value='';$('sdAddAdm').checked=false;$('sdAdd').classList.add('hidden')});
+if(window.MutationObserver){new MutationObserver(()=>{const m=$('memMsg'),ok=m.classList.contains('ok');
+  $('sdMsg').textContent=ok?'':m.textContent;$('sdMsg').className='sdmsg'+(m.classList.contains('err')?' err':'');
+  if(ok&&m.textContent){$('sdSaved').textContent='✓ Salvat';clearTimeout(sdSavedT);sdSavedT=setTimeout(()=>{$('sdSaved').textContent=''},2200)}}).observe($('memMsg'),{childList:true,characterData:true,subtree:true,attributes:true})}
 $('zPlus').onclick=()=>applyZoom(zNow()+.05);$('zReset').onclick=()=>applyZoom(1);
 zShow(zNow());
 {const mo=new MutationObserver(syncTitle);document.querySelectorAll('main .ptitle').forEach(t=>mo.observe(t,{childList:true,subtree:true,characterData:true}))}
