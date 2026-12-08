@@ -3628,7 +3628,7 @@ try{ipOpen=sessionStorage.getItem('invp_open')||null}catch(e){}
 const ipk=s=>docId(String(s));
 const ipP=(o,k)=>(o&&o.p||{})[k]||null;
 const ipAll=()=>Object.values(ips).filter(o=>o&&o.id&&!o.del);
-function ipLines(o){const lc=(x,y)=>String(y).localeCompare(String(x),'ro',{numeric:true});
+function ipLines(o){const lc=(x,y)=>String(x).localeCompare(String(y),'ro',{numeric:true}); // crescător: R1 A1, R1 A2 … R2 A1 (la cererea utilizatorului)
   const L=(o.L||[]).map(l=>({...l,k:ipk(l.s||('E'+l.e))})).concat(Object.entries(o.X||{}).filter(([,v])=>v).map(([k,v])=>({...v,q:0,k,x:1})));
   for(const l of L)l.loc=l.s?loc(String(l.s)):null;
   L.sort((a,b)=>(a.x||0)-(b.x||0)||(a.loc?0:1)-(b.loc?0:1)||(a.loc&&b.loc?lc(a.loc.c,b.loc.c)||lc(a.loc.a,b.loc.a):0)||String(a.s).localeCompare(String(b.s),'ro',{numeric:true}));
@@ -3727,10 +3727,10 @@ $('ipDlg').addEventListener('keydown',e=>{if(e.target.id!=='ipQ')return;if(e.key
   sc.addEventListener('input',()=>{clearTimeout(T);const v=sc.value.trim();if(/^(\d{8}|\d{12,14})$/.test(v))T=setTimeout(()=>{if(sc.value.trim()===v)go()},450)});
   $('inv-prod').addEventListener('pointerup',()=>setTimeout(ipFocus,60))}
 /* rezultatul în Excel */
-async function ipDl(o){const rows=[['SKU','EAN','Denumire','Locație','Cantitate în listă','Cantitate numărată','Diferență','Stare','Cine','Când','Scanări']];
+async function ipDl(o){const rows=[['SKU','EAN','Denumire','Rând','Alveolă','Cantitate în listă','Cantitate numărată','Diferență','Stare','Cine','Când','Scanări']];
   for(const l of ipLines(o)){const v=ipP(o,l.k),q=v?+v.q:null,cer=+l.q||0;
-    rows.push([l.s||'',l.e||'',l.d||'',l.loc?`R${l.loc.c} A${l.loc.a}`:'',l.x?'':cer,v?q:'',v?q-cer:'',l.x?'Găsit în plus':!v?'Nenumărat':q===cer?'Exact':q<cer?'Lipsă':'În plus',v?v.n||'':'',v?fDate(v.t):'',v?v.k||1:''])}
-  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:16},{wch:50},{wch:10},{wch:12},{wch:12},{wch:10},{wch:14},{wch:16},{wch:18},{wch:8}];
+    const nr=v=>v!==''&&v!=null&&!isNaN(+v)?+v:(v||'');rows.push([l.s||'',l.e||'',l.d||'',l.loc?nr(l.loc.c):'',l.loc?nr(l.loc.a):'',l.x?'':cer,v?q:'',v?q-cer:'',l.x?'Găsit în plus':!v?'Nenumărat':q===cer?'Exact':q<cer?'Lipsă':'În plus',v?v.n||'':'',v?fDate(v.t):'',v?v.k||1:''])}
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:16},{wch:50},{wch:7},{wch:8},{wch:12},{wch:12},{wch:10},{wch:14},{wch:16},{wch:18},{wch:8}];
   for(let r=1;r<rows.length;r++){const c=ws[XLSX.utils.encode_cell({r,c:1})];if(c){c.t='s';c.v=String(c.v)}}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Inventar');const d=new Date(),nm=String(o.nm||'Inventar').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'Inventar';
   await save(`Inventar_${nm}_${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}.xlsx`,new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})))}
@@ -3757,8 +3757,9 @@ function ipNewOpen(){ipDraft={nm:'',L:[]};
   setTimeout(()=>{try{$('ipNm').focus()}catch(e){}},50)}
 function ipNSay(t,k){const m=$('ipNMsg');if(m){m.textContent=t||'';m.className='fcmsg'+(k?' '+k:'')}}
 function ipNList(){if(!ipDraft)return;const L=ipDraft.L,q=L.reduce((a,l)=>a+(+l.q||0),0),nd=L.filter(l=>!l.d).length;
-  $('ipNList').innerHTML=L.length?L.slice(0,300).map(l=>`<div class="fcrow"><div class="fcp"><b>${esc(l.s)}</b><span>${esc(l.d||'(fără denumire în Gestiune)')}</span></div><b style="min-width:56px;text-align:right">${+l.q||0}</b></div>`).join('')+(L.length>300?`<div class="fcempty">… și încă ${L.length-300} produse</div>`:''):'<div class="fcempty">Încarcă lista cu SKU, EAN și cantitate.</div>';
-  $('ipNOk').innerHTML=`Creează inventarul<small>${L.length} ${L.length===1?'produs':'produse'} · ${q} buc.${nd?` · ${nd} fără denumire`:''}</small>`;$('ipNOk').disabled=!L.length}
+  const lc=(x,y)=>String(x).localeCompare(String(y),'ro',{numeric:true}),LL=L.map(l=>({...l,loc:loc(String(l.s))})).sort((a,b)=>(a.loc?0:1)-(b.loc?0:1)||(a.loc&&b.loc?lc(a.loc.c,b.loc.c)||lc(a.loc.a,b.loc.a):0)||lc(a.s,b.s)),nl=LL.filter(l=>!l.loc).length;
+  $('ipNList').innerHTML=L.length?LL.slice(0,300).map(l=>`<div class="fcrow"><div class="fcp"><b>${esc(l.s)} ${l.loc?`<span class="tag" style="margin-left:6px">R${esc(l.loc.c)} A${esc(l.loc.a)}</span>`:'<span class="miss" style="margin-left:6px">fără locație</span>'}</b><span>${esc(l.d||'(fără denumire în Gestiune)')}</span></div><b style="min-width:56px;text-align:right">${+l.q||0}</b></div>`).join('')+(L.length>300?`<div class="fcempty">… și încă ${L.length-300} produse</div>`:''):'<div class="fcempty">Încarcă lista cu SKU, EAN și cantitate.</div>';
+  $('ipNOk').innerHTML=`Creează inventarul<small>${L.length} ${L.length===1?'produs':'produse'} · ${q} buc.${nd?` · ${nd} fără denumire`:''}${nl?` · ${nl} fără locație`:''}</small>`;$('ipNOk').disabled=!L.length}
 async function ipImport(f){
   if(!/\.(xlsx|xls|xlsm|csv)$/i.test(f.name)){ipNSay(`„${f.name}” nu e un fișier Excel sau CSV.`,'err');return}
   try{ipNSay('Citesc fișierul…');const wb=/\.csv$/i.test(f.name)?XLSX.read(await f.text(),{type:'string'}):XLSX.read(await f.arrayBuffer(),{type:'array'});
