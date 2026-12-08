@@ -883,6 +883,8 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 #ipNewBox .fcadd{display:grid!important;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px;align-items:center}#ipNewBox .fcadd>*{width:auto!important;min-width:0;margin:0}
 .ipprev{margin-top:8px;font-size:14px;color:#5b6470}
 @media(max-height:620px){.ipq{margin:8px 0 4px}.ipq input,.ipq button{height:52px;min-height:52px}.ipq input{font-size:28px}}
+#ipBody .ipacts{margin:0 0 12px}#ipBody .ipacts .bfoot{border-top:0}
+@media(max-width:700px){#ipBody .ipacts .bfoot{gap:8px;padding:10px}#ipBody .ipacts button{flex:1 1 40%;margin:0;padding:9px 6px;font-size:13px}#ipBody .ipacts .grow{display:none}#ipBody .ipacts .bfoot>span:last-child{flex:1 1 100%;font-size:13px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3665,8 +3667,8 @@ function renderInvP(){
   const head=`<div class="fsum"><span>Numărate <b>${s.c}/${s.n}</b> produse</span><span>În listă <b>${s.q}</b> buc.</span><span>Numărate <b>${s.cq}</b> buc.</span>${s.dif?`<span class="neg">Cu diferență <b>${s.dif}</b></span>`:''}${s.x?`<span class="pos">În plus <b>${s.x}</b></span>`:''}${o.c?`<span class="chip">Închis de ${esc(o.c.n||'—')} · ${fDate(o.c.t)}</span>`:''}</div>`;
   const cards=L.map(l=>ipCard(o,l)).join('')||'<div class="empty" style="margin:0">Toate produsele sunt numărate.</div>';
   const nc=s.n-s.c,arm=ipArm;
-  const foot=`<div class="bfoot">${o.c?'<button class="ghost sm ipc" data-ipreopen="1">Redeschide inventarul</button>':`<button class="sm ipc" data-ipclose="1">${arm==='close'?(nc?`Mai sunt ${nc} nenumărate. Apasă din nou ca să închizi`:'Apasă din nou ca să închizi'):'Închide inventarul'}</button>`}<button class="ghost sm dl" data-ipdl2="1">Descarcă inventarul (Excel)</button><button class="ghost sm dl" data-ipdl="1">Descarcă rezultatul (Excel)</button><button class="ghost sm ipc" data-ipdel="1">${arm==='del'?'Apasă din nou ca să ștergi':'Șterge inventarul'}</button><span class="grow"></span><span style="color:var(--mut)">Creat de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
-  $('ipBody').innerHTML=head+`<div class="batch"><div class="pcards">${cards}</div>${foot}</div>`;
+  const foot=`<div class="batch ipacts"><div class="bfoot">${o.c?'<button class="ghost sm ipc" data-ipreopen="1">Redeschide inventarul</button>':`<button class="sm ipc" data-ipclose="1">${arm==='close'?(nc?`Mai sunt ${nc} nenumărate. Apasă din nou ca să închizi`:'Apasă din nou ca să închizi'):'Închide inventarul'}</button>`}<button class="ghost sm dl" data-ipdl2="1">Descarcă inventarul (Excel)</button><button class="ghost sm ipc" data-ipdel="1">${arm==='del'?'Apasă din nou ca să ștergi':'Șterge inventarul'}</button><span class="grow"></span><span style="color:var(--mut)">Creat de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div></div>`;
+  $('ipBody').innerHTML=foot+head+`<div class="batch"><div class="pcards">${cards}</div></div>`;
   if(ipScroll){ipScroll=false;const el=$('ipBody').querySelector('.pcard.flash');if(el)try{el.scrollIntoView({block:'center'})}catch(e){}}}
 function ipCard(o,l){
   const nq=!l.x&&ipNoQ(l),v=ipP(o,l.k),q=v?+v.q:null,cer=+l.q||0,short=!nq&&!!v&&q<cer,over=!nq&&!!v&&q>cer;
