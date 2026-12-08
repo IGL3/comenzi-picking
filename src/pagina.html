@@ -2823,7 +2823,7 @@ const QR_MSG='Ai scanat codul QR de pe cutie — scanează codul de bare de pe e
 function isWebCode(c){return /https?:|:\/\/|www\.|\.(ro|com|eu|net)(\/|$)/i.test(String(c||''))}
 function pScanCode(raw){
   const code=String(raw||'').replace(/\s+/g,'');if(!code||scOpen)return;
-  if(isWebCode(code)){pSay(QR_MSG,'warn');return}
+  if(isWebCode(code)){pSay(QR_MSG,'warn');scBeep(false);return}
   if(!canEdit('pick')){pSay('Doar vizualizare: nu ai acces să culegi la Picking. Cere acces unui administrator.','err');scBeep(false);return}
   const b=curPB();
   if(!b){pSay('Deschide întâi un calup.','err');scBeep(false);return}
@@ -3047,7 +3047,7 @@ function fSay(t,cls,sub){const m=$('fbMsg');m.className='scanmsg'+(cls?' '+cls:'
 function fFocus(){if(!fbeVisible()||fScOpen)return;const a=document.activeElement;if(a!==$('fbScan')&&isTextField(a))return;try{$('fbScan').focus({preventScroll:true})}catch(e){}}
 function fScanCode(raw){
   const code=String(raw||'').replace(/\s+/g,'');if(!code||fScOpen)return;const o=fbes[fOpen];if(!o)return;
-  if(isWebCode(code)){fSay(QR_MSG,'warn');return}
+  if(isWebCode(code)){fSay(QR_MSG,'warn');scBeep(false);return}
   if(!canEdit('fbe')){fSay('Doar vizualizare: nu ai acces să culegi la FBE. Cere acces unui administrator.','err');scBeep(false);return}
   if(o.c){fSay('Comanda FBE e închisă.','err','Cine a creat-o o poate redeschide.');scBeep(false);return}
   const C=[code];if(/^\d{12}$/.test(code))C.push('0'+code);if(/^0\d{12}$/.test(code))C.push(code.slice(1));
@@ -3368,7 +3368,7 @@ $('aDlg').addEventListener('click',e=>{const b=e.target.closest('button[data-ad]
   if(b.dataset.ad==='nu'){aCur.multi=null;aRender();return}
   if(b.dataset.ad==='da'&&aCur.multi){const l=aLines(o).find(x=>x.k===aCur.multi);if(l)aCur.sc[l.k]=l.q;aCur.multi=null;aRender();aCheck(o)}});
 { // scanarea la Ambalare: fără câmp vizibil (ca la Picking); Enter de la scaner, sau un cod numeric complet după o pauză
-  let buf='',last=0,BT=0;const go=v=>{v=String(v||'').trim();if(!v)return;if(isWebCode(v)){aSay(QR_MSG,'warn');return}aCur?aScanProd(v.replace(/\s+/g,'')):aScanAwb(v.replace(/\s+/g,''))};
+  let buf='',last=0,BT=0;const go=v=>{v=String(v||'').trim();if(!v)return;if(isWebCode(v)){aSay(QR_MSG,'warn');scBeep(false);return}aCur?aScanProd(v.replace(/\s+/g,'')):aScanAwb(v.replace(/\s+/g,''))};
   document.addEventListener('keydown',e=>{if(!ambScanOn())return;
     if(aCur&&aCur.multi){if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}else if(e.key==='Escape'){aCur.multi=null;aRender()}return}
     if(aCur&&e.key==='Escape'){aClose();aSay('');return}
@@ -3713,7 +3713,7 @@ function ipSay(t,cls,sub){const m=$('ipMsg');if(!m)return;m.className='scanmsg'+
 function ipFocus(){if(!ipVisible()||ipDlgO)return;const a=document.activeElement;if(a!==$('ipScan')&&isTextField(a))return;try{$('ipScan').focus({preventScroll:true})}catch(e){}}
 function ipScanCode(raw){
   const code=String(raw||'').replace(/\s+/g,'');if(!code||ipDlgO)return;const o=ips[ipOpen];if(!o)return;
-  if(isWebCode(code)){ipSay(QR_MSG,'warn');return}
+  if(isWebCode(code)){ipSay(QR_MSG,'warn');scBeep(false);return}
   if(!canEdit('invp')){ipSay('Doar vizualizare: nu ai acces la Inventar produse. Cere acces unui administrator.','err');scBeep(false);return}
   if(o.c){ipSay('Inventarul e închis.','err','Cine are acces la Inventar produse îl poate redeschide.');scBeep(false);return}
   const C=[code];if(/^\d{12}$/.test(code))C.push('0'+code);if(/^0\d{12}$/.test(code))C.push(code.slice(1));
@@ -3808,7 +3808,7 @@ async function ipImport(f){
   catch(err){ipNSay('Nu pot citi fișierul: '+(err.message||err),'err')}}
 /* adăugare manuală în „Inventar nou”: SKU sau EAN → denumire, EAN, locație din baza de date; cantitatea e opțională */
 function ipAddMan(){if(!ipDraft)return;const raw=$('ipCode').value.trim(),qs=$('ipAq').value.trim();if(!raw)return;
-  if(isWebCode(raw)){$('ipCode').value='';ipNSay(QR_MSG,'err');return}
+  if(isWebCode(raw)){$('ipCode').value='';ipNSay(QR_MSG,'err');scBeep(false);return}
   if(qs!==''&&!(+qs>=0)){ipNSay('Cantitatea trebuie să fie 0 sau mai mult (sau lasă câmpul gol).','err');return}
   const q=qs===''?null:Math.round(+qs),C=catalog(),V=[raw];if(/^\d{12}$/.test(raw))V.push('0'+raw);if(/^0\d{12}$/.test(raw))V.push(raw.slice(1));
   let s=null,e='';for(const x of V){const v=eanDb[x];if(v&&v.s){s=String(v.s);e=x;break}}
