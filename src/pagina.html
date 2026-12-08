@@ -868,6 +868,19 @@ body.rzopen{overflow:hidden}
 #setD input[type=range]{flex:1;accent-color:#00D8F2;min-height:0}
 #setD .sddot{width:10px;height:10px;border-radius:50%;background:#00D8F2;box-shadow:0 0 8px rgba(0,216,242,.8);flex:none}#setD .sddot.off{background:#ff8a80;box-shadow:none}
 @media(max-width:1100px){#setD .sdperms{grid-template-columns:minmax(0,1fr)}#setD .sdperms label:nth-child(odd){border-right:0}.sdnav{width:240px}.sdmain{padding:26px 24px}}
+
+/* Inventar produse (numărare prin scanare) */
+#p-inv .subtabs.ipohide{display:none!important}
+body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
+#ipBody .pcard{cursor:default}
+#ipBody .pcard .ipx{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#FFC21A;color:#1A1C21;font-size:12px;font-weight:800;letter-spacing:.04em;vertical-align:middle}
+.ipq{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px}
+.ipq input{width:130px;height:64px;min-height:64px;text-align:center;font:800 34px 'Barlow Condensed',sans-serif;border-radius:14px;padding:0 8px}
+.ipq input::-webkit-outer-spin-button,.ipq input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.ipq input{-moz-appearance:textfield}
+.ipq button{width:64px;height:64px;min-height:64px;font-size:30px;font-weight:800;padding:0;flex:none}
+.ipinfo{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:15px;color:#5b6470;margin-top:6px}.ipinfo b{color:#1A1C21}
+.ipprev{margin-top:8px;font-size:14px;color:#5b6470}
+@media(max-height:620px){.ipq{margin:8px 0 4px}.ipq input,.ipq button{height:52px;min-height:52px}.ipq input{font-size:28px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -935,6 +948,7 @@ body.rzopen{overflow:hidden}
 <div class="offbar hidden" id="offBar" role="alert"><b>Fără conexiune</b> — datele pot fi vechi. Se reîncearcă singur când revine internetul.</div>
 <div class="tpdlg hidden" id="gDlg" role="dialog" aria-modal="true" aria-labelledby="gdT"><div class="tpbox gbox" id="gDlgBox"></div></div>
 <div class="tpdlg hidden" id="fcDlg" role="dialog" aria-modal="true" aria-labelledby="fcT"><div class="tpbox fcbox" id="fcBox"></div></div>
+<div class="tpdlg hidden" id="ipNewDlg" role="dialog" aria-modal="true" aria-labelledby="ipNT"><div class="tpbox fcbox" id="ipNewBox"></div></div>
 <div class="tpdlg hidden" id="rDlg" role="dialog" aria-modal="true" aria-labelledby="rzT"><div class="tpbox rzbox" id="rDlgBox"></div></div>
 <div id="testBar" class="hidden" role="status"><b><i class="tbl">MOD </i>TEST</b><span>date de test, separate de cele reale</span><button id="testExit">Ieși<i class="tbl"> din test</i></button></div>
 <header class="band" id="topband" style="padding-top:12px;padding-bottom:0"><div class="wrap">
@@ -1263,12 +1277,27 @@ body.rzopen{overflow:hidden}
   </section>
 
   <section id="p-inv" class="hidden">
-    <h2 class="ptitle">Inventar</h2>
+    <h2 class="ptitle" id="invTitle">Inventar</h2>
     <div class="subtabs" role="tablist" aria-label="Inventar">
       <button role="tab" id="st-prod" data-sub="prod" aria-selected="true">Inventar produse</button>
       <button role="tab" id="st-amb" data-sub="amb" aria-selected="false">Inventar ambalaje</button>
     </div>
-    <div id="inv-prod"><div class="empty">Inventar produse e pregătit. Conținutul urmează.</div></div>
+    <div id="inv-prod">
+      <!-- Inventar produse (decembrie 2026): listă importată (SKU, EAN, cantitate) → numărare în depozit doar prin scanare -->
+      <div id="ipListV">
+        <div class="bar"><button id="ipNew">+ Inventar nou</button><span class="grow"></span></div>
+        <div id="ipList"></div>
+      </div>
+      <div id="ipOrdV" class="hidden">
+        <div class="bvbar"><button class="ghost" id="ipBackBtn">← Toate inventarele</button><label class="ck"><input type="checkbox" class="fsw" id="ipHide"> Doar ce nu e numărat</label></div>
+        <div class="scanbar empty" id="ipBar">
+          <input id="ipScan" class="scanhide" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" tabindex="-1" aria-hidden="true">
+          <div class="scanmsg hidden" id="ipMsg"></div>
+        </div>
+        <div id="ipBody"></div>
+      </div>
+      <div class="tpdlg hidden" id="ipDlg" role="dialog" aria-modal="true" aria-labelledby="ipDT"><div class="tpbox" id="ipDlgBox"></div></div>
+    </div>
     <div id="inv-amb" class="hidden">
       <div class="bar">
         <button id="ambNew">Inventar nou</button>
@@ -2848,10 +2877,11 @@ $('pDlg').addEventListener('click',e=>{
   sc.addEventListener('input',()=>{clearTimeout(T);const v=sc.value.trim();if(/^(\d{8}|\d{12,14})$/.test(v))T=setTimeout(()=>{if(sc.value.trim()===v)go()},450)});
   let buf='',last=0,BT=0;
   document.addEventListener('keydown',e=>{
-    const fb=typeof fbeVisible==='function'&&fbeVisible();if(!pickVisible()&&!fb)return;
-    const SC=fb?fScanCode:pScanCode;
+    const iv=typeof ipVisible==='function'&&ipVisible();if(iv&&ipDlgO)return; // în fereastra de cantitate tastele merg în câmp
+    const fb=!iv&&typeof fbeVisible==='function'&&fbeVisible();if(!pickVisible()&&!fb&&!iv)return;
+    const SC=iv?ipScanCode:fb?fScanCode:pScanCode;
     if(fb?fScOpen:scOpen){if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}else if(e.key==='Escape'){const b=fb?$('fbDlgBox').querySelector('[data-fd="nu"]'):$('pDlgBox').querySelector('[data-dlg="nu"]');if(b)b.click()}return} // cât e deschis mesajul, scanările nu apasă butoanele
-    const a=document.activeElement;if(a===sc||a===$('fbScan')||isTextField(a))return;
+    const a=document.activeElement;if(a===sc||a===$('fbScan')||a===$('ipScan')||isTextField(a))return;
     if(e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key==='Enter'){if(buf&&Date.now()-last<600){e.preventDefault();e.stopPropagation();const v=buf;buf='';clearTimeout(BT);SC(v)}buf='';return}
     if(e.key&&e.key.length===1){if(Date.now()-last>300)buf='';buf+=e.key;last=Date.now();clearTimeout(BT);
@@ -3588,8 +3618,171 @@ $('impFile').onchange=async e=>{
   renderAll();
 };
 
+/* ---------- Inventar produse (decembrie 2026, la cererea utilizatorului) ----------
+   Se încarcă o listă (SKU, EAN, cantitate) → listă cu SKU, denumire, cantitate. În depozit se numără DOAR prin scanare:
+   scanezi → fereastră cu cantitatea → Confirmă → produsul se bifează (verde = egal, roșu = mai puțin, galben = mai mult).
+   A doua scanare a aceluiași produs adaugă la ce s-a numărat; un produs care nu e în listă se adaugă „în plus”.
+   date: zi/ip_<id> {tip:'invp', id, nm, at, by, L:[{s,e,d,q}], X:{<k>:{s,e,d}} (în plus), p:{<k>:{q,n,t,k}|null} (numărat), c:{n,t}|null (închis), del} */
+var ips={},ipOpen=null,ipDlgO=null,ipDraft=null,ipLast=null,ipLastT=0,ipScroll=false,ipArm=null;
+try{ipOpen=sessionStorage.getItem('invp_open')||null}catch(e){}
+const ipk=s=>docId(String(s));
+const ipP=(o,k)=>(o&&o.p||{})[k]||null;
+const ipAll=()=>Object.values(ips).filter(o=>o&&o.id&&!o.del);
+function ipLines(o){const lc=(x,y)=>String(y).localeCompare(String(x),'ro',{numeric:true});
+  const L=(o.L||[]).map(l=>({...l,k:ipk(l.s||('E'+l.e))})).concat(Object.entries(o.X||{}).filter(([,v])=>v).map(([k,v])=>({...v,q:0,k,x:1})));
+  for(const l of L)l.loc=l.s?loc(String(l.s)):null;
+  L.sort((a,b)=>(a.x||0)-(b.x||0)||(a.loc?0:1)-(b.loc?0:1)||(a.loc&&b.loc?lc(a.loc.c,b.loc.c)||lc(a.loc.a,b.loc.a):0)||String(a.s).localeCompare(String(b.s),'ro',{numeric:true}));
+  return L}
+function ipStat(o){let n=0,c=0,q=0,cq=0,dif=0,x=0;for(const l of ipLines(o)){n++;q+=+l.q||0;if(l.x)x++;const v=ipP(o,l.k);if(v){c++;cq+=+v.q||0;if(!l.x&&+v.q!==+l.q)dif++}}return {n,c,q,cq,dif,x,done:!!n&&c===n}}
+async function ipPut(id,obj){
+  const o=ips[id]||{},n={...o,...obj};if(obj.p)n.p={...(o.p||{}),...obj.p};if(obj.X)n.X={...(o.X||{}),...obj.X};ips[id]=n;renderInvP();
+  if(!store){try{ls.set('invp_db',JSON.stringify(ips))}catch(e){}return}
+  try{await merge(store.col('zi').doc('ip_'+id),{tip:'invp',...obj})}catch(e){ipSay('Nu s-a salvat: '+(e.message||e.code),'err')}}
+function ipSetOpen(id){ipOpen=id;ipArm=null;try{id?sessionStorage.setItem('invp_open',id):sessionStorage.removeItem('invp_open')}catch(e){}}
+function ipOpenInv(id){ipSetOpen(id);try{history.pushState({invp:id},'')}catch(e){}renderInvP();ipSay('');scrollTo(0,0);setTimeout(ipFocus,60)}
+function ipCloseInv(){if(history.state&&history.state.invp){history.back();return}ipSetOpen(null);renderInvP();scrollTo(0,0)}
+addEventListener('popstate',()=>{if(!ipOpen)return;ipSetOpen(null);if(ipDlgO)ipDlgClose();renderInvP();scrollTo(0,0)});
+function renderInvP(){
+  if(!$('inv-prod')||!ips)return;
+  const A=ipAll(),o=ipOpen?ips[ipOpen]:null,ok=!!o&&!o.del;if(ipOpen&&!ok&&(store?Object.keys(ips).length:true))ipSetOpen(null);
+  $('ipListV').classList.toggle('hidden',ok);$('ipOrdV').classList.toggle('hidden',!ok);
+  const sub=$('st-prod')&&$('st-prod').parentElement;if(sub)sub.dataset.ipo=ok?'1':'';
+  if(sub)sub.classList.toggle('ipohide',ok);
+  const tt=ok?`Inventar<span class="pday prange"> · ${esc(o.nm||'Inventar')}</span>`:'Inventar';
+  if($('invTitle').innerHTML!==tt){$('invTitle').innerHTML=tt;if(!$('p-inv').classList.contains('hidden')&&typeof syncTitle==='function')syncTitle()}
+  if(!ok){A.sort((a,b)=>(!!a.c-!!b.c)||(b.at||0)-(a.at||0));
+    $('ipList').innerHTML=A.length?A.map(o=>{const s=ipStat(o),pc=s.n?Math.round(s.c/s.n*100):0;
+      const st=o.c?'<span class="chip">Închis</span>':s.done?'<span class="chip green">Numărat complet</span>':s.c?`<span class="chip blue">În lucru · ${s.c}/${s.n}</span>`:'<span class="chip">De numărat</span>';
+      return `<div class="fitem${o.c?' closed':''}" data-ipopen="${esc(o.id)}" role="button" tabindex="0"><div class="fi-top"><b>${esc(o.nm||'Inventar')}</b>${st}</div>
+        <div class="fi-sub">${s.n} ${s.n===1?'produs':'produse'} · ${s.q} buc. în listă${s.c?` · numărate ${s.cq} buc.`:''}${s.dif?` · ${s.dif} cu diferență`:''}${s.x?` · ${s.x} în plus`:''}</div>
+        <div class="fi-sub" style="font-weight:500">Creat de ${esc(o.by||'—')} · ${fDate(o.at)}${o.c?` · închis de ${esc(o.c.n||'—')} · ${fDate(o.c.t)}`:''}</div>
+        <div class="fi-bar"><i style="width:${pc}%"></i></div></div>`}).join(''):'<div class="empty">Nu e niciun inventar. Apasă „+ Inventar nou” și încarcă lista (SKU, EAN, cantitate).</div>';
+    return}
+  const s=ipStat(o),hide=$('ipHide').checked,L=ipLines(o).filter(l=>!hide||!ipP(o,l.k));
+  const head=`<div class="fsum"><span>Numărate <b>${s.c}/${s.n}</b> produse</span><span>În listă <b>${s.q}</b> buc.</span><span>Numărate <b>${s.cq}</b> buc.</span>${s.dif?`<span class="neg">Cu diferență <b>${s.dif}</b></span>`:''}${s.x?`<span class="pos">În plus <b>${s.x}</b></span>`:''}${o.c?`<span class="chip">Închis de ${esc(o.c.n||'—')} · ${fDate(o.c.t)}</span>`:''}</div>`;
+  const cards=L.map(l=>ipCard(o,l)).join('')||'<div class="empty" style="margin:0">Toate produsele sunt numărate.</div>';
+  const nc=s.n-s.c,arm=ipArm;
+  const foot=`<div class="bfoot">${o.c?'<button class="ghost sm ipc" data-ipreopen="1">Redeschide inventarul</button>':`<button class="sm ipc" data-ipclose="1">${arm==='close'?(nc?`Mai sunt ${nc} nenumărate. Apasă din nou ca să închizi`:'Apasă din nou ca să închizi'):'Închide inventarul'}</button>`}<button class="ghost sm dl" data-ipdl="1">Descarcă rezultatul (Excel)</button><button class="ghost sm ipc" data-ipdel="1">${arm==='del'?'Apasă din nou ca să ștergi':'Șterge inventarul'}</button><span class="grow"></span><span style="color:var(--mut)">Creat de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
+  $('ipBody').innerHTML=head+`<div class="batch"><div class="pcards">${cards}</div>${foot}</div>`;
+  if(ipScroll){ipScroll=false;const el=$('ipBody').querySelector('.pcard.flash');if(el)try{el.scrollIntoView({block:'center'})}catch(e){}}}
+function ipCard(o,l){
+  const v=ipP(o,l.k),q=v?+v.q:null,cer=+l.q||0,short=!!v&&q<cer,over=!!v&&q>cer;
+  const locH=l.loc?`<span class="tag pc-loc">R${esc(l.loc.c)} A${esc(l.loc.a)}</span>`:'<span class="miss">fără locație</span>';
+  const qH=l.x?'':`<span class="q pc-q">${v&&q!==cer?`<span class="${short?'qx':'qo'}">${q} <s>${cer}</s></span>`:cer>=2?`<span class="qb">${cer}</span>`:`<b>${cer}</b>`}</span><span class="pc-x">×</span>`;
+  const fl=ipLast===o.id+'|'+l.k&&Date.now()-ipLastT<2500;
+  return `<div class="pcard${l.x?' over':short?' short':over?' over':v?' done':''}${fl?' flash':''}">
+    <div class="pc-row">${locH}<span class="pc-qs">${qH}<span class="pc-sku">${esc(l.s||l.e||'—')}</span>${l.x?'<span class="ipx">ÎN PLUS</span>':''}</span></div>
+    <div class="pc-name">${esc(l.d||'')}</div>${v?`<div class="pc-who">✓ numărat ${q}${l.x?'':` din ${cer}`} · ${esc(v.n||'cineva')} · ${hhmm(v.t)}${(v.k||1)>1?` · ${v.k} scanări`:''}</div>`:''}</div>`}
+$('ipList').addEventListener('click',e=>{const c=e.target.closest('[data-ipopen]');if(c)ipOpenInv(c.dataset.ipopen)});
+$('ipList').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('[data-ipopen]');if(c){e.preventDefault();ipOpenInv(c.dataset.ipopen)}});
+$('ipBackBtn').onclick=ipCloseInv;$('ipHide').onchange=()=>{renderInvP();setTimeout(ipFocus,60)};
+$('ipBody').addEventListener('click',e=>{const o=ips[ipOpen];if(!o)return;const b=e.target.closest('button');if(!b){setTimeout(ipFocus,60);return}
+  if(b.dataset.ipdl){ipDl(o);return}
+  if(!canEdit('invp'))return roMsg();
+  if(b.dataset.ipreopen){ipPut(o.id,{c:null});return}
+  if(b.dataset.ipclose){if(ipArm!=='close'){ipArm='close';renderInvP();setTimeout(()=>{if(ipArm==='close'){ipArm=null;renderInvP()}},4000);return}ipArm=null;ipPut(o.id,{c:{n:me(),t:Date.now()}});return}
+  if(b.dataset.ipdel){if(ipArm!=='del'){ipArm='del';renderInvP();setTimeout(()=>{if(ipArm==='del'){ipArm=null;renderInvP()}},4000);return}ipArm=null;ipPut(o.id,{del:1});ipSetOpen(null);renderInvP()}});
+/* scanare: EAN-ul din listă, baza EAN, apoi SKU scris direct; doar prin scanare se numără */
+function ipVisible(){return !!ips&&!$('p-inv').classList.contains('hidden')&&!$('inv-prod').classList.contains('hidden')&&!!ipOpen&&!!ips[ipOpen]&&$('ipNewDlg').classList.contains('hidden')}
+function ipSay(t,cls,sub){const m=$('ipMsg');if(!m)return;m.className='scanmsg'+(cls?' '+cls:'')+(t?'':' hidden');m.innerHTML=t?esc(t)+(sub?`<small>${esc(sub)}</small>`:''):'';$('ipBar').classList.toggle('empty',!t)}
+function ipFocus(){if(!ipVisible()||ipDlgO)return;const a=document.activeElement;if(a!==$('ipScan')&&isTextField(a))return;try{$('ipScan').focus({preventScroll:true})}catch(e){}}
+function ipScanCode(raw){
+  const code=String(raw||'').replace(/\s+/g,'');if(!code||ipDlgO)return;const o=ips[ipOpen];if(!o)return;
+  if(!canEdit('invp')){ipSay('Doar vizualizare: nu ai acces la Inventar produse. Cere acces unui administrator.','err');scBeep(false);return}
+  if(o.c){ipSay('Inventarul e închis.','err','Cine are acces la Inventar produse îl poate redeschide.');scBeep(false);return}
+  const C=[code];if(/^\d{12}$/.test(code))C.push('0'+code);if(/^0\d{12}$/.test(code))C.push(code.slice(1));
+  const L=ipLines(o);let l=L.find(z=>z.e&&C.includes(String(z.e))),s2=null;
+  if(!l){for(const x of C){const e=eanDb[x];if(e&&e.s){s2=String(e.s);break}}l=L.find(z=>z.s&&String(z.s)===(s2||code))}
+  if(!l){const k=ipk(s2||('E'+code));l={s:s2||'',e:code,d:s2?((eanDb[code]||{}).d||catalog().name(s2)||''):'',q:0,k,x:1,nou:1};l.loc=s2?loc(s2):null}
+  ipAsk(o,l)}
+function ipAsk(o,l,v){const prev=ipP(o,l.k);ipDlgO={o:o.id,l,rep:false};
+  const title=l.nou?(l.s?'<span class="tpwarn">Nu e în listă</span>':'<span class="tpbad">Cod necunoscut</span>'):l.x?'<span class="tpwarn">Produs în plus</span>':'Numără produsul';
+  $('ipDlgBox').innerHTML=`<div class="tpbody"><h3 class="tpwh" id="ipDT">${title}</h3><div class="tpsku">${esc(l.s||l.e)}</div><div class="tpname">${esc(l.d||(l.s?'':'Codul nu e nici în listă, nici în baza de coduri EAN.'))}</div>
+    <div class="ipinfo">${l.loc?`<span>Locație <b>R${esc(l.loc.c)} A${esc(l.loc.a)}</b></span>`:''}${l.x||l.nou?'<span>Se adaugă ca produs găsit în plus</span>':`<span>În listă <b>${+l.q||0}</b> buc.</span>`}</div>
+    ${prev?`<div class="ipprev" id="ipPrev">Numărat deja <b>${+prev.q}</b> (${esc(prev.n||'cineva')}, ${hhmm(prev.t)}) · cantitatea nouă <b>se adaugă</b></div>`:''}
+    <label class="tpsub" for="ipQ" style="display:block;margin-top:12px;text-align:center">Cantitatea numărată</label>
+    <div class="ipq"><button type="button" class="tpnoB" data-ipd="m" aria-label="Mai puțin">−</button><input id="ipQ" type="number" inputmode="numeric" min="0" step="1" value="${v==null?'':v}" autocomplete="off"><button type="button" class="tpnoB" data-ipd="p" aria-label="Mai mult">+</button></div>
+    <div class="fcmsg" id="ipQMsg" style="text-align:center"></div></div>
+    <div class="tpbtns"><button class="tpyes" data-ipd="ok">Confirmă</button><button class="tpnoB" data-ipd="no">Renunță</button></div>${prev?'<div class="tpbtns tpb2"><button class="tpnoB" data-ipd="rep">Înlocuiește totalul</button></div>':''}`;
+  $('ipDlg').classList.remove('hidden');ipSay(l.nou?`${l.s||l.e} nu e în lista inventarului.`:'Introdu cantitatea numărată și confirmă.',l.nou?'err':'',l.d||'');
+  if(l.nou)scBeep(false);else try{navigator.vibrate&&sndOn()&&navigator.vibrate(40)}catch(e){}
+  setTimeout(()=>{try{$('ipQ').focus();$('ipQ').select()}catch(e){}},60)}
+function ipDlgClose(){ipDlgO=null;$('ipDlg').classList.add('hidden');setTimeout(ipFocus,60)}
+function ipConfirm(){const d=ipDlgO;if(!d)return;const o=ips[d.o];if(!o){ipDlgClose();return}const inp=$('ipQ'),raw=String(inp.value).trim();
+  // scanerul poate „tasta” un cod în câmp cât e deschisă fereastra: un număr de 8+ cifre nu e o cantitate
+  if(raw===''||!/^\d+$/.test(raw)||raw.length>=7){if(raw.length>=7){inp.value=''}$('ipQMsg').textContent=raw.length>=7?'Ai scanat un cod cât era deschisă fereastra. Scrie cantitatea numărată.':'Scrie cantitatea numărată (0 sau mai mult).';$('ipQMsg').className='fcmsg err';scBeep(false);try{inp.focus()}catch(e){}return}
+  const v=+raw,l=d.l,prev=ipP(o,l.k),tot=d.rep||!prev?v:(+prev.q||0)+v,obj={p:{[l.k]:{q:tot,n:me(),t:Date.now(),k:(prev&&prev.k||0)+1}}};
+  if(l.nou)obj.X={[l.k]:{s:l.s||'',e:l.e||'',d:l.d||''}};
+  ipDlgClose();ipLast=o.id+'|'+l.k;ipLastT=Date.now();ipScroll=true;ipPut(o.id,obj);
+  const cer=+l.q||0,lbl=l.s||l.e;
+  ipSay(l.x||l.nou?`✓ ${lbl}: ${tot} buc. (în plus)`:tot===cer?`✓ ${lbl}: ${tot} buc.`:`✓ ${lbl}: ${tot} din ${cer} buc.`,l.x||l.nou?'':tot===cer?'ok':'err',l.d||'');scBeep(true)}
+$('ipDlg').addEventListener('click',e=>{const b=e.target.closest('[data-ipd]');if(!b||!ipDlgO)return;const a=b.dataset.ipd,inp=$('ipQ');
+  if(a==='m'||a==='p'){const v=Math.max(0,(parseInt(inp.value)||0)+(a==='p'?1:-1));inp.value=v;try{inp.focus()}catch(e){}return}
+  if(a==='rep'){ipDlgO.rep=!ipDlgO.rep;b.textContent=ipDlgO.rep?'Adaugă la ce e numărat':'Înlocuiește totalul';const p=$('ipPrev');if(p)p.lastElementChild.textContent=ipDlgO.rep?'înlocuiește totalul':'se adaugă';try{inp.focus()}catch(e){}return}
+  if(a==='ok'){ipConfirm();return}
+  ipDlgClose();ipSay('Nu am numărat produsul.','')});
+$('ipDlg').addEventListener('keydown',e=>{if(e.target.id!=='ipQ')return;if(e.key==='Enter'){e.preventDefault();ipConfirm()}else if(e.key==='Escape'){e.preventDefault();ipDlgClose();ipSay('Nu am numărat produsul.','')}});
+{const sc=$('ipScan');let T=0;const go=()=>{clearTimeout(T);const v=sc.value;sc.value='';ipScanCode(v)};
+  sc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}});
+  sc.addEventListener('input',()=>{clearTimeout(T);const v=sc.value.trim();if(/^(\d{8}|\d{12,14})$/.test(v))T=setTimeout(()=>{if(sc.value.trim()===v)go()},450)});
+  $('inv-prod').addEventListener('pointerup',()=>setTimeout(ipFocus,60))}
+/* rezultatul în Excel */
+async function ipDl(o){const rows=[['SKU','EAN','Denumire','Locație','Cantitate în listă','Cantitate numărată','Diferență','Stare','Cine','Când','Scanări']];
+  for(const l of ipLines(o)){const v=ipP(o,l.k),q=v?+v.q:null,cer=+l.q||0;
+    rows.push([l.s||'',l.e||'',l.d||'',l.loc?`R${l.loc.c} A${l.loc.a}`:'',l.x?'':cer,v?q:'',v?q-cer:'',l.x?'Găsit în plus':!v?'Nenumărat':q===cer?'Exact':q<cer?'Lipsă':'În plus',v?v.n||'':'',v?fDate(v.t):'',v?v.k||1:''])}
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:16},{wch:50},{wch:10},{wch:12},{wch:12},{wch:10},{wch:14},{wch:16},{wch:18},{wch:8}];
+  for(let r=1;r<rows.length;r++){const c=ws[XLSX.utils.encode_cell({r,c:1})];if(c){c.t='s';c.v=String(c.v)}}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Inventar');const d=new Date(),nm=String(o.nm||'Inventar').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'Inventar';
+  await save(`Inventar_${nm}_${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}.xlsx`,new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})))}
+/* „+ Inventar nou”: încarci Excel/CSV cu SKU, EAN, Cantitate (denumirea se ia din Gestiune) */
+function ipParse(wb){
+  const nrm=v=>String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  const pick=(H,ns)=>{for(const n of ns){const i=H.indexOf(n);if(i>=0)return i}for(const n of ns){const i=H.findIndex(h=>h&&h.includes(n));if(i>=0)return i}return -1};
+  for(const sn of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+    for(let h=0;h<Math.min(R.length,15);h++){const H=(R[h]||[]).map(nrm);
+      const iS=pick(H,['sku','cod produs','cod articol','part_number','cod']),iQ=pick(H,['cantitate','stoc','qty','cant','buc']);if(iS<0||iQ<0||iS===iQ)continue;
+      const iE=pick(H,['ean','cod bare','barcode']),iD=pick(H,['denumire','nume produs','produs','nume']);
+      const m=new Map();let bad=0;
+      for(const r of R.slice(h+1)){const sk=fcStr(r[iS]);if(!sk)continue;const q=Math.round(+String(r[iQ]).replace(',','.'));if(!isFinite(q)){bad++;continue}
+        const e=iE>=0&&iE!==iS?fcStr(r[iE]):'',d=iD>=0&&iD!==iS&&iD!==iE?String(r[iD]||'').trim():'';const x=m.get(sk);if(x){x.q+=q;if(!x.e&&e)x.e=e;if(!x.d&&d)x.d=d}else m.set(sk,{s:sk,e,d,q})}
+      return {sheet:sn,L:[...m.values()],bad}}}
+  return null}
+function ipNewOpen(){ipDraft={nm:'',L:[]};
+  $('ipNewBox').innerHTML=`<div class="tpbody"><h3 id="ipNT">Inventar nou</h3>
+    <label class="fcl">Numele inventarului<input id="ipNm" placeholder="ex. Inventar decembrie 2026"></label>
+    <div class="fcdrop" id="ipDrop"><div class="fcbar"><button class="ghost" id="ipImp">Încarcă lista (Excel/CSV)</button><input type="file" id="ipFile" accept=".xlsx,.xls,.xlsm,.csv" hidden><b class="fcdt">sau trage fișierul aici</b></div><span class="fcinfo">Fișierul are coloanele SKU, EAN și Cantitate. Denumirea se ia din Gestiune după SKU sau EAN; rândurile cu același SKU se adună.</span></div>
+    <div class="fcmsg" id="ipNMsg"></div><div class="fclist" id="ipNList"></div></div>
+    <div class="tpbtns"><button class="tpnoB" data-ipn="no">Renunță</button><button class="tpyes" data-ipn="ok" id="ipNOk"></button></div>`;
+  $('ipNewDlg').classList.remove('hidden');ipNList();$('ipFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ipImport(f)};$('ipImp').onclick=()=>$('ipFile').click();
+  setTimeout(()=>{try{$('ipNm').focus()}catch(e){}},50)}
+function ipNSay(t,k){const m=$('ipNMsg');if(m){m.textContent=t||'';m.className='fcmsg'+(k?' '+k:'')}}
+function ipNList(){if(!ipDraft)return;const L=ipDraft.L,q=L.reduce((a,l)=>a+(+l.q||0),0),nd=L.filter(l=>!l.d).length;
+  $('ipNList').innerHTML=L.length?L.slice(0,300).map(l=>`<div class="fcrow"><div class="fcp"><b>${esc(l.s)}</b><span>${esc(l.d||'(fără denumire în Gestiune)')}</span></div><b style="min-width:56px;text-align:right">${+l.q||0}</b></div>`).join('')+(L.length>300?`<div class="fcempty">… și încă ${L.length-300} produse</div>`:''):'<div class="fcempty">Încarcă lista cu SKU, EAN și cantitate.</div>';
+  $('ipNOk').innerHTML=`Creează inventarul<small>${L.length} ${L.length===1?'produs':'produse'} · ${q} buc.${nd?` · ${nd} fără denumire`:''}</small>`;$('ipNOk').disabled=!L.length}
+async function ipImport(f){
+  if(!/\.(xlsx|xls|xlsm|csv)$/i.test(f.name)){ipNSay(`„${f.name}” nu e un fișier Excel sau CSV.`,'err');return}
+  try{ipNSay('Citesc fișierul…');const wb=/\.csv$/i.test(f.name)?XLSX.read(await f.text(),{type:'string'}):XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const r=ipParse(wb);if(!r){ipNSay('Nu am găsit o foaie cu coloanele SKU și Cantitate.','err');return}
+    if(!r.L.length){ipNSay(`În foaia „${r.sheet}” nu e niciun produs.`,'err');return}
+    const C=catalog();for(const l of r.L){if(!l.d)l.d=C.name(l.s)||(l.e&&(eanDb[l.e]||{}).d)||'';if(!l.e){const E=(C.EM&&C.EM.get(String(l.s)))||[];if(E.length===1)l.e=E[0]}}
+    ipDraft.L=r.L;if(!$('ipNm').value.trim())$('ipNm').value=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ');
+    ipNList();ipNSay(`Am încărcat ${r.L.length} produse (${r.L.reduce((a,l)=>a+l.q,0)} buc.) din foaia „${r.sheet}”${r.bad?`; ${r.bad} rânduri fără cantitate validă au fost sărite`:''}.`,'ok')}
+  catch(err){ipNSay('Nu pot citi fișierul: '+(err.message||err),'err')}}
+$('ipNew').onclick=()=>{if(!canEdit('invp'))return roMsg();ipNewOpen()};
+$('ipNewDlg').addEventListener('click',e=>{const b=e.target.closest('[data-ipn]');if(!b||!ipDraft)return;
+  if(b.dataset.ipn==='no'){ipDraft=null;$('ipNewDlg').classList.add('hidden');return}
+  if(!canEdit('invp'))return roMsg();const L=ipDraft.L.map(l=>({s:String(l.s),e:String(l.e||''),d:String(l.d||''),q:+l.q||0}));if(!L.length)return;
+  const nm=$('ipNm').value.trim()||('Inventar '+new Date().toLocaleDateString('ro-RO')),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  ipPut(id,{id,nm,at:Date.now(),by:me(),L,p:{},X:{}});ipDraft=null;$('ipNewDlg').classList.add('hidden');ipOpenInv(id)});
+{const D=$('ipNewDlg'),hasF=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');let n=0;const on=v=>{const z=$('ipDrop');if(z)z.classList.toggle('drag',v)};
+  D.addEventListener('dragenter',e=>{if(!hasF(e)||!ipDraft)return;e.preventDefault();n++;on(true)});
+  D.addEventListener('dragover',e=>{if(!hasF(e)||!ipDraft)return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+  D.addEventListener('dragleave',()=>{if(--n<=0){n=0;on(false)}});
+  D.addEventListener('drop',e=>{if(!hasF(e)||!ipDraft)return;e.preventDefault();n=0;on(false);const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)ipImport(f)});
+  addEventListener('dragover',e=>{if(ipDraft&&hasF(e))e.preventDefault()});addEventListener('drop',e=>{if(ipDraft&&hasF(e))e.preventDefault()})}
+
 /* ---------- sincronizare ---------- */
-function goLocal(t){store=null;try{amb=JSON.parse(ls.get('invamb')||'null')}catch(e){amb=null}if(!amb)amb=JSON.parse(JSON.stringify(AMB_SEED));renderAmbInv();try{extra=new Map(JSON.parse(ls.get('locatii_extra')||'[]'))}catch(e){}try{rets=JSON.parse(ls.get('retururi')||'{}')}catch(e){rets={}}renderRet();try{fbes=JSON.parse(ls.get('fbe_db')||'{}')||{}}catch(e){fbes={}}renderFbe();try{specDb=JSON.parse(ls.get('specs_db')||'null')}catch(e){specDb=null}try{pnkDb=JSON.parse(ls.get('pnk_db')||'{}')||{}}catch(e){pnkDb={}}if(!specDb)specDb=specSeedItems();renderGest();autoFixRets();team(t,false);renderAll()}
+function goLocal(t){store=null;try{amb=JSON.parse(ls.get('invamb')||'null')}catch(e){amb=null}if(!amb)amb=JSON.parse(JSON.stringify(AMB_SEED));renderAmbInv();try{extra=new Map(JSON.parse(ls.get('locatii_extra')||'[]'))}catch(e){}try{rets=JSON.parse(ls.get('retururi')||'{}')}catch(e){rets={}}renderRet();try{fbes=JSON.parse(ls.get('fbe_db')||'{}')||{}}catch(e){fbes={}}renderFbe();try{ips=JSON.parse(ls.get('invp_db')||'{}')||{}}catch(e){ips={}}renderInvP();try{specDb=JSON.parse(ls.get('specs_db')||'null')}catch(e){specDb=null}try{pnkDb=JSON.parse(ls.get('pnk_db')||'{}')||{}}catch(e){pnkDb={}}if(!specDb)specDb=specSeedItems();renderGest();autoFixRets();team(t,false);renderAll()}
 function connect(st,label){
   store=st;team('Se conectează la lista echipei…',false);
   const timer=setTimeout(()=>team('Lista echipei nu răspunde încă. Verifică internetul.',false),10000);
@@ -3602,6 +3795,7 @@ function connect(st,label){
       const up=l0.filter(([k])=>!m.has(k));if(up.length)(async()=>{for(const [k,v] of up){try{await putLoc(k,v.c,v.a)}catch(e){}}ls.set('locatii_extra',null)})()}
     renderAll();
   },fail);
+  store.col('zi').where('tip','==','invp').onSnapshot(s=>{const r={};for(const d of s.docs){const x=d.data()||{};if(x.id&&!x.del)r[x.id]=x}ips=r;renderInvP()},()=>{});
   store.col('zi').where('tip','==','fbe').onSnapshot(s=>{const r={};for(const d of s.docs){const x=d.data()||{};if(x.id&&!x.del)r[x.id]=x}fbes=r;renderFbe()},()=>{});
   store.col('zi').where('tip','==','retururi').onSnapshot(s=>{const r={};for(const d of s.docs){const x=d.data()||{};for(const [id,v] of Object.entries(x.items||{}))if(v)r[id]={...v,_d:d.id}}rets=r;renderRet();if(!s.metadata||!s.metadata.fromCache)autoFixRets()},()=>{});
   let bfDone=false;
