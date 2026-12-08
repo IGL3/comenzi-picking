@@ -3665,7 +3665,7 @@ function renderInvP(){
   const head=`<div class="fsum"><span>Numărate <b>${s.c}/${s.n}</b> produse</span><span>În listă <b>${s.q}</b> buc.</span><span>Numărate <b>${s.cq}</b> buc.</span>${s.dif?`<span class="neg">Cu diferență <b>${s.dif}</b></span>`:''}${s.x?`<span class="pos">În plus <b>${s.x}</b></span>`:''}${o.c?`<span class="chip">Închis de ${esc(o.c.n||'—')} · ${fDate(o.c.t)}</span>`:''}</div>`;
   const cards=L.map(l=>ipCard(o,l)).join('')||'<div class="empty" style="margin:0">Toate produsele sunt numărate.</div>';
   const nc=s.n-s.c,arm=ipArm;
-  const foot=`<div class="bfoot">${o.c?'<button class="ghost sm ipc" data-ipreopen="1">Redeschide inventarul</button>':`<button class="sm ipc" data-ipclose="1">${arm==='close'?(nc?`Mai sunt ${nc} nenumărate. Apasă din nou ca să închizi`:'Apasă din nou ca să închizi'):'Închide inventarul'}</button>`}<button class="ghost sm dl" data-ipdl="1">Descarcă rezultatul (Excel)</button><button class="ghost sm ipc" data-ipdel="1">${arm==='del'?'Apasă din nou ca să ștergi':'Șterge inventarul'}</button><span class="grow"></span><span style="color:var(--mut)">Creat de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
+  const foot=`<div class="bfoot">${o.c?'<button class="ghost sm ipc" data-ipreopen="1">Redeschide inventarul</button>':`<button class="sm ipc" data-ipclose="1">${arm==='close'?(nc?`Mai sunt ${nc} nenumărate. Apasă din nou ca să închizi`:'Apasă din nou ca să închizi'):'Închide inventarul'}</button>`}<button class="ghost sm dl" data-ipdl2="1">Descarcă inventarul (Excel)</button><button class="ghost sm dl" data-ipdl="1">Descarcă rezultatul (Excel)</button><button class="ghost sm ipc" data-ipdel="1">${arm==='del'?'Apasă din nou ca să ștergi':'Șterge inventarul'}</button><span class="grow"></span><span style="color:var(--mut)">Creat de ${esc(o.by||'—')} · ${fDate(o.at)}</span></div>`;
   $('ipBody').innerHTML=head+`<div class="batch"><div class="pcards">${cards}</div>${foot}</div>`;
   if(ipScroll){ipScroll=false;const el=$('ipBody').querySelector('.pcard.flash');if(el)try{el.scrollIntoView({block:'center'})}catch(e){}}}
 function ipCard(o,l){
@@ -3681,6 +3681,7 @@ $('ipList').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')retur
 $('ipBackBtn').onclick=ipCloseInv;$('ipHide').onchange=()=>{renderInvP();setTimeout(ipFocus,60)};
 $('ipBody').addEventListener('click',e=>{const o=ips[ipOpen];if(!o)return;const b=e.target.closest('button');if(!b){setTimeout(ipFocus,60);return}
   if(b.dataset.ipdl){ipDl(o);return}
+  if(b.dataset.ipdl2){ipDl2(o);return}
   if(!canEdit('invp'))return roMsg();
   if(b.dataset.ipreopen){ipPut(o.id,{c:null});return}
   if(b.dataset.ipclose){if(ipArm!=='close'){ipArm='close';renderInvP();setTimeout(()=>{if(ipArm==='close'){ipArm=null;renderInvP()}},4000);return}ipArm=null;ipPut(o.id,{c:{n:me(),t:Date.now()}});return}
@@ -3737,6 +3738,15 @@ async function ipDl(o){const rows=[['SKU','EAN','Denumire','Rând','Alveolă','C
   for(let r=1;r<rows.length;r++){const c=ws[XLSX.utils.encode_cell({r,c:1})];if(c){c.t='s';c.v=String(c.v)}}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Inventar');const d=new Date(),nm=String(o.nm||'Inventar').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'Inventar';
   await save(`Inventar_${nm}_${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}.xlsx`,new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})))}
+/* inventarul simplu (la cererea utilizatorului): SKU, Denumire, Cantitate încărcată, Cantitate inventariată, Diferență;
+   nenumărat = inventariată și diferență goale; în plus = încărcată 0; fără cantitate în listă = încărcată și diferență goale */
+async function ipDl2(o){const rows=[['SKU','Denumire','Cantitate încărcată','Cantitate inventariată','Diferență']];
+  for(const l of ipLines(o)){const v=ipP(o,l.k),nq=!l.x&&ipNoQ(l),inc=l.x?0:nq?'':+l.q||0,q=v?+v.q:'';
+    rows.push([l.s||l.e||'',l.d||'',inc,q,v&&inc!==''?q-inc:''])}
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:55},{wch:18},{wch:20},{wch:11}];
+  for(let r=1;r<rows.length;r++){const c=ws[XLSX.utils.encode_cell({r,c:0})];if(c){c.t='s';c.v=String(c.v)}}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Inventar');const d=new Date(),nm=String(o.nm||'Inventar').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'Inventar';
+  await save(`Inventar_simplu_${nm}_${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}.xlsx`,new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'})))}
 /* „+ Inventar nou”: încarci Excel/CSV cu SKU, EAN, Cantitate (denumirea se ia din Gestiune) */
 function ipParse(wb){
   const nrm=v=>String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
