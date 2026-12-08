@@ -872,7 +872,7 @@ body.rzopen{overflow:hidden}
 /* Inventar produse (numărare prin scanare) */
 #p-inv .subtabs.ipohide{display:none!important}
 body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
-#ipBody .pcard{cursor:default}
+#ipBody .pcard{cursor:default}#ipBody .pcard.ipadm{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ipBody .pcard .ipx{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#FFC21A;color:#1A1C21;font-size:12px;font-weight:800;letter-spacing:.04em;vertical-align:middle}
 .ipq{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px}
 .ipq input{width:130px;height:64px;min-height:64px;text-align:center;font:800 34px 'Barlow Condensed',sans-serif;border-radius:14px;padding:0 8px}
@@ -3625,7 +3625,7 @@ $('impFile').onchange=async e=>{
    scanezi → fereastră cu cantitatea → Confirmă → produsul se bifează (verde = egal, roșu = mai puțin, galben = mai mult).
    A doua scanare a aceluiași produs adaugă la ce s-a numărat; un produs care nu e în listă se adaugă „în plus”.
    date: zi/ip_<id> {tip:'invp', id, nm, at, by, L:[{s,e,d,q}], X:{<k>:{s,e,d}} (în plus), p:{<k>:{q,n,t,k}|null} (numărat), c:{n,t}|null (închis), del} */
-var ips={},ipOpen=null,ipDlgO=null,ipDraft=null,ipLast=null,ipLastT=0,ipScroll=false,ipArm=null;
+var ipArmK=null,ipArmT=0,ips={},ipOpen=null,ipDlgO=null,ipDraft=null,ipLast=null,ipLastT=0,ipScroll=false,ipArm=null;
 try{ipOpen=sessionStorage.getItem('invp_open')||null}catch(e){}
 const ipk=s=>docId(String(s));
 const ipP=(o,k)=>(o&&o.p||{})[k]||null;
@@ -3672,20 +3672,33 @@ function ipCard(o,l){
   const nq=!l.x&&ipNoQ(l),v=ipP(o,l.k),q=v?+v.q:null,cer=+l.q||0,short=!nq&&!!v&&q<cer,over=!nq&&!!v&&q>cer;
   const locH=l.loc?`<span class="tag pc-loc">R${esc(l.loc.c)} A${esc(l.loc.a)}</span>`:'<span class="miss">fără locație</span>';
   const qH=l.x||nq?'':`<span class="q pc-q">${v&&q!==cer?`<span class="${short?'qx':'qo'}">${q} <s>${cer}</s></span>`:cer>=2?`<span class="qb">${cer}</span>`:`<b>${cer}</b>`}</span><span class="pc-x">×</span>`;
-  const fl=ipLast===o.id+'|'+l.k&&Date.now()-ipLastT<2500;
-  return `<div class="pcard${l.x?' over':short?' short':over?' over':v?' done':''}${fl?' flash':''}">
+  const fl=ipLast===o.id+'|'+l.k&&Date.now()-ipLastT<2500,adm=isAdmin&&!o.c,arm=adm&&ipArmK===o.id+'|'+l.k;
+  return `<div class="pcard${l.x?' over':short?' short':over?' over':v?' done':''}${fl?' flash':''}${adm?' ipadm':''}"${adm?` data-ipk="${esc(l.k)}" role="button" tabindex="0" aria-pressed="${!!v}"`:''}>
     <div class="pc-row">${locH}<span class="pc-qs">${qH}<span class="pc-sku">${esc(l.s||l.e||'—')}</span>${l.x?'<span class="ipx">ÎN PLUS</span>':''}${nq&&!v?'<span class="ipx" style="background:#d9d2c4">DE NUMĂRAT</span>':''}</span></div>
-    <div class="pc-name">${esc(l.d||(l.nb?'(nu e în baza de date)':''))}</div>${v?`<div class="pc-who">✓ numărat ${q}${l.x||nq?'':` din ${cer}`} · ${esc(v.n||'cineva')} · ${hhmm(v.t)}${(v.k||1)>1?` · ${v.k} scanări`:''}</div>`:''}</div>`}
+    <div class="pc-name">${esc(l.d||(l.nb?'(nu e în baza de date)':''))}</div>${v?`<div class="pc-who">✓ numărat ${q}${l.x||nq?'':` din ${cer}`} · ${esc(v.n||'cineva')} · ${hhmm(v.t)}${(v.k||1)>1?` · ${v.k} ${v.m?'bife':'scanări'}`:''}${v.m?' · manual':' · scanat'}</div>`:''}${arm?'<div class="pc-who" style="color:#b3261e;font-weight:800">Apasă din nou ca să debifezi</div>':''}</div>`}
 $('ipList').addEventListener('click',e=>{const c=e.target.closest('[data-ipopen]');if(c)ipOpenInv(c.dataset.ipopen)});
 $('ipList').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('[data-ipopen]');if(c){e.preventDefault();ipOpenInv(c.dataset.ipopen)}});
 $('ipBackBtn').onclick=ipCloseInv;$('ipHide').onchange=()=>{renderInvP();setTimeout(ipFocus,60)};
-$('ipBody').addEventListener('click',e=>{const o=ips[ipOpen];if(!o)return;const b=e.target.closest('button');if(!b){setTimeout(ipFocus,60);return}
+$('ipBody').addEventListener('click',e=>{const o=ips[ipOpen];if(!o)return;const b=e.target.closest('button');
+  if(!b){const c=e.target.closest('.pcard[data-ipk]');if(c&&!ipLongF)ipTap(o,c.dataset.ipk);ipLongF=false;setTimeout(ipFocus,60);return}
   if(b.dataset.ipdl){ipDl(o);return}
   if(b.dataset.ipdl2){ipDl2(o);return}
   if(!canEdit('invp'))return roMsg();
   if(b.dataset.ipreopen){ipPut(o.id,{c:null});return}
   if(b.dataset.ipclose){if(ipArm!=='close'){ipArm='close';renderInvP();setTimeout(()=>{if(ipArm==='close'){ipArm=null;renderInvP()}},4000);return}ipArm=null;ipPut(o.id,{c:{n:me(),t:Date.now()}});return}
   if(b.dataset.ipdel){if(ipArm!=='del'){ipArm='del';renderInvP();setTimeout(()=>{if(ipArm==='del'){ipArm=null;renderInvP()}},4000);return}ipArm=null;ipPut(o.id,{del:1});ipSetOpen(null);renderInvP()}});
+/* administratorii (decembrie 2026, la cererea utilizatorului): apăsare = bifează cu cantitatea din listă / debifează cu a doua apăsare; apăsare lungă = fereastra de cantitate */
+let ipLongT=0,ipLongF=false;
+function ipTap(o,k){if(!isAdmin||o.c)return;const l=ipLines(o).find(z=>z.k===k);if(!l)return;const v=ipP(o,k),key=o.id+'|'+k;
+  if(v){if(ipArmK!==key){ipArmK=key;renderInvP();clearTimeout(ipArmT);ipArmT=setTimeout(()=>{if(ipArmK===key){ipArmK=null;renderInvP()}},3500);return}
+    ipArmK=null;clearTimeout(ipArmT);const obj={p:{[k]:null}};if(l.x)obj.X={[k]:null};ipPut(o.id,obj);ipSay(`${l.s||l.e}: am șters numărarea.`,'',l.d||'');return}
+  if(l.x||ipNoQ(l)){ipAsk(o,l,null,false,true);return}
+  ipLast=key;ipLastT=Date.now();ipPut(o.id,{p:{[k]:{q:+l.q||0,n:me(),t:Date.now(),k:1,m:1}}});ipSay(`✓ ${l.s}: ${+l.q||0} buc. (bifat manual)`,'ok',l.d||'')}
+$('ipBody').addEventListener('pointerdown',e=>{const c=e.target.closest('.pcard[data-ipk]');if(!c)return;const o=ips[ipOpen];if(!o||!isAdmin||o.c)return;ipLongF=false;clearTimeout(ipLongT);
+  ipLongT=setTimeout(()=>{ipLongF=true;const l=ipLines(o).find(z=>z.k===c.dataset.ipk);if(l){ipArmK=null;ipAsk(o,l,null,true,true)}},550)});
+['pointerup','pointerleave','pointercancel'].forEach(t=>$('ipBody').addEventListener(t,()=>clearTimeout(ipLongT)));
+$('ipBody').addEventListener('contextmenu',e=>{if(e.target.closest('.pcard[data-ipk]'))e.preventDefault()});
+$('ipBody').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.pcard[data-ipk]');const o=ips[ipOpen];if(!c||!o)return;e.preventDefault();ipTap(o,c.dataset.ipk)});
 /* scanare: EAN-ul din listă, baza EAN, apoi SKU scris direct; doar prin scanare se numără */
 function ipVisible(){return !!ips&&!$('p-inv').classList.contains('hidden')&&!$('inv-prod').classList.contains('hidden')&&!!ipOpen&&!!ips[ipOpen]&&$('ipNewDlg').classList.contains('hidden')}
 function ipSay(t,cls,sub){const m=$('ipMsg');if(!m)return;m.className='scanmsg'+(cls?' '+cls:'')+(t?'':' hidden');m.innerHTML=t?esc(t)+(sub?`<small>${esc(sub)}</small>`:''):'';$('ipBar').classList.toggle('empty',!t)}
@@ -3699,23 +3712,23 @@ function ipScanCode(raw){
   if(!l){for(const x of C){const e=eanDb[x];if(e&&e.s){s2=String(e.s);break}}l=L.find(z=>z.s&&String(z.s)===(s2||code))}
   if(!l){const k=ipk(s2||('E'+code));l={s:s2||'',e:code,d:s2?((eanDb[code]||{}).d||catalog().name(s2)||''):'',q:0,k,x:1,nou:1};l.loc=s2?loc(s2):null}
   ipAsk(o,l)}
-function ipAsk(o,l,v){const prev=ipP(o,l.k);ipDlgO={o:o.id,l,rep:false};
+function ipAsk(o,l,v,rep,man){const prev=ipP(o,l.k);ipDlgO={o:o.id,l,rep:!!(rep&&prev),man:!!man};
   const title=l.nou?(l.s?'<span class="tpwarn">Nu e în listă</span>':'<span class="tpbad">Cod necunoscut</span>'):l.x?'<span class="tpwarn">Produs în plus</span>':'Numără produsul';
   $('ipDlgBox').innerHTML=`<div class="tpbody"><h3 class="tpwh" id="ipDT">${title}</h3><div class="tpsku">${esc(l.s||l.e)}</div><div class="tpname">${esc(l.d||(l.s?'':'Codul nu e nici în listă, nici în baza de coduri EAN.'))}</div>
     <div class="ipinfo">${l.loc?`<span>Locație <b>R${esc(l.loc.c)} A${esc(l.loc.a)}</b></span>`:''}${l.x||l.nou?'<span>Se adaugă ca produs găsit în plus</span>':ipNoQ(l)?'<span>Fără cantitate în listă: doar se numără</span>':`<span>În listă <b>${+l.q||0}</b> buc.</span>`}</div>
-    ${prev?`<div class="ipprev" id="ipPrev">Numărat deja <b>${+prev.q}</b> (${esc(prev.n||'cineva')}, ${hhmm(prev.t)}) · cantitatea nouă <b>se adaugă</b></div>`:''}
+    ${prev?`<div class="ipprev" id="ipPrev">Numărat deja <b>${+prev.q}</b> (${esc(prev.n||'cineva')}, ${hhmm(prev.t)}) · cantitatea nouă <b>${ipDlgO.rep?'înlocuiește totalul':'se adaugă'}</b></div>`:''}
     <label class="tpsub" for="ipQ" style="display:block;margin-top:12px;text-align:center">Cantitatea numărată</label>
     <div class="ipq"><button type="button" class="tpnoB" data-ipd="m" aria-label="Mai puțin">−</button><input id="ipQ" type="number" inputmode="numeric" min="0" step="1" value="${v==null?'':v}" autocomplete="off"><button type="button" class="tpnoB" data-ipd="p" aria-label="Mai mult">+</button></div>
     <div class="fcmsg" id="ipQMsg" style="text-align:center"></div></div>
-    <div class="tpbtns"><button class="tpyes" data-ipd="ok">Confirmă</button><button class="tpnoB" data-ipd="no">Renunță</button></div>${prev?'<div class="tpbtns tpb2"><button class="tpnoB" data-ipd="rep">Înlocuiește totalul</button></div>':''}`;
-  $('ipDlg').classList.remove('hidden');ipSay(l.nou?`${l.s||l.e} nu e în lista inventarului.`:'Introdu cantitatea numărată și confirmă.',l.nou?'err':'',l.d||'');
-  if(l.nou)scBeep(false);else try{navigator.vibrate&&sndOn()&&navigator.vibrate(40)}catch(e){}
+    <div class="tpbtns"><button class="tpyes" data-ipd="ok">Confirmă</button><button class="tpnoB" data-ipd="no">Renunță</button></div>${prev?`<div class="tpbtns tpb2"><button class="tpnoB" data-ipd="rep">${ipDlgO.rep?'Adaugă la ce e numărat':'Înlocuiește totalul'}</button></div>`:''}`;
+  $('ipDlg').classList.remove('hidden');if(man){ipSay('Scrie cantitatea numărată și confirmă.','',l.d||'')}else ipSay(l.nou?`${l.s||l.e} nu e în lista inventarului.`:'Introdu cantitatea numărată și confirmă.',l.nou?'err':'',l.d||'');
+  if(man){}else if(l.nou)scBeep(false);else try{navigator.vibrate&&sndOn()&&navigator.vibrate(40)}catch(e){}
   setTimeout(()=>{try{$('ipQ').focus();$('ipQ').select()}catch(e){}},60)}
 function ipDlgClose(){ipDlgO=null;$('ipDlg').classList.add('hidden');setTimeout(ipFocus,60)}
 function ipConfirm(){const d=ipDlgO;if(!d)return;const o=ips[d.o];if(!o){ipDlgClose();return}const inp=$('ipQ'),raw=String(inp.value).trim();
   // scanerul poate „tasta” un cod în câmp cât e deschisă fereastra: un număr de 8+ cifre nu e o cantitate
   if(raw===''||!/^\d+$/.test(raw)||raw.length>=7){if(raw.length>=7){inp.value=''}$('ipQMsg').textContent=raw.length>=7?'Ai scanat un cod cât era deschisă fereastra. Scrie cantitatea numărată.':'Scrie cantitatea numărată (0 sau mai mult).';$('ipQMsg').className='fcmsg err';scBeep(false);try{inp.focus()}catch(e){}return}
-  const v=+raw,l=d.l,prev=ipP(o,l.k),tot=d.rep||!prev?v:(+prev.q||0)+v,obj={p:{[l.k]:{q:tot,n:me(),t:Date.now(),k:(prev&&prev.k||0)+1}}};
+  const v=+raw,l=d.l,prev=ipP(o,l.k),tot=d.rep||!prev?v:(+prev.q||0)+v,obj={p:{[l.k]:{q:tot,n:me(),t:Date.now(),k:(prev&&prev.k||0)+1,...(d.man?{m:1}:{})}}};
   if(l.nou)obj.X={[l.k]:{s:l.s||'',e:l.e||'',d:l.d||''}};
   ipDlgClose();ipLast=o.id+'|'+l.k;ipLastT=Date.now();ipScroll=true;ipPut(o.id,obj);
   const cer=+l.q||0,lbl=l.s||l.e;
