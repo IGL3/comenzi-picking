@@ -162,6 +162,14 @@ td.q.lock{cursor:default}
 @media(max-width:860px){.scanbar{top:var(--mbh,61px)}}
 .homeart{border-radius:18px;overflow:hidden;background:#1A1C21}
 .hmenu{display:none}
+/* Acasă pe calculator: butonul „Ieși” sus-dreapta (pe telefon e deja în bara de sus); două apăsări, ca la „Ieși din cont” din Setări */
+.hout{display:none}
+@media(min-width:861px){
+  html.homed .hout:not([hidden]){display:inline-flex;align-items:center;gap:8px;position:fixed;top:18px;right:18px;z-index:40;height:48px;min-height:0;padding:0 16px;background:transparent;border:1px solid #3a3d45;border-radius:12px;color:#ECE6DA;font:700 15px Barlow,sans-serif;cursor:pointer}
+  html.homed .hout:hover{border-color:#00D8F2;color:#00D8F2}
+  html.homed .hout.arm{background:#c0261c;border-color:#c0261c;color:#fff}
+  .hout svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+}
 /* Acasă: pagina nu se mai derulează deloc (nici „arcul” elastic de pe iPhone, nici rotunjirile de câțiva pixeli) */
 html.homed,html.homed body{overflow:hidden;overscroll-behavior:none}
 html.boot .side,html.boot .side *{transition:none!important}
@@ -950,6 +958,7 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
 </aside>
 <div class="content">
 <button class="hmenu" id="hMenu" aria-label="Deschide meniul cu taburi" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button class="hout" id="hOut" hidden aria-label="Ieși din cont"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Ieși</span></button>
 <div class="rotoast" id="roToast" role="status" aria-live="polite"></div>
 <div class="offbar hidden" id="offBar" role="alert"><b>Fără conexiune</b> — datele pot fi vechi. Se reîncearcă singur când revine internetul.</div>
 <div class="tpdlg hidden" id="gDlg" role="dialog" aria-modal="true" aria-labelledby="gdT"><div class="tpbox gbox" id="gDlgBox"></div></div>
@@ -3988,6 +3997,13 @@ if(window.claude){
   })();
 }else goLocal('Sincronizarea nu e configurată încă: lucrezi doar pe acest calculator.');
 }
+</script>
+<script>
+/* butonul „Ieși” de pe Acasă (calculator): apare doar când ești logat (cât se vede și „Ieși din cont” din Setări); prima apăsare cere confirmare, a doua iese din cont */
+(()=>{const h=document.getElementById('hOut'),u=document.getElementById('userBox'),lo=document.getElementById('logout');if(!h||!u||!lo)return;
+  const t=h.querySelector('span'),sync=()=>{h.hidden=u.classList.contains('hidden')};sync();new MutationObserver(sync).observe(u,{attributes:true,attributeFilter:['class']});
+  let T=0;const reset=()=>{h.classList.remove('arm');t.textContent='Ieși'};
+  h.addEventListener('click',()=>{if(!h.classList.contains('arm')){h.classList.add('arm');t.textContent='Apasă din nou ca să ieși';clearTimeout(T);T=setTimeout(reset,4000);return}clearTimeout(T);reset();lo.click()})})();
 </script>
 </body>
 </html>
