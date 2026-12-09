@@ -7,28 +7,82 @@ service cloud.firestore {
     function echipa() {
       return get(/databases/$(database)/documents/echipa/membri).data;
     }
+    function mail() {
+      return request.auth.token.email.lower();
+    }
     function membru() {
-      return verificat() && request.auth.token.email.lower() in echipa().emails;
+      return verificat() && mail() in echipa().emails;
     }
     function admin() {
-      return verificat() && request.auth.token.email.lower() in echipa().admini;
+      return verificat() && mail() in echipa().admini;
     }
-    // Lista echipei: o citesc membrii, o schimbă administratorii.
+    // Drepturile din Setări → Echipă: echipa/membri.acces[<email cu „.” înlocuit de „,”>] = listă de secțiuni.
+    // Ca în aplicație (canEdit): administratorii pot tot; fără listă = poate tot;
+    // „fact” include „verif”; vechea cheie „inv” = invp + inva.
+    function drepturi() {
+      let e = echipa();
+      let k = mail().replace('\\.', ',');
+      return ('acces' in e && k in e.acces) ? e.acces[k] : null;
+    }
+    function poate(t) {
+      let L = drepturi();
+      return membru() && (admin() || L == null || t in L
+        || (t == 'verif' && 'fact' in L)
+        || ((t == 'invp' || t == 'inva') && 'inv' in L));
+    }
+
+    // Lista echipei: o citesc membrii, o schimbă administratorii (fără să rămână echipa fără administrator).
     // Primul cont confirmat o poate crea o singură dată (devine administrator).
     match /echipa/membri {
       allow get: if membru();
       allow create: if verificat()
-        && request.resource.data.emails == [request.auth.token.email.lower()]
-        && request.resource.data.admini == [request.auth.token.email.lower()];
-      allow update: if admin();
+        && request.resource.data.emails == [mail()]
+        && request.resource.data.admini == [mail()];
+      allow update: if admin() && request.resource.data.admini.size() > 0;
     }
-    // Datele aplicației: doar membrii echipei.
+
+    // Citirea datelor: toți membrii echipei.
     match /firma/quasar/{col}/{doc} {
-      allow read, write: if membru() && col in ['zi', 'bife', 'locatii'];
+      allow read: if membru() && col in ['zi', 'bife', 'locatii'];
     }
-    // Datele vechi (cu cod de echipă): doar citire, pentru mutare. Se poate șterge după mutare.
+
+    // zi: fiecare document îl modifică secțiunea lui.
+    match /firma/quasar/zi/{doc} {
+      // listele zilei (și cele din modul Teste: m_T…, p_T…, index_t): Lista comenzi / Facturare
+      allow write: if (doc in ['index', 'index_t'] || doc.matches('m_.+') || doc.matches('p_.+')) && poate('verif');
+      // coduri EAN: și din scanarea unui cod necunoscut (Picking, Ambalare, FBE) și din Locații
+      allow write: if doc == 'ean' && (poate('pick') || poate('amb') || poate('fbe') || poate('loc') || poate('prod'));
+      allow write: if doc == 'produse' && (poate('loc') || poate('prod'));
+      allow write: if doc == 'pnk' && (poate('fbe') || poate('fbec'));
+      allow write: if doc == 'specs' && poate('gest');
+      allow write: if doc == 'invamb' && poate('inva');
+      allow write: if doc.matches('ret_[0-9]+') && poate('ret');
+      allow write: if doc.matches('fbe_.+') && (poate('fbe') || poate('fbec'));
+      allow write: if doc.matches('ip_.+') && poate('invp');
+      // scrise automat de aplicație pentru oricine: produse fără locație, numele din Echipă,
+      // „Comenzi pe calup” și formatul vechi de listă (meta, p0, p1…)
+      allow write: if (doc in ['faraloc', 'nume', 'meta'] || doc.matches('p[0-9]+')) && membru();
+      // specificațiile și inventarul de ambalaje se creează singure la prima deschidere, dacă lipsesc
+      allow create: if doc in ['specs', 'invamb'] && membru();
+      // orice alt document: doar administratorii
+      allow write: if admin();
+    }
+
+    // Bifele: le scriu mai multe secțiuni (și fără internet), rămân deschise membrilor;
+    // ștergerea bifelor unei liste întregi doar cu Lista comenzi / Facturare.
+    match /firma/quasar/bife/{doc} {
+      allow create, update: if membru();
+      allow delete: if poate('verif');
+    }
+
+    // Locații produse: Locații sau dreptul special „prod” (redenumirea SKU-ului mută locația).
+    match /firma/quasar/locatii/{doc} {
+      allow write: if poate('loc') || poate('prod');
+    }
+
+    // Datele vechi (cu cod de echipă), de dinainte de logare: doar administratorii, pentru mutare.
     match /teams/{cod}/{col}/{doc} {
-      allow read: if cod.size() >= 10 && col in ['zi', 'bife', 'locatii'];
+      allow read: if admin();
     }
   }
 }
