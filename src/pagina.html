@@ -1408,6 +1408,9 @@ let store=null;               // {kind:'claude'|'fb', col(name)}
 let dl=null,pending=null,bifeOff=null,openB=null,openBDay=null,editQ=null,editV=0,pressT=null; // calupul deschis rămâne deschis la refresh
 /* AWB-ul comenzii (modul test): cel adus ulterior din easySales (bife w[nr]) sau cel venit la crearea listei (o.awb) */
 function awbOf(o){const w=prog.w&&prog.w[o.nr];return (w&&w.a)||o.awb||''}
+function awbBar(o){const w=prog.w&&prog.w[o.nr];return (w&&w.b)||o.awbb||''}
+// toate codurile după care se recunoaște coletul la scanare: numărul AWB + codul de bare de pe etichetă
+function awbCodes(o){return [awbOf(o),awbBar(o)].join(',').split(/[,\s]+/).filter(Boolean)}
 function awbUrl(o){const w=prog.w&&prog.w[o.nr];return (w&&w.u)||o.awbu||''}
 function awbTag(o){if(!testMode)return '';const a=awbOf(o);return a?`<div class="awbt"><a href="#" class="awbl" data-awbnr="${o.nr}" title="Descarcă AWB-ul (PDF)">AWB ${esc(a)}</a></div>`:''}
 const P0=()=>({v:{},p:{},q:{},s:{},f:{},a:{},x:{},r:{},w:{}});
@@ -1443,7 +1446,7 @@ function readBook(file){return file.arrayBuffer().then(b=>{const wb=XLSX.read(b,
 function parse(rows){
   const h=(rows[0]||[]).map(norm);
   const at=(n,o=0)=>{let k=-1;for(let i=0;i<h.length;i++)if(h[i]===n&&++k===o)return i;return -1};
-  const C={id:at('id comanda'),canal:at('canal'),prod:at('nume',0),sku:at('sku'),ean:at('ean'),qty:at('cantitate'),client:at('nume',1),firma:at('nume companie'),cf:at('cod fiscal'),deleg:at('nume',2),tel:at('telefon'),awb:at('awb'),awbu:at('awb pdf')};
+  const C={id:at('id comanda'),canal:at('canal'),prod:at('nume',0),sku:at('sku'),ean:at('ean'),qty:at('cantitate'),client:at('nume',1),firma:at('nume companie'),cf:at('cod fiscal'),deleg:at('nume',2),tel:at('telefon'),awb:at('awb'),awbu:at('awb pdf'),awbb:at('awb cod')};
   const lipsa=['id','sku','qty'].filter(k=>C[k]<0);
   if(lipsa.length)throw new Error('Nu găsesc coloanele: '+lipsa.map(k=>({id:'ID comandă',sku:'SKU',qty:'Cantitate'}[k])).join(', '));
   const g=(r,k)=>C[k]<0?'':clean(r[C[k]]);
@@ -1452,7 +1455,7 @@ function parse(rows){
     const id=g(r,'id');if(!id)continue;
     let o=map.get(id);
     if(!o){o={nr:out.length+1,id,canal:g(r,'canal'),cf:g(r,'cf'),client:g(r,'client'),tel:g(r,'tel'),firma:g(r,'firma'),deleg:g(r,'deleg'),lines:[]};map.set(id,o);out.push(o)}
-    if(!o.awb&&g(r,'awb'))o.awb=g(r,'awb');if(!o.awbu&&g(r,'awbu'))o.awbu=g(r,'awbu');
+    if(!o.awb&&g(r,'awb'))o.awb=g(r,'awb');if(!o.awbu&&g(r,'awbu'))o.awbu=g(r,'awbu');if(!o.awbb&&g(r,'awbb'))o.awbb=g(r,'awbb');
     for(const k of ['cf','tel','firma','deleg','client'])if(!o[k])o[k]=g(r,k);
     const sku=g(r,'sku'),qty=Number(String(g(r,'qty')).replace(',','.'))||0,prod=g(r,'prod'),ean=g(r,'ean').replace(/\D/g,'');
     const ex=o.lines.find(l=>l.sku===sku);
@@ -1939,7 +1942,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ack],[data
   ackAsk=null;const r=(prog.r||{})[nr];if(!r)return;setProg({r:{[nr]:{...r,ack:{n:me(),t:Date.now()}}}})});
 /* căutarea din Ambalare: toate cuvintele trebuie să apară (fără diacritice) în Nr., Id, client, telefon, companie, delegat, cod fiscal, canal,
    SKU, EAN (din linie sau din baza EAN), denumire, AWB; la cifre se compară și fără spații/semne (telefon, AWB) */
-function aHay(o,skuE){const P=[o.nr,o.id,o.client,o.tel,o.firma,o.deleg,o.cf,o.canal,awbOf(o)];
+function aHay(o,skuE){const P=[o.nr,o.id,o.client,o.tel,o.firma,o.deleg,o.cf,o.canal,awbOf(o),awbBar(o)];
   allL(o).forEach(l=>{P.push(l.sku,l.ean,l.prod);(skuE[String(l.sku)]||[]).forEach(e=>P.push(e))});const t=norm(P.filter(x=>x!=null&&x!=='').join(' | '));return t+' | '+t.replace(/[^0-9a-z]/g,'')}
 function ambList(){const all=vis().filter(isF),hide=$('aHide').checked,q=norm($('aQ').value);let M=all;
   if(q){const skuE={};for(const e in eanDb){const x=eanDb[e];if(x&&x.s)(skuE[String(x.s)]=skuE[String(x.s)]||[]).push(e)}
@@ -3264,9 +3267,9 @@ async function esCall(params,ms){ms=ms||45000;const {u,k}=esCfg();if(!k)throw ne
   if(!j.ok)throw new Error(j.error||('easySales a răspuns cu codul '+j.status+(j.data&&j.data.message?': '+j.data.message:'')));return j}
 const esTxt=v=>v==null?'':typeof v==='object'?(v.name||v.title||v.display_name||v.code||v.id||''):String(v);
 function esRow(o){const P=Array.isArray(o.products)?o.products:[],S=Array.isArray(o.shipments)?o.shipments:[],I=Array.isArray(o.invoices)?o.invoices:[];
-  const awb=esAwbTxt(o.awb_id)||esAwbTxt((S.find(x=>x&&x.awb_id)||{}).awb_id),au=(S.find(x=>x&&x.awb_url)||{}).awb_url||'',inv=I.length?I.map(x=>[x.series,x.number].filter(Boolean).join(' ')).filter(Boolean).join(', '):[o.invoice_series,o.invoice_nr].filter(Boolean).join(' ');
+  const awb=esAwbTxt(o.awb_id)||esAwbTxt((S.find(x=>x&&x.awb_id)||{}).awb_id),au=(S.find(x=>x&&x.awb_url)||{}).awb_url||'',ab=[o.awb_barcode,...S.map(x=>x&&x.awb_barcode)].flatMap(v=>Array.isArray(v)?v:[v]).filter(v=>v!=null&&v!=='').map(String).filter((v,i,A)=>A.indexOf(v)===i).join(', '),inv=I.length?I.map(x=>[x.series,x.number].filter(Boolean).join(' ')).filter(Boolean).join(', '):[o.invoice_series,o.invoice_nr].filter(Boolean).join(' ');
   const c=o.customer||{};return {id:o.id,nr:o.order_display_id||o.internal_id||o.id,pl:esTxt(o.marketplace)||esTxt(o.website),dt:String(o.order_date||o.created_at||'').replace('T',' ').slice(0,16),
-    st:esStOf(o)!=null?ES_ST[esStOf(o)]:esTxt(o.status),cl:esTxt(c.name)||[c.first_name,c.last_name].filter(Boolean).join(' '),pr:P.map(x=>`${x.quantity||1} × ${x.sku||(x.product_data||{}).sku||'?'}`),awb,au,inv}}
+    st:esStOf(o)!=null?ES_ST[esStOf(o)]:esTxt(o.status),cl:esTxt(c.name)||[c.first_name,c.last_name].filter(Boolean).join(' '),pr:P.map(x=>`${x.quantity||1} × ${x.sku||(x.product_data||{}).sku||'?'}`),awb,au,ab,inv}}
 function esAwbTxt(v){return Array.isArray(v)?v.filter(Boolean).map(String).join(', '):(v==null?'':String(v))}
 function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();esMakeBtn();const pb=$('esPl');if(!esOrders.length){b.innerHTML='';pb.innerHTML='';return}
   const cnt=new Map();for(const o of esOrders){const k=esPlat(o);cnt.set(k,(cnt.get(k)||0)+1)}
@@ -3286,12 +3289,12 @@ function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();esMakeBtn();co
 function esMakeBtn(){const n=esOrders.filter(o=>esPick.has(esId(o))).length,bt=$('esMake');bt.disabled=!n;bt.textContent=`Creează lista de comenzi (${n})`}
 // comanda easySales → rândurile exportului Excel (aceleași coloane pe care le citește parse(): ID comandă, Canal, Nume produs, SKU, Cantitate, Nume client, Nume companie, Cod fiscal, Nume livrare, Telefon, EAN)
 function esPickF(o,keys){for(const k of keys){const v=k.split('.').reduce((a,x)=>a&&a[x],o);if(v!=null&&v!==''&&typeof v!=='object')return String(v).trim()}return ''}
-function esToRows(list){const R=[['ID comandă','Canal','Nume','SKU','Cantitate','Nume','Nume companie','Cod fiscal','Nume','Telefon','EAN','AWB','AWB PDF']];
+function esToRows(list){const R=[['ID comandă','Canal','Nume','SKU','Cantitate','Nume','Nume companie','Cod fiscal','Nume','Telefon','EAN','AWB','AWB PDF','AWB COD']];
   for(const o of list){const B=o.billing_address||{},S=o.shipping_address||{},C=o.customer||{},nm=x=>esPickF(x,['name','full_name','contact_name'])||[x.first_name,x.last_name].filter(Boolean).join(' ');
     const client=nm(B)||nm(C)||nm(S),firma=esPickF(B,['company','company_name','legal_name'])||esPickF(C,['company','company_name']),cf=esPickF(B,['vat_number','vat','fiscal_code','cui','cif','tax_id','registration_number'])||esPickF(C,['vat_number','fiscal_code','cui','cif']);
     const deleg=nm(S)||client,tel=esPickF(S,['phone','phone_number','telephone'])||esPickF(B,['phone','phone_number'])||esPickF(C,['phone','phone_number']);
     for(const x of (Array.isArray(o.products)?o.products:[])){const pd=x.product_data||{};
-      R.push([esNr(o),esPlat(o),x.name||pd.name||'',x.sku||pd.sku||'',String(x.quantity||1),client,firma,cf,deleg,tel,String(pd.ean||x.ean||''),esRow(o).awb||'',esRow(o).au||''])}}
+      R.push([esNr(o),esPlat(o),x.name||pd.name||'',x.sku||pd.sku||'',String(x.quantity||1),client,firma,cf,deleg,tel,String(pd.ean||x.ean||''),esRow(o).awb||'',esRow(o).au||'',esRow(o).ab||''])}}
   return R}
 async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o)));if(!sel.length)return;const m=$('esMsg');
   if(!canEdit('verif'))return roMsg();
@@ -3347,24 +3350,17 @@ function ambScanOn(){return testMode&&!$('p-amb').classList.contains('hidden')}
 function aSay(t,cls,raw){const m=$('aScanMsg');m.className='ascan'+(cls?' '+cls:'');m.textContent=t||'Scanează AWB-ul coletului';
   if(raw){const e=document.createElement('small');e.className='araw';e.textContent='citit de scaner: '+raw;m.appendChild(e)}}
 function aLines(o){return allL(o).map((l,i)=>({k:i+'|'+l.sku,sku:String(l.sku),prod:l.prod||'',ean:l.ean||'',q:pq(o.nr,l)})).filter(x=>x.q>0)}
-async function aFind(code){const c=awbN(code);
-  let o=orders.find(x=>awbOf(x)&&awbHit(awbOf(x),c));if(o)return o;
-  if(awbCache[c])return orders.find(x=>x.id===awbCache[c])||{missing:awbCache[c]};
-  const Q=[c];const dg=(c.match(/\d{6,}/g)||[]).sort((a,b)=>b.length-a.length)[0];if(dg&&dg!==c)Q.push(dg);
-  let hit=null;for(const q of Q){let j;try{j=await esCall({action:'orders',awb_id:q,per_page:'20'},30000)}catch(e){return {err:e.message||String(e)}}
-    const d=j.data||{},L=Array.isArray(d)?d:(d.data||d.orders||[]);
-    hit=L.find(x=>[x.awb_id,...(Array.isArray(x.shipments)?x.shipments.map(z=>z&&z.awb_id):[])].some(a=>awbHit(a,c)));if(hit)break}
-  if(!hit)return null;const id=esNr(hit);awbCache[c]=id;o=orders.find(x=>x.id===id);
-  if(o&&!awbOf(o)){const r=esRow(hit);if(r.awb)setProg({w:{[o.nr]:{a:String(r.awb),u:r.au||'',t:Date.now(),n:me()}}})}
-  return o||{missing:id}}
+/* Scanarea AWB la Ambalare caută doar în aplicație (decembrie 2026, la cererea utilizatorului): numărul AWB și codul de bare,
+   salvate la crearea listei din easySales sau aduse în fundal de „Sincronizează AWB” / sincronizarea automată de la Ambalare. */
+function aFind(code){const c=awbN(code);if(!c)return null;
+  return orders.find(x=>awbCodes(x).some(a=>awbHit(a,c)))||orders.find(x=>awbCodes(x).some(a=>{const n=awbN(a);return n.length>=6&&n.includes(c)&&n.length-c.length<=4}))||null}
 async function aScanAwb(code){
   if(!canEdit('amb')){aSay('Doar vizualizare: nu ai acces la Ambalare.','err');scBeep(false);return}
   const cn=awbN(code)||code,raw=cn!==String(code).toUpperCase()?code:'';
-  let sec=0;aSay(`Caut AWB-ul ${cn}…`,'',raw);const tk=setInterval(()=>{sec++;aSay(`Caut AWB-ul ${cn} la easySales… ${sec} s`,'',raw)},1000);
-  let o;try{o=await aFind(code)}catch(e){o={err:'Eroare: '+(e&&e.message||e)}}finally{clearInterval(tk)}
+  let o;try{o=aFind(code)}catch(e){o={err:'Eroare: '+(e&&e.message||e)}}
   try{aScanAwb2(o,cn,raw)}catch(e){aSay('Eroare: '+(e&&e.message||e),'err',raw);scBeep(false)}}
 function aScanAwb2(o,cn,raw){
-  if(!o){aSay(`AWB ${cn} necunoscut — nu e la nicio comandă.`,'err',raw);scBeep(false);return}
+  if(!o){aSay(`AWB ${cn} necunoscut — nu e la nicio comandă din listă. Dacă e o comandă nouă, apasă „Sincronizează AWB” în Lista comenzi.`,'err',raw);scBeep(false);return}
   if(o.err){aSay(o.err,'err');scBeep(false);return}
   if(o.missing){aSay(`AWB-ul e al comenzii ${o.missing}, care nu e în lista de test a zilei.`,'err');scBeep(false);return}
   const r=RZ(o);if(r&&r.k==='anul'){aSay(`Comanda ${o.nr} (${o.id}) e ANULATĂ — nu se ambalează.`,'err');scBeep(false);return}
@@ -3377,7 +3373,7 @@ let awbBusy=false;const awbTried={};
 async function awbSync(L,cb){if(awbBusy||!L.length)return null;awbBusy=true;let i=0,done=0,found=0,err='';const upd={};
   const one=async o=>{const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000);
     const d=j.data||{},A=Array.isArray(d)?d:(d.data||d.orders||[]),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x),a=r&&r.awb;
-    if(a){upd[o.nr]={a:String(a),u:r.au||'',t:Date.now(),n:me()};found++}};
+    if(a){upd[o.nr]={a:String(a),u:r.au||'',b:r.ab||'',t:Date.now(),n:me()};found++}};
   const worker=async()=>{while(i<L.length){const o=L[i++];try{await one(o)}catch(e){err=e&&e.message||String(e)}done++;try{cb&&cb(done,L.length,found)}catch(e){}}};
   try{await Promise.all([worker(),worker(),worker(),worker()]);if(found)await setProg({w:upd})}finally{awbBusy=false}
   return {found,total:L.length,err}}
@@ -3388,7 +3384,7 @@ async function awbPdf(o,el){if(awbDlBusy)return;const a=awbOf(o);if(!a)return;aw
   try{let u=awbUrl(o);
     if(!u){set('AWB '+a+' · caut PDF-ul…');const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000);
       const d=j.data||{},A=Array.isArray(d)?d:(d.data||d.orders||[]),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x);u=r&&r.au||'';
-      if(u)setProg({w:{[o.nr]:{a:String(r.awb||a),u,t:Date.now(),n:me()}}})}
+      if(u)setProg({w:{[o.nr]:{a:String(r.awb||a),u,b:r.ab||awbBar(o),t:Date.now(),n:me()}}})}
     if(!u)throw new Error('easySales nu are PDF pentru acest AWB.');
     if(!AWB_HOST.test(u))throw new Error('Linkul AWB nu e de la easySales.');
     set('AWB '+a+' · se descarcă…');const nm='AWB_'+String(a).replace(/[^\w-]+/g,'_')+'.pdf';
@@ -3422,7 +3418,7 @@ let plP=null;function pdfLib(){if(window.PDFLib)return Promise.resolve(window.PD
     sc.onload=()=>{if(window.PDFLib)ok(window.PDFLib);else{plP=null;no(new Error('Biblioteca PDF nu s-a încărcat.'))}};sc.onerror=()=>{plP=null;no(new Error('Biblioteca PDF nu s-a încărcat (internet?).'))};document.head.appendChild(sc)});return plP}
 async function awbUrlGet(o){let u=awbUrl(o);if(u)return u;
   const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000),d=j.data||{},A=Array.isArray(d)?d:(d.data||d.orders||[]),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x);
-  u=r&&r.au||'';if(u)setProg({w:{[o.nr]:{a:String(r.awb||awbOf(o)),u,t:Date.now(),n:me()}}});return u}
+  u=r&&r.au||'';if(u)setProg({w:{[o.nr]:{a:String(r.awb||awbOf(o)),u,b:r.ab||awbBar(o),t:Date.now(),n:me()}}});return u}
 // PDF-ul unui AWB: întâi direct de la easySales; dacă browserul e oprit (CORS), prin intermediarul Apps Script (acțiunea „awbpdf”)
 async function awbBytes(u){if(!AWB_HOST.test(u))throw new Error('linkul AWB nu e de la easySales');
   try{const r=await fetch(u);if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b.length>4)return b}}catch(e){}
