@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* mărimea textului aleasă în Setări (per dispozitiv), aplicată înainte de afișare */try{(function(){var z=parseFloat(localStorage.getItem('ui_zoom'))||1,r=document.documentElement.style;if(z!==1)r.zoom=z;r.setProperty('--z',z);r.setProperty('--vh100',innerHeight/z+'px');r.setProperty('--vw100',innerWidth/z+'px')})()}catch(e){}</script>
 <script>/* dacă pornim pe Acasă (sesiune nouă, #acasa sau ultima secțiune = Acasă), marcăm din <head>, ca meniul din stânga să nu apară o clipă la refresh */try{(function(){var d=document.documentElement,h=location.hash,sec=localStorage.getItem('sectiune');d.classList.add('boot');var t=new Date(),z=function(n){return(n<10?'0':'')+n},td=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());if(/github\.io$/.test(location.hostname)&&localStorage.getItem('login_day')!==td)d.classList.add('authwait');if(h==='#acasa'||h==='#dashboard'||!sessionStorage.getItem('deschis')||!sec||sec==='home')d.classList.add('homed')})()}catch(e){}</script>
-<title>Comenzi și picking</title>
+<title>Quasar &amp; Co. · EcomFlow</title>
 <!-- iconița aplicației (ecranul de pornire al telefonului, tab-ul browserului) -->
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

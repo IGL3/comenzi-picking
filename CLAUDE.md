@@ -109,8 +109,15 @@ Browserul întreabă întâi proxy-ul Apps Script din `src/vies.json` {"proxy":"
 - `src/pagina.html` — sursa; `src/specs.json` — specificațiile inițiale ale produselor (greutate, dimensiuni); `src/locatii.json` — lista de bază de locații `[[sku, rand, alveola], ...]` (din locatii_aplicatie_comenzi.xlsx).
 - `src/firebase.json` — configurația proiectului Firebase al aplicației (dacă lipsește, pagina de pe GitHub merge doar local).
 - `index.html` — generat cu `python3 build.py`; nu-l edita de mână.
-- `icons/` (apple-touch-icon 180, icon-192, icon-512, icon-maskable-512, favicon 64: logo bej pe #1A1C21, din logo-ul Quasar & Co.) și
-  `manifest.webmanifest` (name „Quasar & Co.” — apare pe ecranul de pornire Android, sub siglă, fără „Comenzi și picking”, la cererea utilizatorului; short_name „Quasar&Co.” sub iconiță) — iconița de pe ecranul de pornire al telefonului; se publică și în pagina Claude, alături de index.html.
+- `icons/` (apple-touch-icon 180, icon-96, icon-144, icon-192, icon-512, icon-maskable-512, favicon 64: logo bej pe #1A1C21, din logo-ul Quasar & Co.;
+  splash-192 și splash-512: sigla + „Quasar & Co.” bej + „EcomFlow” turcoaz, Barlow Condensed 800, pe #1A1C21 — pentru ecranul de pornire Android) și
+  `manifest.webmanifest` — iconița de pe ecranul de pornire al telefonului; se publică și în pagina Claude, alături de index.html.
+  Ecranul de pornire Android (decembrie 2026, varianta aprobată de utilizator, pentru Zebra TC25): Android desenează singur sigla aleasă din manifest
+  și, dedesubt, numele aplicației cu alb. Ca textul să fie ca pe pagina de login, el e pus în imagine (splash-192/512), iar `name` e un spațiu invizibil
+  (`​`), ca rândul alb să nu se vadă (la cererea utilizatorului; efect: numele apare gol în lista de aplicații deschise și la instalare).
+  Iconițele sunt pe mărimi ca Chrome să aleagă singur: ecranul principal ia cea mai mică ≥ mărimea ideală (pe Zebra, hdpi: 96/144 = doar sigla;
+  pe Android 8+ maskable), ecranul de pornire ia 192/512 = cu text. short_name „Quasar&Co.” sub iconiță. Titlul paginii: „Quasar & Co. · EcomFlow”.
+  Pe Zebra schimbarea apare după ce scurtătura e scoasă și adăugată din nou din Chrome.
 
 ## Două publicări, aceeași sursă
 - Pagina Claude: https://claude.ai/artifact/6BER2wjVDKSPE3H1NgV4kk (capabilități `db` + `downloads`; colecțiile de mai sus la rădăcina db).
