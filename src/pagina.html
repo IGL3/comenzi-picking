@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* mărimea textului aleasă în Setări (per dispozitiv), aplicată înainte de afișare */try{(function(){var z=parseFloat(localStorage.getItem('ui_zoom'))||1,r=document.documentElement.style;if(z!==1)r.zoom=z;r.setProperty('--z',z);r.setProperty('--vh100',innerHeight/z+'px');r.setProperty('--vw100',innerWidth/z+'px')})()}catch(e){}</script>
-<script>/* dacă pornim pe Acasă (sesiune nouă, #acasa sau ultima secțiune = Acasă), marcăm din <head>, ca meniul din stânga să nu apară o clipă la refresh */try{(function(){var d=document.documentElement,h=location.hash,sec=localStorage.getItem('sectiune');d.classList.add('boot');if(h==='#acasa'||h==='#dashboard'||!sessionStorage.getItem('deschis')||!sec||sec==='home')d.classList.add('homed')})()}catch(e){}</script>
+<script>/* dacă pornim pe Acasă (sesiune nouă, #acasa sau ultima secțiune = Acasă), marcăm din <head>, ca meniul din stânga să nu apară o clipă la refresh */try{(function(){var d=document.documentElement,h=location.hash,sec=localStorage.getItem('sectiune');d.classList.add('boot');if(/github\.io$/.test(location.hostname))d.classList.add('authwait');if(h==='#acasa'||h==='#dashboard'||!sessionStorage.getItem('deschis')||!sec||sec==='home')d.classList.add('homed')})()}catch(e){}</script>
 <title>Comenzi și picking</title>
 <!-- iconița aplicației (ecranul de pornire al telefonului, tab-ul browserului) -->
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -726,6 +726,10 @@ body.rzopen{overflow:hidden}
 
 /* Pagina de start (înainte de logare, doar pe GitHub): varianta A, pe telefon și pe calculator */
 #auth{background:#1A1C21;padding:0}
+/* pornire pe GitHub (clasa authwait, pusă din <head>): direct ecranul de start, fără să se vadă Acasă cât se verifică contul */
+html.authwait #auth.hidden,html.authwait #auth{display:block!important}
+html.authwait #auth .acard,html.authwait #aLogin{visibility:hidden}
+html.authwait #auth .aland{filter:none}
 .aland{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:0 24px;color:#ECE6DA;font-family:Barlow,system-ui,sans-serif;transition:filter .35s,opacity .35s}
 .alsp{flex:1}.alsp2{display:none}@media(min-width:701px){.aland .alsp:nth-child(5){flex:0 0 44px}.aland .alsp2{display:block}}
 .alogo{position:relative;width:min(300px,62vw);aspect-ratio:1;flex:none}
@@ -3888,7 +3892,8 @@ if(window.claude){
   const aMsg=(t,k)=>say(am,t,k);
   const ER={'auth/invalid-credential':'Email sau parolă greșită.','auth/wrong-password':'Parolă greșită.','auth/user-not-found':'Nu există cont cu emailul ăsta.','auth/email-already-in-use':'Există deja un cont cu emailul ăsta. Intră în cont.','auth/weak-password':'Parola trebuie să aibă cel puțin 6 caractere.','auth/invalid-email':'Emailul nu e corect.','auth/too-many-requests':'Prea multe încercări. Mai încearcă peste câteva minute.','auth/network-request-failed':'Nu e internet.','auth/operation-not-allowed':'Logarea cu email nu e pornită în Firebase (Authentication → Sign-in method → Email/Password).','auth/unauthorized-domain':'Domeniul nu e autorizat în Firebase (Authentication → Settings → Authorized domains).'};
   const em=e=>ER[e?.code]||('Eroare: '+(e?.code||e?.message||e));
-  const panel=w=>{$('auth').classList.remove('hidden');$('auth').dataset.pane=w;$('auth').classList.toggle('land',w==='authForm'&&!$('auth').dataset.open);$('aClose').classList.toggle('hidden',w!=='authForm');for(const x of ['authForm','aWait','aNoAcc'])$(x).classList.toggle('hidden',x!==w);document.querySelector('.alinks').classList.toggle('hidden',w!=='authForm')};
+  const authDone=()=>document.documentElement.classList.remove('authwait');setTimeout(authDone,20000);
+  const panel=w=>{authDone();$('auth').classList.remove('hidden');$('auth').dataset.pane=w;$('auth').classList.toggle('land',w==='authForm'&&!$('auth').dataset.open);$('aClose').classList.toggle('hidden',w!=='authForm');for(const x of ['authForm','aWait','aNoAcc'])$(x).classList.toggle('hidden',x!==w);document.querySelector('.alinks').classList.toggle('hidden',w!=='authForm')};
   function setMode(m){mode=m;$('lNume').classList.toggle('hidden',m!=='up');$('lPass').classList.toggle('hidden',m==='reset');$('lRem').classList.toggle('hidden',m==='reset');$('aPass').required=m!=='reset';
     $('authT').textContent={in:'Bine ai revenit.',up:'Creează-ți contul.',reset:'Resetează parola'}[m];
     $('authSub').textContent={in:'Intră cu emailul și parola contului tău din echipă.',up:'Confirmi emailul, apoi administratorul te adaugă în echipă.',reset:'Îți trimitem pe email un link pentru parolă nouă.'}[m];
@@ -3960,7 +3965,7 @@ if(window.claude){
       memOff=fs.doc('echipa/membri').onSnapshot(d=>{
         members=d.data()||{emails:[],admini:[]};const mail=u.email.toLowerCase();
         if(!members.emails.includes(mail)){$('aNoTxt').textContent=`Contul ${u.email} nu e încă în echipă. Cere-i administratorului să te adauge.`;panel('aNoAcc');return}
-        $('auth').classList.add('hidden');
+        $('auth').classList.add('hidden');authDone();
         const isAdm=members.admini.includes(mail);$('p-echipa').classList.toggle('hidden',!isAdm);renderTeam(isAdm);isAdmin=isAdm;applyAccess(isAdm?null:accOf(mail));renderPick();renderAmb();
         if(!namesOff)namesOff=fs.doc(`${ROOT}/zi/nume`).onSnapshot(d=>{names=(d.exists&&d.data().items)||{};saveMyName(u);renderTeam(isAdmin)},()=>{});
         if(!started){started=true;connect({kind:'fb',col:n=>fs.collection(`${ROOT}/${n}`)},`Conectat ca ${nume||u.email}: toată echipa vede aceeași listă și aceleași bife.`)}
