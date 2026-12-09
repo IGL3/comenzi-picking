@@ -1521,7 +1521,12 @@ function parse(rows){
   out.forEach((o,i)=>o.nr=i+1);
   return out;
 }
-async function load(file,rows,rname){
+/* Întrebarea „Adaugă în continuare / Înlocuiește lista” (#repl): la încărcarea din Excel stă în Lista comenzi, la „Creează lista de comenzi”
+   din Sincronizare comenzi e mutată acolo, sub butoane (decembrie 2026, la cererea utilizatorului). */
+const replHome=[$('repl').parentNode,$('repl').nextSibling];
+function replPlace(es){const r=$('repl');if(es){const c=document.querySelector('#vSync .esact'),m=$('esMsg');if(c&&m&&r.nextSibling!==m)c.insertBefore(r,m)}
+  else if(r.parentNode!==replHome[0])replHome[0].insertBefore(r,replHome[1])}
+async function load(file,rows,rname,src){
   try{
     const list=parse(rows||await readBook(file));
     if(!list.length)throw new Error('Fișierul nu conține comenzi.');
@@ -1529,13 +1534,13 @@ async function load(file,rows,rname){
     say($('msg'),'','');
     if(orders.length){
       const ids=new Set(orders.map(o=>o.id)),nou=list.filter(o=>!ids.has(o.id)).length,dup=list.length-nou,last=maxNr();
-      pending={list,name};
+      pending={list,name,src};replPlace(src==='es');
       const done=Object.values(prog.v).filter(Boolean).length+Object.values(prog.p).filter(Boolean).length;
       $('replTxt').textContent=`Există deja o listă cu ${orders.length} comenzi${done?` și ${done} bife`:''}. Fișierul „${name}” are ${nou} comenzi noi`+(dup?` (${dup} sunt deja în listă și vor fi sărite)`:'')+'. '+(nou?`„Adaugă în continuare” le numerotează de la ${last+1} la ${last+nou}, fără să atingă ce există.`:'Nu e nimic nou de adăugat.')+' „Înlocuiește lista” o ia de la 1 și șterge bifele.';
       $('replAdd').disabled=!nou;$('replAdd').textContent=nou?`Adaugă în continuare (${last+1}–${last+nou})`:'Adaugă în continuare';
-      $('repl').classList.remove('hidden');$('repl').scrollIntoView({block:'nearest'});
-    }else await publish(list,name);
-  }catch(e){say($('msg'),'Nu am putut citi fișierul: '+e.message,'err')}
+      $('repl').classList.remove('hidden');$('repl').scrollIntoView({block:'nearest'});return 'ask';
+    }else{await publish(list,name);return 'done'}
+  }catch(e){say($(src==='es'?'esMsg':'msg'),(src==='es'?'Nu am putut crea lista: ':'Nu am putut citi fișierul: ')+e.message,'err');return 'err'}
 }
 const maxNr=()=>orders.reduce((m,o)=>Math.max(m,o.nr),0);
 const tranches=()=>meta?.tranches?.length?meta.tranches:(orders.length?[{from:1,to:maxNr(),at:meta?.at,by:meta?.by,file:meta?.file}]:[]);
@@ -2478,7 +2483,7 @@ $('file').onchange=e=>{if(e.target.files[0]&&canEdit('verif'))load(e.target.file
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(!canEdit('verif'))return roMsg();if(f)load(f)});
-$('replYes').onclick=()=>{if(pending)publish(pending.list,pending.name)};
+$('replYes').onclick=async()=>{if(!pending)return;const P=pending;await publish(P.list,P.name);replPlace(false);if(P.src==='es'&&P.es)esDone(P.es.n,P.es.fara)};
 $('dPrev').onclick=()=>{const d=pdate(curDay);d.setDate(d.getDate()-1);setDay(dkey(d))};
 $('dNext').onclick=()=>{const d=pdate(curDay);d.setDate(d.getDate()+1);setDay(dkey(d))};
 $('dToday').onclick=()=>setDay(dkey(new Date()));
@@ -2487,9 +2492,9 @@ $('cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
   const c=calMonth||pdate(curDay);calMonth=new Date(c.getFullYear(),c.getMonth()+(b.id==='cNext'?1:-1),1);renderCal()};
 $('dDel').onclick=()=>{if(!canEdit('verif'))return roMsg();openDel()};
 $('delBox').onclick=e=>{const b=e.target.closest('button[data-del]');if(b)doDel(b.dataset.del)};
-$('replAdd').onclick=()=>{if(pending)append(pending.list,pending.name)};
+$('replAdd').onclick=async()=>{if(!pending)return;const P=pending;await append(P.list,P.name);replPlace(false);if(P.src==='es'&&P.es)esDone(P.es.n,P.es.fara)};
 $('part').onchange=()=>{renderStats();renderVerif();renderPick();renderAmb()};
-$('replNo').onclick=()=>{pending=null;$('repl').classList.add('hidden')};
+$('replNo').onclick=()=>{const es=pending&&pending.src==='es';pending=null;$('repl').classList.add('hidden');replPlace(false);if(es)say($('esMsg'),'Lista n-a fost creată; comenzile bifate au rămas bifate.','')};
 const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','gest','test','setari']; // „Locații produse” a fost mutat în Gestiune (decembrie 2026)
 // cu meniul deschis pe telefon, pagina din spate e blocată (altfel derularea trece în fundal, mai ales pe iPhone)
 /* bara de sus de pe telefon copiază titlul secțiunii deschise (și se actualizează când se schimbă data) */
@@ -3380,10 +3385,13 @@ async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o)));if(!se
   setTestMode(true);say(m,'Pregătesc lista de test…','');
   // așteaptă lista de test a zilei (Adaugă în continuare / Înlocuiește au nevoie de ea)
   for(let i=0;i<60&&store&&snapDay!==SD(curDay);i++)await new Promise(r=>setTimeout(r,100));
-  vTab='list';ls.set('v_tab','list');$('t-verif').click();vTabSync();
   const t=new Date(),nm=`easySales ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-  await load(null,rows,nm);esPick.clear();renderEs();
-  say(m,`Am trimis ${sel.length} comenzi în Lista comenzi (test)${fara?` (${fara} fără produse, sărite)`:''}. Calupurile de picking se fac singure.`,'ok')}
+  say(m,'','');const r=await load(null,rows,nm,'es');
+  if(r==='ask'&&pending){pending.es={n:sel.length,fara};return}
+  if(r==='done')esDone(sel.length,fara)}
+// după ce lista e creată din Sincronizare comenzi: trece pe „Lista comenzi”
+function esDone(n,fara){vTab='list';ls.set('v_tab','list');$('t-verif').click();vTabSync();esPick.clear();renderEs();
+  say($('esMsg'),`Am trimis ${n} comenzi în Lista comenzi (test)${fara?` (${fara} fără produse, sărite)`:''}. Calupurile de picking se fac singure.`,'ok')}
 async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>esSel.has(k));esPopClose();
   if(!S.length){say(m,'Alege cel puțin un status.','err');return}esBusy=true;$('esGo').disabled=true;$('esGo').classList.add('spin');
   try{esOrders=[];esOpen=null;esMore=false;esCut=[];const seen=new Set(),cut=[];
