@@ -971,6 +971,10 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 .aspc{display:inline-block;margin:6px 0 2px;font-size:14px;font-weight:800;padding:3px 10px;border-radius:7px;background:#00D8F2;color:#1A1C21}
 .sptoast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:90;max-width:min(760px,92vw);background:#0a8fa3;color:#fff;font-weight:700;font-size:15px;padding:11px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #esBody .inl.col{background:#1A1C21;color:#00D8F2}#esBody tr.eslk td{background:#e4ddd0}
+
+/* fereastra de la Ambalare: Id, AWB și client pe rânduri separate; cod și denumire mai mari (decembrie 2026, la cererea utilizatorului) */
+#aDlg .tpord{display:flex;justify-content:center}#aDlg .aid{margin:0;font-size:18px}#aDlg .aawb{font-size:17px;font-weight:700;color:#0a6f80;margin-top:2px}#aDlg .acl{font-size:17px;font-weight:700;color:#3a362f;margin:2px 0 10px}
+#aDlg .aln{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline}#aDlg .aln>div{display:contents}#aDlg .aln b{min-width:0}#aDlg .aln small{grid-column:1/-1}#aDlg .aln .as{font-size:22px}#aDlg .aln small{font-size:17px;line-height:1.3;margin-top:3px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -3650,11 +3654,12 @@ function awbSoon(N){const N2=[...new Set(N.map(Number))];
     awbSync(L).then(awbBgSay).catch(()=>{})};
   for(const d of [30000,120000,300000])setTimeout(()=>run(0),d)}
 function aRender(){if(!aCur)return;const o=orders.find(x=>x.nr===aCur.nr);if(!o){aClose();return}const L=aLines(o,aCur.pi),sp=aCur.pi!=null&&awbSp(o),pp=sp&&sp[aCur.pi];
-  let h=`<div class="tpord"><span>Comanda</span><b>${o.nr}</b></div>${pp?`<div class="aspc">Colet ${aCur.pi+1}/${sp.length} · AWB ${esc(pp.a)}</div>`:''}<div class="aid">${esc(pp?pp.id:o.id)}${o.client?' · '+esc(o.client):''}</div>`;
+  const aw=pp?pp.a:awbOf(o); // sub Id: AWB-ul (din easySales), apoi clientul (decembrie 2026, la cererea utilizatorului)
+  let h=`<div class="tpord"><span>Comanda</span><b>${o.nr}</b></div>${pp?`<div class="aspc">Colet ${aCur.pi+1}/${sp.length}</div>`:''}<div class="aid">${esc(pp?pp.id:o.id)}</div>${aw?`<div class="aawb">AWB ${esc(aw)}</div>`:''}${o.client?`<div class="acl">${esc(o.client)}</div>`:''}`;
   const m=aCur.multi&&L.find(x=>x.k===aCur.multi);
   if(aCur.done)h+=`<div class="adone">✓ ${pp?`Colet ${aCur.pi+1}/${sp.length} ambalat`:'Ambalată'}</div>`;
   else if(m){const rest=m.q-(aCur.sc[m.k]||0);h+=`<div class="tpbody"><h3 class="tpwh"><span class="tpwarn">Bucăți multiple</span></h3><div class="tpbig">${rest} buc.</div><div class="tpsku">${esc(m.sku)}</div><div class="tpname">${esc(m.prod)}</div></div><div class="tpbtns"><button class="tpyes" data-ad="da">Da</button><button class="tpnoR" data-ad="nu">Nu</button></div>`}
-  else h+=`<div class="tpbody"><div class="ahint">Scanează produsele din colet.</div><div class="alns">${L.map(x=>{const n=aCur.sc[x.k]||0,ok=n>=x.q;return `<div class="aln${ok?' ok':''}"><b>${n}/${x.q}</b><div><span class="as">${esc(x.sku)}</span><small>${esc(x.prod)}</small></div></div>`}).join('')}</div></div><div class="tpbtns"><button class="tpnoB" data-ad="close">Închide</button></div>`;
+  else h+=`<div class="tpbody"><div class="alns">${L.map(x=>{const n=aCur.sc[x.k]||0,ok=n>=x.q;return `<div class="aln${ok?' ok':''}"><b>${n}/${x.q}</b><div><span class="as">${esc(x.sku)}</span><small>${esc(x.prod)}</small></div></div>`}).join('')}</div></div><div class="tpbtns"><button class="tpnoB" data-ad="close">Închide</button></div>`;
   $('aDlgBox').innerHTML=h}
 function aClose(){aCur=null;$('aDlg').classList.add('hidden')}
 function aCheck(o){const L=aLines(o,aCur.pi);if(!L.every(x=>(aCur.sc[x.k]||0)>=x.q))return;
