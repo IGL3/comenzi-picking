@@ -194,17 +194,19 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .hm [data-go]:focus-visible{box-shadow:0 0 0 2px #00D8F2}
 .hmi{flex:none;display:grid;place-items:center;width:calc(var(--k)*52px);height:calc(var(--k)*52px);border-radius:calc(var(--k)*15px);border:1.5px solid #27464d;background:#1b2a2f}
 .hmi svg{width:62%;height:62%;fill:none;stroke:#4fc6dc;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.hmd{flex:1.45 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:calc(var(--k)*12px);background:linear-gradient(160deg,#1f2b30,#1c1f25 60%);border:1.5px solid #24434a;border-radius:calc(var(--k)*22px);padding:calc(var(--k)*16px)}
+.hmd{flex:1.75 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:calc(var(--k)*12px);background:linear-gradient(160deg,#1f2b30,#1c1f25 60%);border:1.5px solid #24434a;border-radius:calc(var(--k)*22px);padding:calc(var(--k)*16px)}
 .hmd-top{flex:1;display:flex;align-items:center;gap:calc(var(--k)*14px);padding-bottom:calc(var(--k)*12px);border-bottom:1px solid #2c3338}
 .hmd-top .hmt{flex:1;min-width:0}
 .hmd-top b{display:block;font:800 calc(var(--kf)*24px) "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#ECE6DA;text-transform:uppercase}
 .hmd-top small{display:block;font-size:calc(var(--kf)*15px);color:#b3aea5;margin-top:2px;line-height:1.25}
 .hmarr{flex:none;display:grid;place-items:center;width:calc(var(--k)*40px);height:calc(var(--k)*40px);border-radius:calc(var(--k)*12px);background:#242a31;color:#ECE6DA;font-size:calc(var(--kf)*24px);line-height:1}
-.hmk{flex:1.1;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--k)*8px)}
+.hmk{flex:1.1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--k)*7px)}
 .hmk>div{display:flex;flex-direction:column;justify-content:center;background:#181a1f;border-radius:calc(var(--k)*14px);padding:calc(var(--k)*8px) 4px;text-align:center;min-width:0}
 .hmk b{display:block;font:800 calc(var(--kf)*26px) "Barlow Condensed",sans-serif;line-height:1.1}
-.hmk span{display:block;font-size:calc(var(--kf)*13.5px);color:#c7c2b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hmk .k1{color:#4fc6dc}.hmk .k2{color:#f2c14e}.hmk .k3{color:#6fd49a}.hmk .k3.bad{color:#ff7a66}
+.hmk>div{justify-content:flex-start}.hmk span{display:flex;align-items:flex-start;justify-content:center;min-height:2.2em;font-size:calc(var(--kf)*13px);color:#c7c2b8;margin-top:2px;line-height:1.1;overflow-wrap:break-word}
+@media(max-height:620px){.hmd-top small{display:none}.hmd{gap:calc(var(--k)*8px)}.hmd-top{padding-bottom:calc(var(--k)*8px)}}
+@media(max-height:440px){.hmd{flex:0 0 auto}.hmc.wide small{display:none}} /* Zebra TC25 în Chrome, cu bara de adresă: cifrele din Dashboard nu se taie */
+.hmk .k4{color:#4fc6dc}.hmk .k4.zero{color:#8a8478}.hmk .k1{color:#4fc6dc}.hmk .k2{color:#f2c14e}.hmk .k3{color:#6fd49a}.hmk .k3.bad{color:#ff7a66}
 .hmg{flex:3 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:calc(var(--k)*12px)}
 .hmc{display:flex;align-items:center;gap:calc(var(--k)*10px);min-height:0;padding:calc(var(--k)*12px);background:#1d2026;border:1.5px solid #2b2f37;border-radius:calc(var(--k)*20px);min-width:0}
 .hmc b{font:800 calc(var(--kf)*19px) "Barlow Condensed",sans-serif;letter-spacing:.03em;color:#ECE6DA;text-transform:uppercase;line-height:1.1;min-width:0}
@@ -2829,16 +2831,16 @@ const HOME_T={dash:['Dashboard','<path d="M8 44a24 24 0 0 1 48 0"/><path d="M32 
  loc:['Locații produse','<path d="M8 58V30M56 58V30M8 42h48M8 56h48"/><rect x="13" y="47" width="10" height="9"/><rect x="27" y="47" width="10" height="9"/><rect x="41" y="33" width="10" height="9"/><rect x="14" y="33" width="10" height="9"/><path d="M32 30c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z"/><circle cx="32" cy="15" r="3"/>']};
 const LOGO_URL='__LOGO__';
 const hIco=k=>`<span class="hmi"><svg viewBox="0 0 64 64" aria-hidden="true">${HOME_T[k][1]}</svg></span>`;
-function homeNums(){const O=orders,st=dayStats(O),miss=allMissing().length;return {n:st.n,dp:st.dp,miss}}
+function homeNums(){const O=orders,st=dayStats(O),miss=allMissing().length;let fb=0;try{fb=Object.values((typeof fbes!=='undefined'&&fbes)||{}).filter(o=>o&&o.id&&!o.del&&!o.c).length}catch(e){}return {n:st.n,dp:st.dp,miss,fb}}
 function phoneHome(){const x=homeNums();
   const c=k=>`<div class="hmc" data-go="${k}" role="link" tabindex="0">${hIco(k)}<b>${esc(HOME_T[k][0])}</b></div>`;
   return `<div class="hm">
   <div class="hmd" data-go="dash" role="link" tabindex="0"><div class="hmd-top">${hIco('dash')}<div class="hmt"><b>Dashboard</b><small>Sumar activitate și status comenzi</small></div><span class="hmarr">›</span></div>
-    <div class="hmk"><div><b class="k1" id="hk1">${x.n}</b><span>Total comenzi</span></div><div><b class="k2" id="hk2">${x.dp}</b><span>De pickuit</span></div><div><b class="k3${x.miss?' bad':''}" id="hk3">${x.miss}</b><span>Fără locație</span></div></div></div>
+    <div class="hmk"><div class="hkfb" data-go="fbe" role="link" tabindex="0" title="Deschide FBE"><b class="k4${x.fb?'':' zero'}" id="hk4">${x.fb}</b><span>Comenzi FBE</span></div><div><b class="k1" id="hk1">${x.n}</b><span>Total comenzi</span></div><div><b class="k2" id="hk2">${x.dp}</b><span>De pickuit</span></div><div><b class="k3${x.miss?' bad':''}" id="hk3">${x.miss}</b><span>Fără locație</span></div></div></div>
   <div class="hmg">${['verif','pick','amb','fbe','inv','ret'].map(c).join('')}</div>
   <div class="hmc wide" data-go="gest" role="link" tabindex="0">${hIco('gest')}<div class="hmt"><b>${esc(HOME_T.gest[0])}</b><small>Produse, specificații, coduri EAN</small></div><span class="hmarr">›</span></div>
 </div>`}
-function homeNumsUpd(){const mo=$('mOut');if(mo)mo.hidden=!$('logout')||$('userBox').classList.contains('hidden');const a=$('hk1');if(!a)return;const x=homeNums();a.textContent=x.n;$('hk2').textContent=x.dp;const m=$('hk3');m.textContent=x.miss;m.classList.toggle('bad',!!x.miss)}
+function homeNumsUpd(){const mo=$('mOut');if(mo)mo.hidden=!$('logout')||$('userBox').classList.contains('hidden');const a=$('hk1');if(!a)return;const x=homeNums();a.textContent=x.n;$('hk2').textContent=x.dp;const m=$('hk3');m.textContent=x.miss;m.classList.toggle('bad',!!x.miss);const f=$('hk4');if(f){f.textContent=x.fb;f.classList.toggle('zero',!x.fb)}}
 function renderHome(){
   const box=$('homeArt');if(!box)return;
   const keys=['dash','verif','pick','amb','fbe','inv','ret','gest']; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
