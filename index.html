@@ -912,6 +912,7 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
 .vsck{width:22px;height:22px;border:2px solid #8a8f98;border-radius:6px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:#fff;margin-right:4px;box-sizing:border-box}.vsck.on{background:#0a8fa3;border-color:#0a8fa3}.vsck.on::after{content:'✓';color:#fff;font-weight:900;font-size:14px;line-height:1}
 .oc-rz .ocb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}.oc-rz .ocb .rzb{margin:0}.oc-rz .ocb .vfw{width:100%;text-align:right;margin:0}
 #p-verif.vsync>*:not(.ptitle):not(#vTabs):not(#vSync){display:none!important}@media(max-width:700px){#vTabs:not(.hidden){display:flex;flex-wrap:nowrap;width:100%;box-sizing:border-box}#vTabs button{flex:1 1 0;padding:10px 6px;font-size:15px}}#p-verif:not(.vsync) #vSync{display:none}#vSync .tcard{max-width:none}#vSync .tcard+.tcard,#vSync #esBody{margin-top:12px}
+.esdt{display:flex;gap:6px}.esdt input[type=time]{width:auto;min-width:104px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1009,8 +1010,8 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
       <div class="tcard esnocfg hidden" id="esNoCfg"><p style="margin:0">Legătura cu easySales nu e completată pe acest dispozitiv. Completeaz-o în <a href="#" id="esGoCfg">Setări → Integrări → easySales</a>.</p></div>
       <div class="tcard esq"><h3>Citește comenzile</h3>
         <div class="esrow">
-          <label>Data comenzii de la (opțional)<input id="esFrom" type="date"></label>
-          <label>până la<input id="esTo" type="date"></label>
+          <label>Data comenzii de la (opțional)<span class="esdt"><input id="esFrom" type="date"><input id="esFromT" type="time" title="Ora (opțional, implicit 00:00)"></span></label>
+          <label>până la<span class="esdt"><input id="esTo" type="date"><input id="esToT" type="time" title="Ora (opțional, implicit 23:59)"></span></label>
           <label>Nr. comandă<input id="esNr" autocomplete="off" placeholder="opțional"></label>
           <label class="ck"><input type="checkbox" id="esAwb"> Doar cu AWB</label>
         </div>
@@ -3311,7 +3312,8 @@ async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>e
   if(!S.length){say(m,'Bifează cel puțin un status.','err');return}esBusy=true;
   try{esOrders=[];esOpen=null;esMore=false;const seen=new Set(),cut=[];
     const f={action:'orders',per_page:'100'},from=$('esFrom').value,to=$('esTo').value,nr=$('esNr').value.trim();
-    if(from)f.after=from+' 00:00:00';if(to)f.before=to+' 23:59:59';if(nr)f.order_display_id=nr;if($('esAwb').checked)f.has_awb='1';
+    const ft=$('esFromT').value,tt=$('esToT').value;esFltSave();
+    if(from)f.after=from+' '+(ft?ft.slice(0,5)+':00':'00:00:00');if(to)f.before=to+' '+(tt?tt.slice(0,5)+':59':'23:59:59');if(nr)f.order_display_id=nr;if($('esAwb').checked)f.has_awb='1';
     for(const st of S){let pg=0,more=true;
       while(more&&pg<20){pg++;say(m,`Citesc „${ES_ST[st]}”, pagina ${pg}${esOrders.length?` · ${esOrders.length} comenzi până acum`:''}…`,'');
         const j=await esCall({...f,status:st,page:String(pg)}),d=j.data||{},L=Array.isArray(d)?d:(d.data||d.orders||d.items||[]);
@@ -3333,6 +3335,9 @@ $('esSave').onclick=async()=>{ls.set('es_proxy',$('esUrl').value.trim()===ES_PRO
 $('esGo').onclick=()=>esLoad();$('esMake').onclick=()=>esMake();
 $('esSt').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.esst;if(k==null)return;e.target.checked?esSel.add(k):esSel.delete(k);ls.set('es_st',JSON.stringify([...esSel]));renderEs()});
 $('esSt').addEventListener('click',e=>{const b=e.target.closest('button[data-esstall]');if(!b)return;esSel=new Set(b.dataset.esstall==='1'?ES_STO:[]);ls.set('es_st',JSON.stringify([...esSel]));renderEs()});$('esAwb').onchange=()=>renderEs();
+// filtrele ultimei căutări (de la/până la cu ora, „Doar cu AWB”) rămân pe dispozitiv; „Nr. comandă” nu se păstrează
+function esFltSave(){ls.set('es_flt',JSON.stringify({f:$('esFrom').value,ft:$('esFromT').value,t:$('esTo').value,tt:$('esToT').value,a:$('esAwb').checked}))}
+(()=>{try{const v=JSON.parse(ls.get('es_flt')||'null');if(!v)return;$('esFrom').value=v.f||'';$('esFromT').value=v.ft||'';$('esTo').value=v.t||'';$('esToT').value=v.tt||'';$('esAwb').checked=!!v.a}catch(e){}})();
 $('esPl').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.espl;if(k==null)return;e.target.checked?esHide.delete(k):esHide.add(k);ls.set('es_hide',JSON.stringify([...esHide]));renderEs()});
 $('esPl').addEventListener('click',e=>{const b=e.target.closest('button[data-esall]');if(!b)return;const P=[...new Set(esOrders.map(esPlat))];if(b.dataset.esall==='1')P.forEach(k=>esHide.delete(k));else P.forEach(k=>esHide.add(k));ls.set('es_hide',JSON.stringify([...esHide]));renderEs()});
 $('esBody').addEventListener('click',e=>{const cb=e.target.closest('input[data-essel],#esAll');
