@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* mărimea textului aleasă în Setări (per dispozitiv), aplicată înainte de afișare */try{(function(){var z=parseFloat(localStorage.getItem('ui_zoom'))||1,r=document.documentElement.style;if(z!==1)r.zoom=z;r.setProperty('--z',z);r.setProperty('--vh100',innerHeight/z+'px');r.setProperty('--vw100',innerWidth/z+'px')})()}catch(e){}</script>
-<script>/* dacă pornim pe Acasă (sesiune nouă, #acasa sau ultima secțiune = Acasă), marcăm din <head>, ca meniul din stânga să nu apară o clipă la refresh */try{(function(){var d=document.documentElement,h=location.hash,sec=localStorage.getItem('sectiune');d.classList.add('boot');if(/github\.io$/.test(location.hostname))d.classList.add('authwait');if(h==='#acasa'||h==='#dashboard'||!sessionStorage.getItem('deschis')||!sec||sec==='home')d.classList.add('homed')})()}catch(e){}</script>
+<script>/* dacă pornim pe Acasă (sesiune nouă, #acasa sau ultima secțiune = Acasă), marcăm din <head>, ca meniul din stânga să nu apară o clipă la refresh */try{(function(){var d=document.documentElement,h=location.hash,sec=localStorage.getItem('sectiune');d.classList.add('boot');var t=new Date(),z=function(n){return(n<10?'0':'')+n},td=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());if(/github\.io$/.test(location.hostname)&&localStorage.getItem('login_day')!==td)d.classList.add('authwait');if(h==='#acasa'||h==='#dashboard'||!sessionStorage.getItem('deschis')||!sec||sec==='home')d.classList.add('homed')})()}catch(e){}</script>
 <title>Comenzi și picking</title>
 <!-- iconița aplicației (ecranul de pornire al telefonului, tab-ul browserului) -->
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -726,7 +726,7 @@ body.rzopen{overflow:hidden}
 
 /* Pagina de start (înainte de logare, doar pe GitHub): varianta A, pe telefon și pe calculator */
 #auth{background:#1A1C21;padding:0}
-/* pornire pe GitHub (clasa authwait, pusă din <head>): direct ecranul de start, fără să se vadă Acasă cât se verifică contul */
+/* pornire pe GitHub (clasa authwait, pusă din <head> doar dacă nu s-a logat azi pe acest dispozitiv): direct ecranul de start, fără să se vadă Acasă cât se verifică contul */
 html.authwait #auth.hidden,html.authwait #auth{display:block!important}
 html.authwait #auth .acard,html.authwait #aLogin{visibility:hidden}
 html.authwait #auth .aland{filter:none}
@@ -1110,9 +1110,6 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
           <span class="smstep"><button type="button" class="smsq" id="smBm" aria-label="Mai puține comenzi pe calup">−</button><b id="smBv" style="width:34px;font-size:19px">20</b><button type="button" class="smsq" id="smBp" aria-label="Mai multe comenzi pe calup">+</button></span></div></div>
         <div id="smTeamBox" class="hidden"><div class="smlbl">Echipă · doar administratori</div>
         <div class="smcard"><button type="button" class="smrow" data-smgo="echipa"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><span class="smtx"><span class="smt">Membri și permisiuni</span><span class="sms" id="smTeamSum"></span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6470" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-        <div class="smlbl">Despre</div>
-        <div class="smcard"><div class="smrow nt" style="min-height:48px"><span class="smt" style="flex:1;font-size:15px">Conexiune</span><span id="smConn2" class="smval"></span></div>
-          <div class="smrow nt" style="min-height:48px"><span class="smt" style="flex:1;font-size:15px">Versiune</span><span class="smval" style="color:#5b6470">decembrie 2026</span></div></div>
         <button type="button" class="smout hidden" id="smOut">IEȘI DIN CONT</button>
       </div>
       <div id="smCont" class="smscr hidden">
@@ -1152,7 +1149,7 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
 
     <!-- Setări pe calculator (peste 700px; decembrie 2026, după preview-ul aprobat de utilizator, adaptat din modelul lui); folosesc controalele vechi de mai jos (#me, zoom, #bsize, #memBody, #memForm) -->
     <div id="setD" class="setd">
-      <nav class="sdnav" aria-label="Setări"><button type="button" data-sdsec="team" id="sdN-team"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z M9 12l2 2 4-4"/></svg><span>Echipă și permisiuni<small>Doar administratori</small></span></button><button type="button" data-sdsec="acc" id="sdN-acc"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Contul meu<small>Nume, email, ieșire</small></span></button><button type="button" data-sdsec="dev" id="sdN-dev"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H4z M9 20h6 M12 16v4"/></svg><span>Pe acest dispozitiv<small>Text, sunet la scanare</small></span></button><button type="button" data-sdsec="pick" id="sdN-pick"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M4 12h10 M4 17h6 M17 14l3 3-3 3"/></svg><span>Picking<small>Comenzi pe calup</small></span></button><button type="button" data-sdsec="about" id="sdN-about"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v6 M12 7.5v.5"/></svg><span>Despre<small>Conexiune, versiune</small></span></button></nav>
+      <nav class="sdnav" aria-label="Setări"><button type="button" data-sdsec="team" id="sdN-team"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z M9 12l2 2 4-4"/></svg><span>Echipă și permisiuni<small>Doar administratori</small></span></button><button type="button" data-sdsec="acc" id="sdN-acc"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Contul meu<small>Nume, email, ieșire</small></span></button><button type="button" data-sdsec="dev" id="sdN-dev"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H4z M9 20h6 M12 16v4"/></svg><span>Pe acest dispozitiv<small>Text, sunet la scanare</small></span></button><button type="button" data-sdsec="pick" id="sdN-pick"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M4 12h10 M4 17h6 M17 14l3 3-3 3"/></svg><span>Picking<small>Comenzi pe calup</small></span></button></nav>
       <div class="sdmain">
         <div class="sdp" data-sdp="team">
           <div class="sdhead"><div><h3>Echipă și permisiuni</h3><p class="sdd">Toată lumea vede toate secțiunile. Comutatoarele decid cine poate modifica. Se salvează pe loc.</p></div>
@@ -1188,11 +1185,6 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
         <div class="sdp" data-sdp="pick">
           <h3>Picking</h3><p class="sdd">Câte comenzi intră într-un calup la Picking (implicit 20).</p>
           <div class="sdbox sdrow"><b>Comenzi pe calup</b><span class="sdrow" style="gap:12px"><button type="button" class="sdsq" id="sdBm" aria-label="Mai puține">−</button><span class="sdbig" id="sdBv" style="min-width:64px;text-align:center"></span><button type="button" class="sdsq" id="sdBp" aria-label="Mai multe">+</button></span></div>
-        </div>
-        <div class="sdp" data-sdp="about">
-          <h3>Despre</h3>
-          <div class="sdbox sdme" style="margin-top:22px"><span class="logo" aria-hidden="true" style="width:58px;height:58px;flex:none"></span><div><div class="sdnm" style="font:800 26px 'Barlow Condensed',sans-serif">Quasar &amp; Co. · <span style="color:#00D8F2">EcomFlow</span></div><div class="sdsub">Quasar Comex SRL · Focșani · versiune decembrie 2026</div></div></div>
-          <div class="sdbox sdrow" style="margin-top:14px;justify-content:flex-start;gap:12px"><span class="sddot" id="sdDot"></span><span id="sdConn"></span></div>
         </div>
       </div>
     </div>
@@ -2425,7 +2417,6 @@ function smRender(){try{sdRender()}catch(e){console.warn(e)}if(!$('setM'))return
   $('smRole').textContent=isAdmin?'ADMINISTRATOR':'MEMBRU';$('smRole2').textContent=$('smRole').textContent;
   $('smRoleTx').textContent=isAdmin?'Poți modifica tot și vezi Echipă, Teste, Coduri EAN.':'Vezi toate secțiunile; modifici doar ce ți-a dat administratorul.';
   const c=$('smConn');c.textContent=live?'● CONECTAT':'● NECONECTAT';c.className='smchip'+(live?'':' off');
-  $('smConn2').textContent=live?'● Conectat':'● Neconectat';$('smConn2').style.color=live?'#14532d':'#8a1c12';
   $('smMail2').textContent=mail;$('smMailBox').classList.toggle('hidden',!mail);
   ['smOut','smOut2'].forEach(id=>$(id).classList.toggle('hidden',!mail));
   if(document.activeElement!==$('smNameIn'))$('smNameIn').value=nm;
@@ -2475,14 +2466,13 @@ const SD_ROLES=[['Operator picking',['pick','fbe','loc']],['Facturare & call cen
 let sdSec=ls.get('set_sec')||'team',sdSel=null,sdArm=false,sdSavedT=null;
 function sdRender(){if(!$('setD'))return;
   const T=window.__team,team=!!(T&&T.adm),mail=$('userBox').classList.contains('hidden')?'':$('userMail').textContent,nm=me(),live=$('team').classList.contains('live');
-  $('sdN-team').classList.toggle('hidden',!team);const sec=sdSec==='team'&&!team?'acc':sdSec;
+  $('sdN-team').classList.toggle('hidden',!team);const sec=(sdSec==='team'&&!team)||sdSec==='about'?'acc':sdSec;
   document.querySelectorAll('#setD [data-sdsec]').forEach(b=>{if(b.dataset.sdsec===sec)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   document.querySelectorAll('#setD .sdp').forEach(p=>p.classList.toggle('hidden',p.dataset.sdp!==sec));
   $('sdIni').textContent=smIni(nm,mail);$('sdName').textContent=nm||'Fără nume';$('sdMail').textContent=mail||'pagina Claude · fără cont';$('sdRole').textContent=isAdmin?'ADMINISTRATOR':'MEMBRU';
   $('sdOut').classList.toggle('hidden',!mail);if(document.activeElement!==$('sdNameIn'))$('sdNameIn').value=nm;
   $('sdZv').textContent=$('zVal').textContent;$('sdZr').value=$('zRange').value;$('sdZm').disabled=$('zMinus').disabled;$('sdZp').disabled=$('zPlus').disabled;
   $('sdSnd').checked=sndOn();$('sdBv').textContent=bsize();
-  $('sdDot').classList.toggle('off',!live);$('sdConn').textContent=live?'Conectat · toată echipa vede aceleași liste și bife în timp real':($('teamTxt').textContent||'Neconectat');
   if(!team)return;
   const acc=m=>[...document.querySelectorAll(`#memBody input[data-acc="${CSS.escape(m)}"]`)];
   if(!sdSel||!T.emails.includes(sdSel))sdSel=T.emails.find(m=>m!==T.self)||T.emails[0];
