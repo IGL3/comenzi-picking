@@ -977,6 +977,9 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 /* fereastra de la Ambalare: Id, AWB și client pe rânduri separate; cod și denumire mai mari (decembrie 2026, la cererea utilizatorului) */
 #aDlg .tpord{display:flex;justify-content:center}#aDlg .aid{margin:0;font-size:18px}#aDlg .aawb{font-size:17px;font-weight:700;color:#0a6f80;margin-top:2px}#aDlg .acl{font-size:17px;font-weight:700;color:#3a362f;margin:2px 0 10px}
 #aDlg .aln{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline}#aDlg .aln>div{display:contents}#aDlg .aln b{min-width:0}#aDlg .aln small{grid-column:1/-1}#aDlg .aln .as{font-size:22px}#aDlg .aln small{font-size:17px;line-height:1.3;margin-top:3px}
+
+.atoast{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:95;max-width:min(640px,94vw);padding:10px 16px;border-radius:12px;background:#24272e;color:#ECE6DA;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.45);text-align:center}
+.atoast.ok{background:#1f5b3a;color:#fff}.atoast.err{background:#8a1c1c;color:#fff}.atoast.warn{background:#fbecb8;color:#6b4e00}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1154,6 +1157,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
     <div id="aAnul"></div>
     <div id="aScanMsg" class="ascan" aria-live="polite">Scanează AWB-ul coletului</div><div id="aAwbMsg" class="awbmsg"></div>
     <div class="tpdlg hidden" id="aDlg" role="dialog" aria-modal="true"><div class="tpbox" id="aDlgBox"></div></div>
+    <div class="atoast hidden" id="aToast" role="status"></div>
     <div class="bar aqbar"><span class="aqw"><input type="text" id="aQ" placeholder="Caută comandă, client, SKU, AWB…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Caută în Ambalare"><button type="button" class="aqx hidden" id="aQx" aria-label="Golește căutarea">✕</button></span><span class="parth" data-ph="amb"></span><span class="aqn" id="aQn" aria-live="polite"></span></div>
     <div class="bar"><span class="grow" id="aInfo"></span>
       <label class="ck"><input type="checkbox" class="fsw" id="aHide" checked> Doar ce nu e trimis</label>
@@ -2970,7 +2974,7 @@ function scResolve(c,b){ // cod scanat -> SKU: EAN din calup, baza EAN, EAN din 
 const QR_MSG='Ai scanat codul QR de pe cutie — scanează codul de bare de pe etichetă.';
 function isWebCode(c){return /https?:|:\/\/|www\.|\.(ro|com|eu|net)(\/|$)/i.test(String(c||''))}
 function pScanCode(raw){
-  const code=String(raw||'').replace(/\s+/g,'');if(!code||scOpen)return;
+  const code=String(raw||'').replace(/\s+/g,'');if(!code||scOpen)return;if(aRoute(code)||awbGlobal(code))return;
   if(isWebCode(code)){pSay(QR_MSG,'warn');scBeep(false);return}
   if(!canEdit('pick')){pSay('Doar vizualizare: nu ai acces să culegi la Picking. Cere acces unui administrator.','err');scBeep(false);return}
   const b=curPB();
@@ -3194,7 +3198,7 @@ function fbeVisible(){return !!fbes&&!$('p-fbe').classList.contains('hidden')&&!
 function fSay(t,cls,sub){const m=$('fbMsg');m.className='scanmsg'+(cls?' '+cls:'')+(t?'':' hidden');m.innerHTML=t?esc(t)+(sub?`<small>${esc(sub)}</small>`:''):'';$('fbBar').classList.toggle('empty',!t)}
 function fFocus(){if(!fbeVisible()||fScOpen)return;const a=document.activeElement;if(a!==$('fbScan')&&isTextField(a))return;try{$('fbScan').focus({preventScroll:true})}catch(e){}}
 function fScanCode(raw){
-  const code=String(raw||'').replace(/\s+/g,'');if(!code||fScOpen)return;const o=fbes[fOpen];if(!o)return;
+  const code=String(raw||'').replace(/\s+/g,'');if(!code||fScOpen)return;if(aRoute(code)||awbGlobal(code))return;const o=fbes[fOpen];if(!o)return;
   if(isWebCode(code)){fSay(QR_MSG,'warn');scBeep(false);return}
   if(!canEdit('fbe')){fSay('Doar vizualizare: nu ai acces să culegi la FBE. Cere acces unui administrator.','err');scBeep(false);return}
   if(o.c){fSay('Comanda FBE e închisă.','err','Cine a creat-o o poate redeschide.');scBeep(false);return}
@@ -3500,9 +3504,24 @@ let aCur=null;const awbCache={};
 /* codul citit poate avea prefixul curierului, ex. „(FAN)5275631297” → se scot parantezele cu conținut și restul semnelor */
 const awbN=v=>String(v||'').toUpperCase().replace(/\([^)]*\)/g,'').replace(/[^0-9A-Z]/g,'');
 const awbHit=(a,c)=>{a=awbN(a);return !!a&&a.length>=6&&(a===c||(c.includes(a)&&c.length-a.length<=8))};
-function ambScanOn(){return !$('p-amb').classList.contains('hidden')}
+function ambScanOn(){return !!aCur||!$('p-amb').classList.contains('hidden')}
 function aSay(t,cls,raw){const m=$('aScanMsg');m.className='ascan'+(cls?' '+cls:'');m.textContent=t||'Scanează AWB-ul coletului';
-  if(raw){const e=document.createElement('small');e.className='araw';e.textContent='citit de scaner: '+raw;m.appendChild(e)}}
+  if(raw){const e=document.createElement('small');e.className='araw';e.textContent='citit de scaner: '+raw;m.appendChild(e)}
+  const g=$('aToast');if(g&&t&&$('p-amb').classList.contains('hidden')&&!(aCur&&!aCur.done&&cls==='ok')){g.className='atoast'+(cls?' '+cls:'');g.textContent=t;clearTimeout(g._t);g._t=setTimeout(()=>g.classList.add('hidden'),cls==='err'?6000:3500)}}
+/* AWB scanat din orice secțiune (decembrie 2026, la cererea utilizatorului): dacă e exact AWB-ul (sau codul de bare) unei comenzi din listă,
+   se deschide fereastra de la Ambalare peste pagina curentă; după închidere rămâi unde erai. Alte coduri merg ca înainte. */
+const aOut=()=>$('p-amb').classList.contains('hidden');
+function awbGlobal(code){if(!canEdit('amb')||!orders.length)return false;const c=awbN(code);if(c.length<6)return false;
+  const eq=v=>String(v||'').split(/[,\s]+/).filter(Boolean).some(a=>awbN(a)===c);let hit=null;
+  for(const o of orders){const sp=awbSp(o);
+    if(sp){const i=sp.findIndex(p=>eq(p.a)||eq(p.b));if(i>=0){hit={o,pi:i};break}const w=(prog.w||{})[o.nr]||{};if(eq(w.a)||eq(o.awb)||eq(w.b)||eq(o.awbb)){hit={o,old:1};break}}
+    else if(eq(awbOf(o))||eq(awbBar(o))){hit={o};break}}
+  if(!hit)return false;const cn=c,raw=cn!==String(code).toUpperCase()?code:'';
+  if(hit.old){aSay(`AWB ${cn} e ANULAT — comanda ${hit.o.nr} a fost împărțită de Trendyol în ${awbSp(hit.o).length} colete. Scanează AWB-urile noi.`,'err',raw);scBeep(false);return true}
+  try{const a=document.activeElement;if(a&&a.blur&&!/^(pScan|fbScan|ipScan)$/.test(a.id))a.blur()}catch(e){}
+  aScanAwb2(hit.o,cn,raw,hit.pi);return true}
+// cât e deschisă fereastra peste altă secțiune, codurile scanate (din câmpurile ascunse de la Picking/FBE/Inventar) merg la ea
+function aRoute(code){if(!aCur)return false;if(aCur.multi)return true;const v=String(code||'').replace(/\s+/g,'');if(!v)return true;if(isWebCode(v)){aSay(QR_MSG,'warn');scBeep(false);return true}aScanProd(v);return true}
 function aLines(o,pi){const sp=pi!=null&&awbSp(o);if(sp&&sp[pi]){const LL=allL(o);
     return (sp[pi].P||[]).map((x,i)=>{const l=LL.find(y=>String(y.sku)===String(x.s))||{};return {k:'c'+i+'|'+x.s,sku:String(x.s),prod:l.prod||'',ean:l.ean||'',q:Math.max(1,+x.q||1)}})}
   return allL(o).map((l,i)=>({k:i+'|'+l.sku,sku:String(l.sku),prod:l.prod||'',ean:l.ean||'',q:pq(o.nr,l)})).filter(x=>x.q>0)}
@@ -3663,7 +3682,8 @@ function aRender(){if(!aCur)return;const o=orders.find(x=>x.nr===aCur.nr);if(!o)
   else if(m){const rest=m.q-(aCur.sc[m.k]||0);h+=`<div class="tpbody"><h3 class="tpwh"><span class="tpwarn">Bucăți multiple</span></h3><div class="tpbig">${rest} buc.</div><div class="tpsku">${esc(m.sku)}</div><div class="tpname">${esc(m.prod)}</div></div><div class="tpbtns"><button class="tpyes" data-ad="da">Da</button><button class="tpnoR" data-ad="nu">Nu</button></div>`}
   else h+=`<div class="tpbody"><div class="alns">${L.map(x=>{const n=aCur.sc[x.k]||0,ok=n>=x.q;return `<div class="aln${ok?' ok':''}"><b>${n}/${x.q}</b><div><span class="as">${esc(x.sku)}</span><small>${esc(x.prod)}</small></div></div>`}).join('')}</div></div><div class="tpbtns"><button class="tpnoB" data-ad="close">Închide</button></div>`;
   $('aDlgBox').innerHTML=h}
-function aClose(){aCur=null;$('aDlg').classList.add('hidden')}
+document.body.appendChild($('aDlg'));document.body.appendChild($('aToast')); // peste orice secțiune
+function aClose(){aCur=null;$('aDlg').classList.add('hidden');setTimeout(()=>{try{pFocus();fFocus();ipFocus()}catch(e){}},60)}
 function aCheck(o){const L=aLines(o,aCur.pi);if(!L.every(x=>(aCur.sc[x.k]||0)>=x.q))return;
   aCur.done=true;aRender();
   if(aCur.pi!=null){const sp=awbSp(o),key=spKey(o,sp[aCur.pi]);tick('k',key,true);const rest=sp.filter(p=>!spDone(o,p)&&spKey(o,p)!==key).length;
@@ -3686,10 +3706,12 @@ $('aDlg').addEventListener('click',e=>{const b=e.target.closest('button[data-ad]
   if(b.dataset.ad==='nu'){aCur.multi=null;aRender();return}
   if(b.dataset.ad==='da'&&aCur.multi){const l=aLines(o,aCur.pi).find(x=>x.k===aCur.multi);if(l)aCur.sc[l.k]=l.q;aCur.multi=null;aRender();aCheck(o)}});
 { // scanarea la Ambalare: fără câmp vizibil (ca la Picking); Enter de la scaner, sau un cod numeric complet după o pauză
-  let buf='',last=0,BT=0;const go=v=>{v=String(v||'').trim();if(!v)return;if(isWebCode(v)){aSay(QR_MSG,'warn');scBeep(false);return}aCur?aScanProd(v.replace(/\s+/g,'')):aScanAwb(v.replace(/\s+/g,''))};
-  document.addEventListener('keydown',e=>{if(!ambScanOn())return;
+  let buf='',last=0,BT=0;const go=v=>{v=String(v||'').trim();if(!v)return;const out=aOut();if(isWebCode(v)){if(!out||aCur){aSay(QR_MSG,'warn');scBeep(false)}return}v=v.replace(/\s+/g,'');aCur?aScanProd(v):out?awbGlobal(v):aScanAwb(v)};
+  const ownScan=()=>pickVisible()||(typeof fbeVisible==='function'&&fbeVisible())||(typeof ipVisible==='function'&&ipVisible());
+  document.addEventListener('keydown',e=>{const out=aOut();if(!ambScanOn()&&!(out&&canEdit('amb')&&!ownScan()))return;
     if(aCur&&aCur.multi){if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}else if(e.key==='Escape'){aCur.multi=null;aRender()}return}
     if(aCur&&e.key==='Escape'){aClose();aSay('');return}
+    if(out&&ownScan())return; // la Picking / FBE / Inventar codul trece prin scanerul lor (pScanCode/fScanCode/ipScanCode)
     if(isTextField(document.activeElement))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key==='Enter'){if(buf&&Date.now()-last<600){e.preventDefault();e.stopPropagation();const v=buf;buf='';clearTimeout(BT);go(v)}buf='';return}
     if(e.key&&e.key.length===1){if(Date.now()-last>300)buf='';buf+=e.key;last=Date.now();clearTimeout(BT);
@@ -4036,7 +4058,7 @@ function ipVisible(){return !!ips&&!$('p-inv').classList.contains('hidden')&&!$(
 function ipSay(t,cls,sub){const m=$('ipMsg');if(!m)return;m.className='scanmsg'+(cls?' '+cls:'')+(t?'':' hidden');m.innerHTML=t?esc(t)+(sub?`<small>${esc(sub)}</small>`:''):'';$('ipBar').classList.toggle('empty',!t)}
 function ipFocus(){if(!ipVisible()||ipDlgO)return;const a=document.activeElement;if(a!==$('ipScan')&&isTextField(a))return;try{$('ipScan').focus({preventScroll:true})}catch(e){}}
 function ipScanCode(raw){
-  const code=String(raw||'').replace(/\s+/g,'');if(!code||ipDlgO)return;const o=ips[ipOpen];if(!o)return;
+  const code=String(raw||'').replace(/\s+/g,'');if(!code||ipDlgO)return;if(aRoute(code)||awbGlobal(code))return;const o=ips[ipOpen];if(!o)return;
   if(isWebCode(code)){ipSay(QR_MSG,'warn');scBeep(false);return}
   if(!canEdit('invp')){ipSay('Doar vizualizare: nu ai acces la Inventar produse. Cere acces unui administrator.','err');scBeep(false);return}
   if(o.c){ipSay('Inventarul e închis.','err','Cine are acces la Inventar produse îl poate redeschide.');scBeep(false);return}
