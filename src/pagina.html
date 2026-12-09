@@ -911,6 +911,7 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
 #vBody .pcard[data-vselc]{cursor:pointer}#vBody .pcard.vsl{outline:3px solid #00a7bd;outline-offset:-3px}
 .vsck{width:22px;height:22px;border:2px solid #8a8f98;border-radius:6px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:#fff;margin-right:4px;box-sizing:border-box}.vsck.on{background:#0a8fa3;border-color:#0a8fa3}.vsck.on::after{content:'✓';color:#fff;font-weight:900;font-size:14px;line-height:1}
 .oc-rz .ocb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}.oc-rz .ocb .rzb{margin:0}.oc-rz .ocb .vfw{width:100%;text-align:right;margin:0}
+#p-verif.vsync>*:not(.ptitle):not(#vTabs):not(#vSync){display:none!important}@media(max-width:700px){#vTabs:not(.hidden){display:flex;flex-wrap:nowrap;width:100%;box-sizing:border-box}#vTabs button{flex:1 1 0;padding:10px 6px;font-size:15px}}#p-verif:not(.vsync) #vSync{display:none}#vSync .tcard{max-width:none}#vSync .tcard+.tcard,#vSync #esBody{margin-top:12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1003,6 +1004,23 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
 
   <section id="p-verif">
     <h2 class="ptitle">Lista comenzi</h2>
+    <div class="subtabs hidden" id="vTabs" role="tablist" aria-label="Lista comenzi"><button role="tab" data-vtab="list" aria-selected="true">Lista comenzi</button><button role="tab" data-vtab="sync" aria-selected="false">Sincronizare comenzi</button></div>
+    <div id="vSync">
+      <div class="tcard esnocfg hidden" id="esNoCfg"><p style="margin:0">Legătura cu easySales nu e completată pe acest dispozitiv. Completeaz-o în <a href="#" id="esGoCfg">Setări → Integrări → easySales</a>.</p></div>
+      <div class="tcard esq"><h3>Citește comenzile</h3>
+        <div class="esrow">
+          <label>Data comenzii de la (opțional)<input id="esFrom" type="date"></label>
+          <label>până la<input id="esTo" type="date"></label>
+          <label>Nr. comandă<input id="esNr" autocomplete="off" placeholder="opțional"></label>
+          <label class="ck"><input type="checkbox" id="esAwb"> Doar cu AWB</label>
+        </div>
+        <div class="espl" id="esSt"></div>
+        <div class="esrow"><button id="esGo">Citește comenzile</button><button id="esMake" disabled>Creează lista de comenzi (0)</button></div>
+        <div class="msg" id="esMsg"></div>
+        <div id="esPl" class="espl"></div>
+      </div>
+      <div id="esBody"></div>
+    </div>
     <div id="dayBlock">
   <div class="daybar">
     <div class="dnav"><button class="ghost" id="dPrev" aria-label="Ziua anterioară">‹</button><div class="dt"><b id="dTitle"></b><span id="dSub"></span></div><button class="ghost" id="dNext" aria-label="Ziua următoare">›</button></div>
@@ -1073,26 +1091,9 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
     <h2 class="ptitle">Teste</h2>
     <p class="note tnote">Doar administratorii văd această secțiune. Aici încercăm funcții noi; datele de test sunt separate de cele reale (listele zilei, bifele, facturarea și Dashboard-ul nu sunt atinse).</p>
     <div class="subtabs" role="tablist" aria-label="Teste">
-      <button role="tab" id="tt-es" data-tsub="es" aria-selected="true">easySales API</button>
       <button role="tab" id="tt-ver" data-tgo="verif" aria-selected="false">Lista comenzi (test)</button>
       <button role="tab" id="tt-pick" data-tgo="pick" aria-selected="false">Picking (test)</button>
       <button role="tab" id="tt-amb" data-tgo="amb" aria-selected="false">Ambalare (test)</button>
-    </div>
-    <div id="ts-es">
-      <div class="tcard esnocfg hidden" id="esNoCfg"><p style="margin:0">Legătura cu easySales nu e completată pe acest dispozitiv. Completeaz-o în <a href="#" id="esGoCfg">Setări → Integrări → easySales</a>.</p></div>
-      <div class="tcard esq"><h3>Citește comenzile</h3>
-        <div class="esrow">
-          <label>Data comenzii de la (opțional)<input id="esFrom" type="date"></label>
-          <label>până la<input id="esTo" type="date"></label>
-          <label>Nr. comandă<input id="esNr" autocomplete="off" placeholder="opțional"></label>
-          <label class="ck"><input type="checkbox" id="esAwb"> Doar cu AWB</label>
-        </div>
-        <div class="espl" id="esSt"></div>
-        <div class="esrow"><button id="esGo">Citește comenzile</button><button id="esMake" disabled>Creează lista de comenzi (0)</button></div>
-        <div class="msg" id="esMsg"></div>
-        <div id="esPl" class="espl"></div>
-      </div>
-      <div id="esBody"></div>
     </div>
   </section>
 
@@ -1738,7 +1739,7 @@ function vfcBtn(b){const A=(b.all||b.os).filter(o=>!isAnul(o)&&rzOk(o)),full=A.l
   return `<button type="button" class="sm vfc${full?' on':' ghost'}${arm?' arm':''}" data-vfc="${esc(b.k)}" ${ed&&A.length?'':'disabled'}>${arm?'Apasă din nou ca să scoți Facturat la toate':full?'✓ Facturat complet':'Facturat complet'}</button>`}
 function vArm(k){vfArm=k;clearTimeout(vfArmT);vfArmT=setTimeout(()=>{if(vfArm===k){vfArm=null;renderVerif()}},3500);renderVerif()}
 function renderVerif(){
-  const canF=canSee('fact'),edF=canEdit('fact');$('vFactL').classList.toggle('hidden',!canF);vSelUpd();
+  const canF=canSee('fact'),edF=canEdit('fact');$('vFactL').classList.toggle('hidden',!canF);vSelUpd();try{vTabSync()}catch(e){}
   if(!orders.length){$('vBody').innerHTML=EMPTY;$('vInfo').textContent='';return}
   const O=vis(),only=canF&&$('vFact').checked,BS=verifBatches();
   const sent=BS.filter(b=>prog.s[b.k]),nO=sent.reduce((a,b)=>a+b.os.filter(o=>!isAnul(o)).length,0),nF=sent.reduce((a,b)=>a+b.os.filter(o=>prog.f[o.nr]&&!isAnul(o)).length,0);
@@ -3299,7 +3300,7 @@ async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o)));if(!se
   setTestMode(true);say(m,'Pregătesc lista de test…','');
   // așteaptă lista de test a zilei (Adaugă în continuare / Înlocuiește au nevoie de ea)
   for(let i=0;i<60&&store&&snapDay!==SD(curDay);i++)await new Promise(r=>setTimeout(r,100));
-  $('t-verif').click();
+  vTab='list';ls.set('v_tab','list');$('t-verif').click();vTabSync();
   const t=new Date(),nm=`easySales ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
   await load(null,rows,nm);esPick.clear();renderEs();
   say(m,`Am trimis ${sel.length} comenzi în Lista comenzi (test)${fara?` (${fara} fără produse, sărite)`:''}. Calupurile de picking se fac singure.`,'ok')}
@@ -3491,8 +3492,13 @@ $('aDlg').addEventListener('click',e=>{const b=e.target.closest('button[data-ad]
     if(e.key&&e.key.length===1){if(Date.now()-last>300)buf='';buf+=e.key;last=Date.now();clearTimeout(BT);
       BT=setTimeout(()=>{if(/^\d{8,20}$/.test(buf)){const v=buf;buf='';go(v)}},450)}});
 }
-function testSub(k){$('tt-es').setAttribute('aria-selected','true');$('ts-es').classList.remove('hidden')}
-$('tt-es').onclick=()=>testSub('es');testSub('es');
+function testSub(k){} // tabul „easySales API” s-a mutat în Lista comenzi (test) → „Sincronizare comenzi”
+/* Lista comenzi în modul test: taburile „Lista comenzi” / „Sincronizare comenzi” (citirea comenzilor din easySales, mutată din Teste) */
+let vTab=ls.get('v_tab')==='sync'?'sync':'list';
+function vTabSync(){const on=testMode&&isAdmin,t=on?vTab:'list';$('vTabs').classList.toggle('hidden',!on);$('p-verif').classList.toggle('vsync',t==='sync');
+  for(const b of document.querySelectorAll('#vTabs [data-vtab]'))b.setAttribute('aria-selected',b.dataset.vtab===t)}
+for(const b of document.querySelectorAll('#vTabs [data-vtab]'))b.onclick=()=>{vTab=b.dataset.vtab;ls.set('v_tab',vTab);vTabSync();if(vTab==='sync'){try{renderEs()}catch(e){}}else renderVerif();try{window.scrollTo(0,0)}catch(e){}};
+vTabSync();
 // Lista comenzi / Picking / Ambalare (test) = aceleași secțiuni, în modul test
 for(const b of document.querySelectorAll('#p-test [data-tgo]'))b.onclick=()=>{setTestMode(true);$('t-'+b.dataset.tgo).click()};
 $('testExit').onclick=()=>setTestMode(false);
