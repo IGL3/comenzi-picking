@@ -1,6 +1,6 @@
 /**
  * Intermediar easySales pentru aplicația Comenzi și picking (Quasar Comex) — secțiunea „Teste”.
- * DOAR CITIRE: lista comenzilor și o comandă anume. Nu poate modifica, anula sau finaliza nimic în easySales.
+ * DOAR CITIRE: lista comenzilor, o comandă anume și PDF-ul AWB (doar linkurile easySales). Nu poate modifica, anula sau finaliza nimic în easySales.
  *
  * Datele de acces NU stau în acest fișier (repo-ul e public), ci în Project Settings → Script Properties.
  *
@@ -41,6 +41,7 @@ function doGet(e) {
 
   var action = String(p.action || 'orders');
   if (action === 'ping') return out_({ ok: true, ping: true });
+  if (action === 'awbpdf') return out_(awbPdf_(p.url));
 
   var url;
   if (action === 'order') {
@@ -58,7 +59,7 @@ function doGet(e) {
     }
     url = ES_BASE + '/orders' + (q.length ? '?' + q.join('&') : '');
   } else {
-    return out_({ ok: false, error: 'Acțiune necunoscută (doar citire: orders, order, ping).' });
+    return out_({ ok: false, error: 'Acțiune necunoscută (doar citire: orders, order, awbpdf, ping).' });
   }
 
   try {
@@ -75,6 +76,24 @@ function doGet(e) {
     return out_({ ok: code >= 200 && code < 300, status: code, data: data });
   } catch (err) {
     return out_({ ok: false, error: 'Nu am putut contacta easySales: ' + String(err) });
+  }
+}
+
+/** PDF-ul unui AWB (doar citire): linkul `awb_url` dat de easySales, numai de pe serverele easySales; întors ca base64,
+ *  ca aplicația să poată pune mai multe AWB-uri într-un singur PDF (browserul nu le poate lua direct din cauza CORS). */
+var AWB_HOST = /^https:\/\/([a-z0-9-]+\.)*(digitaloceanspaces\.com|easy-sales\.com)\//i;
+function awbPdf_(url) {
+  url = String(url || '');
+  if (!AWB_HOST.test(url) || url.length > 500) return { ok: false, error: 'Link AWB nepermis (doar de pe serverele easySales).' };
+  try {
+    var r = UrlFetchApp.fetch(url, { method: 'get', muteHttpExceptions: true, followRedirects: true });
+    var code = r.getResponseCode();
+    if (code !== 200) return { ok: false, error: 'PDF-ul AWB nu s-a putut descărca (cod ' + code + ').' };
+    var bytes = r.getBlob().getBytes();
+    if (bytes.length > 10 * 1024 * 1024) return { ok: false, error: 'PDF-ul AWB e prea mare.' };
+    return { ok: true, b64: Utilities.base64Encode(bytes) };
+  } catch (err) {
+    return { ok: false, error: 'PDF-ul AWB nu s-a putut descărca: ' + String(err) };
   }
 }
 

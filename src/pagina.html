@@ -902,6 +902,15 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
 #setD .sdtabs{display:flex;gap:8px;margin:0 0 16px}#setD .sdtabs button{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#ECE6DA;font:700 15px Barlow,sans-serif;cursor:default}#setD .sdtabs button.on{border-color:#00D8F2;color:#00D8F2}
 #setD .escfg{max-width:760px}#setD .escfg h3,#smInt .escfg h3{display:none}#smInt .escfg{padding:14px;border-radius:14px}#smInt .escfg #esUrl,#smInt .escfg #esKey{width:100%;box-sizing:border-box}#smInt .escfg .esrow label{flex:1 1 100%}#smInt .escfg #esSave{width:100%;min-height:46px}
 #esNoCfg{margin-bottom:12px}#esNoCfg a{color:#0a6f80;font-weight:700}
+.vselbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#ECE6DA;color:#1A1C21;border-radius:12px;padding:10px 14px;margin:0 0 12px;position:sticky;top:8px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.35)}.vselbar #vSelN{font-size:16px;font-weight:800}.vselbar button{background:#1A1C21;color:#ECE6DA;border:2px solid #1A1C21;min-height:40px;padding:0 14px;border-radius:10px;font-weight:700}.vselbar button:hover{background:#2b2e35}.vselbar button:disabled{opacity:.6}.vselbar #vSelClr{background:transparent;color:#1A1C21}.vselbar .vselmsg{font-size:14px;font-weight:700;color:#1d5c2a}.vselbar .vselmsg.err{color:#b3261e}.vselbar .vselmsg:empty{display:none}
+@media(max-width:860px){.vselbar{top:calc(var(--mbh,56px) + 6px)}}@media(max-width:700px){.vselbar{gap:8px}.vselbar button{flex:1 1 40%}.vselbar #vSelN{flex:1 1 100%}}
+#vBody th.vsel,#vBody td.vsel{width:34px;text-align:center;padding-left:8px;padding-right:4px}#vBody td.vsel input,#vBody th.vsel input{width:20px;height:20px;cursor:pointer}
+#vBody tr.vsl>td.vsel{box-shadow:inset 4px 0 0 #00a7bd}
+.vfb,.vfc{white-space:nowrap}.vfb.on,.vfc.on{background:#2e7d32;border-color:#2e7d32;color:#fff}.vfb.arm,.vfc.arm{background:#b3261e;border-color:#b3261e;color:#fff;white-space:normal}
+.vfw{display:block;font-size:11px;font-weight:600;color:#5b6470;margin:3px 0 4px;white-space:nowrap}.vbh .vfc{margin-left:8px}
+#vBody .pcard[data-vselc]{cursor:pointer}#vBody .pcard.vsl{outline:3px solid #00a7bd;outline-offset:-3px}
+.vsck{width:22px;height:22px;border:2px solid #8a8f98;border-radius:6px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:#fff;margin-right:4px;box-sizing:border-box}.vsck.on{background:#0a8fa3;border-color:#0a8fa3}.vsck.on::after{content:'✓';color:#fff;font-weight:900;font-size:14px;line-height:1}
+.oc-rz .ocb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}.oc-rz .ocb .rzb{margin:0}.oc-rz .ocb .vfw{width:100%;text-align:right;margin:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1014,6 +1023,7 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
       <span id="awbMsg" class="awbmsg"></span><button class="ghost" id="awbSync" title="Aduce din easySales AWB-urile comenzilor din listă care nu au încă AWB">Sincronizează AWB</button>
       <button class="ghost dl" id="dlV">Descarcă Excel</button>
       <button class="ghost dl" id="prV">Printează</button></div>
+    <div class="vselbar hidden" id="vSelBar"><b id="vSelN"></b><button class="ghost dl" id="vSelXl">Descarcă Excel</button><button class="ghost dl" id="vSelAwb">Descarcă AWB-urile (PDF)</button><span id="vSelMsg" class="vselmsg"></span><span class="grow"></span><button class="ghost" id="vSelClr">Golește selecția</button></div>
     <div id="vBody"></div>
   </section>
 
@@ -1699,43 +1709,56 @@ const hl=o=>o.lines.length>1||o.lines.some(l=>l.qty>=2);
 const yel=o=>o.lines.reduce((s,l)=>s+(+l.qty||0),0)>=2; // comandă cu 2+ bucăți (2+ produse diferite sau cantitate 2+): tot rândul/cardul e galben șters
 const qH=q=>q>=2?`<span class="qb">${q}</span>`:`<b>${q}</b>`;
 /* card de comandă pe telefon (Lista comenzi: doar de citit; Facturare: apăsarea bifează „Facturat”) */
-function ocard(o,fact){
-  const ok=rzOk(o),an=isAnul(o),f=fact&&ok&&prog.f[o.nr],sh=hasShort(o),mp=yel(o),canF=canEdit('fact');
-  const cls=`pcard${mp?' mp':''}${an?' anul':fact?(f?' done':sh?' short':''):sh?' short':' lock'}`;
-  const att=fact&&ok&&canF?`data-ford="${o.nr}" data-fact="${o.nr}" role="button" tabindex="0" aria-pressed="${!!f}"`:'';
+function ocard(o,fact,vm){
+  const ok=rzOk(o),an=isAnul(o),f=fact&&ok&&prog.f[o.nr],sh=hasShort(o),mp=yel(o),canF=canEdit('fact'),sel=vm&&vSel.has(o.nr);
+  const cls=`pcard${mp?' mp':''}${an?' anul':fact?(f?' done':sh?' short':''):sh?' short':vm?'':' lock'}${sel?' vsl':''}`;
+  const att=vm?`data-vselc="${o.nr}" role="checkbox" tabindex="0" aria-checked="${sel}"`:fact&&ok&&canF?`data-ford="${o.nr}" data-fact="${o.nr}" role="button" tabindex="0" aria-pressed="${!!f}"`:'';
+  const fb=vm&&fact&&ok&&!an&&canSee('fact')?vfbBtn(o):'';
   const extra=[o.firma&&o.firma!==o.client?`<div class="oc-meta">Companie: <b>${esc(o.firma)}</b></div>`:'',o.deleg&&o.deleg!==o.client?`<div class="oc-meta">Delegat: <b>${esc(o.deleg)}</b></div>`:'',clean(o.cf)?`<div class="oc-cf">Cod fiscal: ${cfCell(o)}</div>`:''].join('');
   const lines=allL(o).map(l=>{const q=pq(o.nr,l);return `<div class="pc-line"><span class="pc-q">${qH(l.qty)}</span><span class="pc-x"> × </span><span class="pc-sku">${esc(l.sku)}</span>${l.add?` <span class="rza">Adăugat${isP(o.nr,l.sku)?'':' · de cules'}</span>`:''}${fact&&!l.add?(q<l.qty?` <span class="oc-cul">cules <span class="qx qbox" title="Cules ${q} din ${l.qty}">${q}${q===0?' · lipsă':''}</span></span>`:''):''} <span class="pc-name">${esc(l.prod)}</span></div>`}).join('');
   return `<div class="${cls}" data-vnr="${o.nr}" ${att}>
-    <div class="pc-row"><span class="pc-nr">${o.nr}</span>${f?'<span class="chip green">Facturată</span>':an?'<span class="chip">Anulată</span>':''}<span class="oc-canal">${esc(o.canal)}</span></div>
+    <div class="pc-row">${vm?`<span class="vsck${sel?' on':''}" aria-hidden="true"></span>`:''}<span class="pc-nr">${o.nr}</span>${f?'<span class="chip green">Facturată</span>':an?'<span class="chip">Anulată</span>':''}<span class="oc-canal">${esc(o.canal)}</span></div>
     <span class="pc-sku oc-id">${esc(o.id)}${awbTag(o)}</span>
     <div class="pc-name" style="margin-top:4px">${esc(o.client)}</div>${o.tel?`<div class="pc-tel">☎ ${esc(o.tel)}</div>`:''}${extra}
-    ${lines}${sh||an||canF?`<div class="oc-rz">${an&&!sh?(RZ(o).o?`<div class="rzobs">„${esc(RZ(o).o)}”</div>`:'<div></div>'):rzChip(o,1)}${canF?`<button class="ghost sm rzb${sh?'':' rzan'}" data-rz="${o.nr}">${sh?(RZ(o)?'Modifică':'Rezolvă'):an?'Modifică':'Anulează'}</button>`:''}</div>`:''}${f?`<div class="pc-who">✓ Facturată de ${esc(f.n||'cineva')} · ${hhmm(f.t)}</div>`:''}</div>`;
+    ${lines}${sh||an||canF||fb?`<div class="oc-rz">${an&&!sh?(RZ(o).o?`<div class="rzobs">„${esc(RZ(o).o)}”</div>`:'<div></div>'):rzChip(o,1)||'<div></div>'}<span class="ocb">${fb}${canF?`<button class="ghost sm rzb${sh?'':' rzan'}" data-rz="${o.nr}">${sh?(RZ(o)?'Modifică':'Rezolvă'):an?'Modifică':'Anulează'}</button>`:''}</span></div>`:''}${f&&!vm?`<div class="pc-who">✓ Facturată de ${esc(f.n||'cineva')} · ${hhmm(f.t)}</div>`:''}</div>`;
 }
 const verifRows=()=>vis().flatMap(o=>o.lines.map((l,k)=>({o,l,k})));
 /* Lista comenzi pe calupuri, cu facturarea inclusă (fostul tab „Facturare”): coloana Facturat apare celor cu acces „Facturare”
    și se poate bifa doar la calupurile trimise de la Picking; coloana Cules arată ce s-a cules (roșu = lipsă, — = încă nu) */
 function verifBatches(){const O=vis();return batches().map(b=>({...b,k:bkey(b),os:O.filter(o=>o.nr>=b.from&&o.nr<=b.to&&(o.t||0)===b.t)})).filter(b=>b.os.length)}
+/* Selecție (decembrie 2026): căsuța de la fiecare comandă o selectează (doar pe acest dispozitiv, se golește la schimbarea zilei);
+   pentru cele selectate: Excel și AWB-urile într-un singur PDF. Facturarea se face din butoanele „Facturat” / „Facturat complet”. */
+let vSel=new Set(),vSelK='',vfArm=null,vfArmT=0;
+function vSelUpd(){const k=(testMode?'T':'')+curDay;if(k!==vSelK){vSel.clear();vSelK=k}
+  const have=new Set(orders.map(o=>o.nr));for(const n of [...vSel])if(!have.has(n))vSel.delete(n);
+  const n=vSel.size,b=$('vSelBar');if(!b)return;b.classList.toggle('hidden',!n);$('vSelN').textContent=`${n} ${n===1?'comandă selectată':'comenzi selectate'}`;$('vSelAwb').classList.toggle('hidden',!testMode);if(!n)$('vSelMsg').textContent=''}
+function vfbBtn(o){const f=prog.f[o.nr],arm=vfArm==='o:'+o.nr,ed=canEdit('fact');
+  return `<button type="button" class="sm vfb${f?' on':' ghost'}${arm?' arm':''}" data-vfb="${o.nr}" ${ed?'':'disabled'} title="${f?esc('Facturată de '+(f.n||'cineva')+' · '+hhmm(f.t)):'Apasă când comanda e facturată'}">${arm?'Apasă din nou ca să scoți':f?'✓ Facturat':'Facturat'}</button>${f?`<small class="vfw">${esc(f.n||'cineva')} · ${hhmm(f.t)}</small>`:''}`}
+function vfcBtn(b){const A=(b.all||b.os).filter(o=>!isAnul(o)&&rzOk(o)),full=A.length>0&&A.every(o=>prog.f[o.nr]),arm=vfArm==='b:'+b.k,ed=canEdit('fact');
+  return `<button type="button" class="sm vfc${full?' on':' ghost'}${arm?' arm':''}" data-vfc="${esc(b.k)}" ${ed&&A.length?'':'disabled'}>${arm?'Apasă din nou ca să scoți Facturat la toate':full?'✓ Facturat complet':'Facturat complet'}</button>`}
+function vArm(k){vfArm=k;clearTimeout(vfArmT);vfArmT=setTimeout(()=>{if(vfArm===k){vfArm=null;renderVerif()}},3500);renderVerif()}
 function renderVerif(){
-  const canF=canSee('fact'),edF=canEdit('fact');$('vFactL').classList.toggle('hidden',!canF);
+  const canF=canSee('fact'),edF=canEdit('fact');$('vFactL').classList.toggle('hidden',!canF);vSelUpd();
   if(!orders.length){$('vBody').innerHTML=EMPTY;$('vInfo').textContent='';return}
   const O=vis(),only=canF&&$('vFact').checked,BS=verifBatches();
   const sent=BS.filter(b=>prog.s[b.k]),nO=sent.reduce((a,b)=>a+b.os.filter(o=>!isAnul(o)).length,0),nF=sent.reduce((a,b)=>a+b.os.filter(o=>prog.f[o.nr]&&!isAnul(o)).length,0);
   $('vInfo').textContent='';
   if(canF)$('c-verif').textContent=`${O.length} comenzi`+(nO-nF?` · ${nO-nF} de facturat`:'');
   const head=b=>{const A=(b.all||b.os).filter(o=>!isAnul(o)),s2=prog.s[b.k],fd=A.filter(o=>prog.f[o.nr]).length,ln=b.lines.length,pd=b.lines.filter(l=>isP(l.nr,l.sku)).length;
-    const st=!s2?`<span class="chip">În picking · ${pd}/${ln} linii culese</span>`:!canF?`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span>`:fd===A.length?'<span class="chip green">Facturat complet</span>':`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span> <span class="chip">${fd}/${A.length} facturate</span>`;
-    return `<div class="bh vbh"><h2>Calup ${b.idx}</h2><span>comenzile ${b.from}–${b.to} · ${A.length} comenzi</span><span class="grow"></span>${st}</div>`};
+    const st=!s2?`<span class="chip">În picking · ${pd}/${ln} linii culese</span>`:!canF?`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span>`:`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span>${fd===A.length?'':` <span class="chip">${fd}/${A.length} facturate</span>`}`;
+    return `<div class="bh vbh"><h2>Calup ${b.idx}</h2><span>comenzile ${b.from}–${b.to} · ${A.length} comenzi</span><span class="grow"></span>${st}${canF&&s2?vfcBtn(b):''}</div>`};
+  const allSel=b=>b.os.length>0&&b.os.every(o=>vSel.has(o.nr));
   const list=BS.filter(b=>!only||prog.s[b.k]).map(b=>({...b,all:b.os,os:only?b.os.filter(o=>!prog.f[o.nr]&&!isAnul(o)):b.os})).filter(b=>b.os.length);
   if(!list.length){$('vBody').innerHTML=`<div class="empty">${only?'Nu e nimic de facturat acum.':'Nu sunt comenzi în lista asta.'}</div>`;return}
   const fall=b=>{const A=(b.all||b.os).filter(rzOk),full=A.length>0&&A.every(o=>prog.f[o.nr]);return {full,ck:`<input type="checkbox" data-fall="${esc(b.k)}" ${full?'checked':''} ${edF?'':'disabled'}`}};
-  if(isPhone()){$('vBody').innerHTML=list.map(b=>`<div class="batch vb">${head(b)}${canF&&prog.s[b.k]?`<div class="oc-all"><label class="ck">${fall(b).ck}> Toate comenzile din calup facturate</label></div>`:''}<div class="pcards">${b.os.map(o=>ocard(o,canF&&!!prog.s[b.k])).join('')}</div></div>`).join('');return}
-  const COLS=[...(canF?['Facturat']:[]),'Canal','Cod fiscal','Id comandă','Nr. crt','Nume client','Cod produs','Comandat','Cules','Denumire produs','Telefon livrare','Nume companie','Nume delegat'],NC=canF?[4,7,8]:[3,6,7],VX=COLS.length-3;
+  if(isPhone()){$('vBody').innerHTML=list.map(b=>`<div class="batch vb">${head(b)}<div class="oc-all"><label class="ck"><input type="checkbox" data-vsall="${esc(b.k)}" ${allSel(b)?'checked':''}> Selectează tot calupul</label></div><div class="pcards">${b.os.map(o=>ocard(o,canF&&!!prog.s[b.k],true)).join('')}</div></div>`).join('');return}
+  const COLS=['',...(canF?['Facturat']:[]),'Canal','Cod fiscal','Id comandă','Nr. crt','Nume client','Cod produs','Comandat','Cules','Denumire produs','Telefon livrare','Nume companie','Nume delegat'],NC=canF?[5,8,9]:[4,7,8],VX=COLS.length-3;
   $('vBody').innerHTML=list.map(b=>{const sn=!!prog.s[b.k];
-    return `<div class="batch vb">${head(b)}<div class="scroll"><table class="stack"><thead><tr>${COLS.map((h,i)=>`<th class="${NC.includes(i)?'n':''}${i>=VX?' vx':''}${h==='Canal'||h==='Cod fiscal'?' vy':''}">${canF&&i===0&&sn?`<label class="ck" title="Bifează toate comenzile din calup ca facturate">${fall(b).ck} aria-label="Toate comenzile din calup facturate"> Toate</label>`:h}</th>`).join('')}</tr></thead><tbody>${b.os.map(o=>{const LL=allL(o),f=canF&&prog.f[o.nr]&&rzOk(o),n=LL.length,shO=hasShort(o),an=isAnul(o),cl=`${an?' anul':f?' done':shO?' short':''}${yel(o)?' mp':''}`,R=`class="amid" rowspan="${n}"`,rzB=!edF?'':shO?`<button class="ghost sm rzb" data-rz="${o.nr}">${RZ(o)?'Modifică':'Rezolvă'}</button>`:`<button class="ghost sm rzb rzan" data-rz="${o.nr}">${an?'Modifică':'Anulează'}</button>`;
+    return `<div class="batch vb">${head(b)}<div class="scroll"><table class="stack"><thead><tr>${COLS.map((h,i)=>`<th class="${NC.includes(i)?'n':''}${i>=VX?' vx':''}${h==='Canal'||h==='Cod fiscal'?' vy':''}${i===0?' vsel':''}">${i===0?`<input type="checkbox" data-vsall="${esc(b.k)}" ${allSel(b)?'checked':''} title="Selectează toate comenzile din calup" aria-label="Selectează toate comenzile din calup">`:h}</th>`).join('')}</tr></thead><tbody>${b.os.map(o=>{const LL=allL(o),f=canF&&prog.f[o.nr]&&rzOk(o),n=LL.length,shO=hasShort(o),an=isAnul(o),cl=`${an?' anul':f?' done':shO?' short':''}${yel(o)?' mp':''}`,R=`class="amid" rowspan="${n}"`,rzB=!edF?'':shO?`<button class="ghost sm rzb" data-rz="${o.nr}">${RZ(o)?'Modifică':'Rezolvă'}</button>`:`<button class="ghost sm rzb rzan" data-rz="${o.nr}">${an?'Modifică':'Anulează'}</button>`;
       // câte un rând pe produs; datele comenzii o singură dată, centrate pe verticală (ca la Ambalare)
       return LL.map((l,k)=>{const pk=isP(o.nr,l.sku),q=pq(o.nr,l);
-      const fc=!canF||k?'':`<td ${R}>${sn&&rzOk(o)?`<label class="ck" title="${f?esc((f.n||'cineva')+' · '+hhmm(f.t)):'Bifează când e facturată'}"><input type="checkbox" data-k="f" data-key="${o.nr}" ${f?'checked':''} ${edF?'':'disabled'} aria-label="Comanda ${o.nr} facturată"></label>`:sn?'':'<span class="muted" style="font-size:13px;white-space:nowrap">în picking</span>'}${rzB}</td>`;
-      return `<tr data-vnr="${o.nr}" class="${k?'asub':'fo'}${cl}">${fc}${k?'':`<td class="amid vy" rowspan="${n}">${esc(o.canal)}</td><td class="amid vy" rowspan="${n}">${cfCell(o)}</td><td class="amid vid" rowspan="${n}"><div class="vxid vxc">${esc(o.canal)}</div>${esc(o.id)}${awbTag(o)}${o.cf?`<div class="vxid"><span class="vxc">CF </span>${cfCell(o)}</div>`:''}${rzChip(o,1)}</td><td class="nr n amid" rowspan="${n}">${o.nr}</td><td class="amid vcl" rowspan="${n}">${esc(o.client)}${o.tel||o.firma||o.deleg?`<div class="vxtra">${o.tel?`<div>☎ ${esc(o.tel)}</div>`:''}${o.firma?`<div><i>Companie:</i> ${esc(o.firma)}</div>`:''}${o.deleg?`<div><i>Delegat:</i> ${esc(o.deleg)}</div>`:''}</div>`:''}</td>`}<td>${esc(l.sku)}${l.add?' <span class="rza">Adăugat</span>':''}</td><td class="n">${l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`}</td><td class="n">${!pk?'<span class="muted">—</span>':q<l.qty?`<span class="qx qbox" title="Cules ${q} din ${l.qty}">${q}${q===0?' · lipsă':''}</span>`:`<b>${q}</b>`}</td><td class="prod">${esc(l.prod)}</td>${k?'':`<td class="amid vx" rowspan="${n}" style="white-space:nowrap">${esc(o.tel)}</td><td class="amid vx" rowspan="${n}">${esc(o.firma)}</td><td class="amid vx" rowspan="${n}">${esc(o.deleg)}</td>`}</tr>`}).join('')}).join('')}</tbody></table></div><div class="hsb off"><div></div></div></div>`}).join('');hsbSync('vBody');
+      const fc=!canF||k?'':`<td ${R}>${sn&&rzOk(o)&&!an?vfbBtn(o):sn?'':'<span class="muted" style="font-size:13px;white-space:nowrap">în picking</span>'}${rzB}</td>`,sc=k?'':`<td class="amid vsel" rowspan="${n}"><input type="checkbox" data-vsel="${o.nr}" ${vSel.has(o.nr)?'checked':''} aria-label="Selectează comanda ${o.nr}"></td>`;
+      return `<tr data-vnr="${o.nr}" class="${k?'asub':'fo'}${cl}${vSel.has(o.nr)?' vsl':''}">${sc}${fc}${k?'':`<td class="amid vy" rowspan="${n}">${esc(o.canal)}</td><td class="amid vy" rowspan="${n}">${cfCell(o)}</td><td class="amid vid" rowspan="${n}"><div class="vxid vxc">${esc(o.canal)}</div>${esc(o.id)}${awbTag(o)}${o.cf?`<div class="vxid"><span class="vxc">CF </span>${cfCell(o)}</div>`:''}${rzChip(o,1)}</td><td class="nr n amid" rowspan="${n}">${o.nr}</td><td class="amid vcl" rowspan="${n}">${esc(o.client)}${o.tel||o.firma||o.deleg?`<div class="vxtra">${o.tel?`<div>☎ ${esc(o.tel)}</div>`:''}${o.firma?`<div><i>Companie:</i> ${esc(o.firma)}</div>`:''}${o.deleg?`<div><i>Delegat:</i> ${esc(o.deleg)}</div>`:''}</div>`:''}</td>`}<td>${esc(l.sku)}${l.add?' <span class="rza">Adăugat</span>':''}</td><td class="n">${l.qty>=2?`<span class="qb">${l.qty}</span>`:`<b>${l.qty}</b>`}</td><td class="n">${!pk?'<span class="muted">—</span>':q<l.qty?`<span class="qx qbox" title="Cules ${q} din ${l.qty}">${q}${q===0?' · lipsă':''}</span>`:`<b>${q}</b>`}</td><td class="prod">${esc(l.prod)}</td>${k?'':`<td class="amid vx" rowspan="${n}" style="white-space:nowrap">${esc(o.tel)}</td><td class="amid vx" rowspan="${n}">${esc(o.firma)}</td><td class="amid vx" rowspan="${n}">${esc(o.deleg)}</td>`}</tr>`}).join('')}).join('')}</tbody></table></div><div class="hsb off"><div></div></div></div>`}).join('');hsbSync('vBody');
 }
 const bkey=b=>`${b.from}-${b.to}`;
 /* bara de derulare stânga–dreapta lipită jos pe ecran: oglindește .scroll-ul de dinaintea ei */
@@ -3376,6 +3399,50 @@ async function awbPdf(o,el){if(awbDlBusy)return;const a=awbOf(o);if(!a)return;aw
   finally{awbDlBusy=false}}
 document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('a.awbl');if(!l)return;e.stopPropagation();if(l.dataset.direct)return;e.preventDefault();
   const o=orders.find(x=>String(x.nr)===l.dataset.awbnr);if(o)awbPdf(o,l)},true);
+// Lista comenzi: selecție, „Facturat” (a doua apăsare scoate), „Facturat complet” pe calup
+$('vBody').addEventListener('click',e=>{
+  const fb=e.target.closest('button[data-vfb]');if(fb){e.stopPropagation();if(!canEdit('fact')){roMsg();return}const n=fb.dataset.vfb,k='o:'+n;
+    if(!prog.f[n]){vfArm=null;tick('f',n,true);return}if(vfArm!==k){vArm(k);return}vfArm=null;tick('f',n,false);return}
+  const cb=e.target.closest('button[data-vfc]');if(cb){e.stopPropagation();if(!canEdit('fact')){roMsg();return}const key=cb.dataset.vfc,x=sentList().find(y=>y.k===key);if(!x)return;
+    const A=x.os.filter(o=>!isAnul(o)&&rzOk(o)),full=A.length>0&&A.every(o=>prog.f[o.nr]),k='b:'+key,st={n:me(),t:Date.now()},f={};
+    if(!full){vfArm=null;for(const o of A)if(!prog.f[o.nr])f[o.nr]=st;setProg({f});return}
+    if(vfArm!==k){vArm(k);return}vfArm=null;for(const o of x.os)f[o.nr]=null;setProg({f});return}
+  if(e.target.closest('button,a,input,label'))return;
+  const c=e.target.closest('.pcard[data-vselc]');if(c){const n=+c.dataset.vselc;vSel.has(n)?vSel.delete(n):vSel.add(n);renderVerif()}});
+$('vBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-vselc]');if(c&&(e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();const n=+c.dataset.vselc;vSel.has(n)?vSel.delete(n):vSel.add(n);renderVerif();setTimeout(()=>{const z=document.querySelector(`.pcard[data-vselc="${n}"]`);if(z)z.focus()},0)}});
+$('vBody').addEventListener('change',e=>{const s=e.target.closest('input[data-vsel]');if(s){e.stopPropagation();const n=+s.dataset.vsel;s.checked?vSel.add(n):vSel.delete(n);renderVerif();return}
+  const a=e.target.closest('input[data-vsall]');if(a){e.stopPropagation();const box=a.closest('.batch'),N=[...box.querySelectorAll('[data-vsel],[data-vselc]')].map(x=>+(x.dataset.vsel||x.dataset.vselc));
+    for(const n of N)a.checked?vSel.add(n):vSel.delete(n);renderVerif()}},true);
+$('vSelClr').onclick=()=>{vSel.clear();renderVerif()};
+$('vSelXl').onclick=()=>vXl(new Set(vSel));
+$('vSelAwb').onclick=()=>vAwbAll();
+let plP=null;function pdfLib(){if(window.PDFLib)return Promise.resolve(window.PDFLib);if(plP)return plP;
+  plP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+    sc.onload=()=>{if(window.PDFLib)ok(window.PDFLib);else{plP=null;no(new Error('Biblioteca PDF nu s-a încărcat.'))}};sc.onerror=()=>{plP=null;no(new Error('Biblioteca PDF nu s-a încărcat (internet?).'))};document.head.appendChild(sc)});return plP}
+async function awbUrlGet(o){let u=awbUrl(o);if(u)return u;
+  const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000),d=j.data||{},A=Array.isArray(d)?d:(d.data||d.orders||[]),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x);
+  u=r&&r.au||'';if(u)setProg({w:{[o.nr]:{a:String(r.awb||awbOf(o)),u,t:Date.now(),n:me()}}});return u}
+// PDF-ul unui AWB: întâi direct de la easySales; dacă browserul e oprit (CORS), prin intermediarul Apps Script (acțiunea „awbpdf”)
+async function awbBytes(u){if(!AWB_HOST.test(u))throw new Error('linkul AWB nu e de la easySales');
+  try{const r=await fetch(u);if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b.length>4)return b}}catch(e){}
+  const j=await esCall({action:'awbpdf',url:u},45000);if(!j.b64)throw new Error('intermediarul n-a dat PDF-ul');
+  const t=atob(j.b64),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b}
+let vAwbBusy=false;
+async function vAwbAll(){if(vAwbBusy)return;const L=orders.filter(o=>vSel.has(o.nr)).sort((a,b)=>a.nr-b.nr);if(!L.length)return;
+  const m=$('vSelMsg'),say=(t,err)=>{m.textContent=t;m.classList.toggle('err',!!err)};
+  const noA=L.filter(o=>!awbOf(o)),W=L.filter(o=>awbOf(o));if(!W.length){say('Comenzile selectate n-au încă AWB (apasă „Sincronizează AWB”).',true);return}
+  vAwbBusy=true;$('vSelAwb').disabled=true;const res=new Array(W.length),bad=[];let i=0,done=0,lastErr='';
+  try{const PL=pdfLib();PL.catch(()=>{});say(`Aduc AWB-urile… 0/${W.length}`);
+    const worker=async()=>{while(i<W.length){const k=i++,o=W[k];try{const u=await awbUrlGet(o);if(!u)throw new Error('easySales n-are PDF pentru AWB');res[k]=await awbBytes(u)}catch(e){bad.push(o.nr);lastErr=e&&e.message||String(e)}done++;say(`Aduc AWB-urile… ${done}/${W.length}`)}};
+    await Promise.all([worker(),worker(),worker()]);
+    if(!res.some(Boolean))throw new Error(lastErr||'Niciun PDF adus.');
+    say('Pun AWB-urile într-un singur PDF…');const {PDFDocument}=await PL,out=await PDFDocument.create();let nOk=0;
+    for(const [k,b] of res.entries()){if(!b)continue;try{const src=await PDFDocument.load(b,{ignoreEncryption:true}),pg=await out.copyPages(src,src.getPageIndices());pg.forEach(x=>out.addPage(x));nOk++}catch(e){bad.push(W[k].nr);lastErr='PDF stricat'}}
+    if(!nOk)throw new Error(lastErr||'Niciun PDF bun.');
+    await save(`AWB_${curDay}_${nOk}.pdf`,await out.save());
+    say(`✓ ${nOk} ${nOk===1?'AWB':'AWB-uri'} într-un PDF`+(noA.length?` · fără AWB: ${noA.map(o=>o.nr).join(', ')}`:'')+(bad.length?` · nu s-au putut aduce: ${[...new Set(bad)].join(', ')} (${lastErr})`:''),!!(bad.length))}
+  catch(e){let t=e&&e.message||String(e);if(/Acțiune necunoscută/.test(t))t='Intermediarul easySales (Apps Script) trebuie actualizat cu codul nou ca să poată aduce PDF-urile AWB.';say(t,true)}
+  finally{vAwbBusy=false;$('vSelAwb').disabled=false}}
 const awbRes=r=>(r.found?`AWB găsit la ${r.found} ${r.found===1?'comandă':'comenzi'}`:'Niciun AWB nou')+(r.total-r.found?` · ${r.total-r.found} încă fără AWB`:'')+(r.err&&!r.found?' · '+r.err:'');
 function awbSay(id,t,err){const m=$(id);if(m){m.textContent=t||'';m.classList.toggle('err',!!err)}}
 $('awbSync').onclick=async()=>{if(!canEdit('fact')){roMsg();return}if(awbBusy){awbSay('awbMsg','Sincronizarea e deja în curs…');return}
@@ -3653,7 +3720,9 @@ document.addEventListener('click',e=>{
   else if(b.classList.contains('edl')){lfLoad(sku);$('lC').focus();window.scrollTo({top:$('locForm').offsetTop-20})}
   else if(b.classList.contains('dell'))act(()=>delLoc(sku),'Am șters locația adăugată pentru '+sku+(base.has(sku)?' (rămâne cea din fișierul inițial).':'.'));
 });
-$('dlV').onclick=()=>{if(!orders.length)return;const wb=XLSX.utils.book_new();const canF=canSee('fact'),aoa=[['Calup',...VCOLS.slice(0,6),'Comandat','Cules',...VCOLS.slice(7),...(canF?['Facturat']:[])],...verifBatches().flatMap(b=>b.os.flatMap(o=>o.lines.map(l=>[b.idx,o.canal,o.cf,o.id,o.nr,o.client,l.sku,l.qty,isP(o.nr,l.sku)?pq(o.nr,l):'',l.prod,o.tel,o.firma,o.deleg,...(canF?[prog.f[o.nr]?'da':(prog.s[b.k]?'nu':'în picking')]:[])])))];XLSX.utils.book_append_sheet(wb,sheet(aoa,[7,14,14,24,7,28,12,9,7,60,16,26,24,10]),'Lista comenzi');save(`verificare_${stamp()}.xlsx`,xbuf(wb))};
+function vXl(sel){if(!orders.length)return;const BS=sel?batches().map(b=>({...b,k:bkey(b),os:orders.filter(o=>sel.has(o.nr)&&o.nr>=b.from&&o.nr<=b.to&&(o.t||0)===b.t)})).filter(b=>b.os.length):verifBatches();if(!BS.length)return;
+  const wb=XLSX.utils.book_new();const canF=canSee('fact'),aoa=[['Calup',...VCOLS.slice(0,6),'Comandat','Cules',...VCOLS.slice(7),...(canF?['Facturat']:[])],...BS.flatMap(b=>b.os.flatMap(o=>o.lines.map(l=>[b.idx,o.canal,o.cf,o.id,o.nr,o.client,l.sku,l.qty,isP(o.nr,l.sku)?pq(o.nr,l):'',l.prod,o.tel,o.firma,o.deleg,...(canF?[prog.f[o.nr]?'da':(prog.s[b.k]?'nu':'în picking')]:[])])))];XLSX.utils.book_append_sheet(wb,sheet(aoa,[7,14,14,24,7,28,12,9,7,60,16,26,24,10]),'Lista comenzi');save(sel?`comenzi_selectate_${stamp()}.xlsx`:`verificare_${stamp()}.xlsx`,xbuf(wb))}
+$('dlV').onclick=()=>vXl(null);
 $('dlP').onclick=()=>{if(!orders.length)return;const wb=XLSX.utils.book_new();for(const b of batches())XLSX.utils.book_append_sheet(wb,sheet(pickAoa(b),[12,12,10,70,8,9]),`${b.from}-${b.to}`);save(`picking_${stamp()}.xlsx`,xbuf(wb))};
 $('prV').onclick=()=>{if(!orders.length)return;printNow(`verificare_${stamp()}.html`,printDoc('Lista comenzi',`<h2>Lista comenzi · ${vis().length} comenzi · ${esc(meta?.file||'')}</h2>`+tbl(verifAoa(),[3,6],6)))};
 function printBatches(bs){if(!bs.length)return;printNow(`picking_${stamp()}.html`,printDoc('Picking',bs.map(b=>`<div class="pb"><h2>${b.add?'Produse adăugate (call center)':`Calup ${b.idx} · comenzile ${b.from}–${b.to}`} · ${esc(dshort(curDay))}</h2>${tbl(pickAoa(b),[0,2,4,5],2)}</div>`).join('')))}
