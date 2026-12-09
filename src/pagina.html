@@ -291,8 +291,8 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .tptxt{font-size:15px;line-height:1.35;margin:8px 0 0}
 /* „Bucăți multiple”: numărul comenzii mare sus, într-un chenar închis */
 .awbt{font-size:12px;font-weight:600;color:#5b6470;white-space:nowrap;margin-top:2px}.awbt a.awbl{color:inherit;text-decoration:underline;text-decoration-color:rgba(91,100,112,.5);text-underline-offset:2px;cursor:pointer;padding:4px 0}.awbt a.awbl:hover{color:#0a6f80}.pcard>.awbt{font-size:14px;margin-top:2px}
-#awbSync,.awbmsg{display:none}body.testm #awbSync{display:inline-block}body.testm.no-fact #awbSync{display:none}body.testm .awbmsg:not(:empty){display:inline-block;font-size:14px;color:#a9a39a;margin-right:8px}
-body.testm #aAwbMsg:not(:empty){display:block;margin:-4px 0 8px}.awbmsg.err{color:#ff8a80!important}
+#awbSync,.awbmsg{display:none}#awbSync{display:inline-block}body.no-fact #awbSync{display:none}.awbmsg:not(:empty){display:inline-block;font-size:14px;color:#a9a39a;margin-right:8px}
+#aAwbMsg:not(:empty){display:block;margin:-4px 0 8px}.awbmsg.err{color:#ff8a80!important}
 .aqbar{flex-wrap:wrap;gap:10px;align-items:center}.aqw{position:relative;flex:1 1 320px;max-width:560px;display:flex}
 #aQ{width:100%;font-size:16px;padding:10px 40px 10px 14px;border-radius:10px}.aqx{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:#5b6470;font-size:18px;padding:6px 10px;cursor:pointer;min-width:0}
 .aqx.hidden{display:none}.aqn{font-size:14px;color:#a9a39a}.aqn b{color:#ECE6DA}@media(max-width:700px){.aqw{flex-basis:100%;max-width:none}#aQ{font-size:17px}}
@@ -335,8 +335,8 @@ body.testm #aAwbMsg:not(:empty){display:block;margin:-4px 0 8px}.awbmsg.err{colo
 .smnote{margin:12px 4px 0;font-size:13px;line-height:1.4;color:#a9a39a}.smnote b{color:#ECE6DA}
 .smmsg{margin:10px 4px 0;font-size:14px;font-weight:600}.smmsg:empty{display:none}.smmsg.ok{color:#7ee2a8}.smmsg.err{color:#ff8a80}
 .smmav{width:40px;height:40px;border-radius:50%;background:#1A1C21;color:#00D8F2;display:flex;align-items:center;justify-content:center;font:800 16px 'Barlow Condensed',sans-serif;flex:none}
-.ascan{display:none}body.testm #p-amb .ascan{display:block;margin:6px 0 10px;padding:8px 14px;border-radius:10px;background:#24272e;color:#a9a39a;font-size:15px}
-body.testm #p-amb .ascan .araw{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}body.testm #p-amb .ascan.ok{background:#1f5b3a;color:#fff;font-weight:700}body.testm #p-amb .ascan.err{background:#8a1c1c;color:#fff;font-weight:700}
+.ascan{display:none}#p-amb .ascan{display:block;margin:6px 0 10px;padding:8px 14px;border-radius:10px;background:#24272e;color:#a9a39a;font-size:15px}
+#p-amb .ascan .araw{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:2px}#p-amb .ascan.ok{background:#1f5b3a;color:#fff;font-weight:700}#p-amb .ascan.err{background:#8a1c1c;color:#fff;font-weight:700}
 .aid{font-size:18px;font-weight:700;margin:0 0 10px;color:#3a362f}.alns{display:flex;flex-direction:column;gap:8px;margin:6px 0}.aln{display:flex;gap:12px;align-items:baseline;text-align:left;padding:10px 12px;border-radius:10px;background:#fff;border:2px solid #d6cfc2}
 .aln b{font:800 26px/1 "Barlow Condensed",sans-serif;min-width:64px}.aln .as{font-weight:800;font-size:18px}.aln small{display:block;color:#5c574e;font-size:14px;margin-top:2px}.aln.ok{background:#d9ecdf;border-color:#2f8a55}.aln.ok b{color:#1f6b40}
 .ahint{color:#5c574e;font-size:15px;margin:4px 0}.adone{font:800 30px/1.1 "Barlow Condensed",sans-serif;color:#1f6b40;margin:10px 0}
@@ -385,7 +385,7 @@ tr.flash,.pcard.flash{outline:3px solid transparent;outline-offset:-3px;animatio
 #esBody{margin-top:12px}#esBody tr.esr{cursor:pointer}#esBody tr.esraw td{background:#fff;padding:0}#esBody pre{margin:0;padding:12px;max-height:420px;overflow:auto;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}#esBody .esmore{margin:10px 0}
 #testBar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:10px;background:#E5A400;color:#1A1C21;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 4px 18px rgba(0,0,0,.45);font-size:14px;white-space:nowrap;max-width:calc(100vw - 16px)}
 #testBar.hidden{display:none}#testBar b{font-weight:900;letter-spacing:.04em}#testBar button{background:#1A1C21;color:#ECE6DA;border:0;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer}
-body.testm{padding-bottom:76px}#testBar i{font-style:normal}body.dlgopen #testBar{display:none!important}@media(max-width:520px){#testBar{bottom:6px;gap:8px;padding:3px 3px 3px 12px;font-size:13px}#testBar .tbl{display:none}#testBar button{padding:5px 14px}body.testm{padding-bottom:56px}}body.testm .ptitle::after{content:" · TEST";color:#E5A400}@media(max-width:420px){#testBar span{display:none}}
+body.testm{padding-bottom:76px}#testBar i{font-style:normal}body.dlgopen #testBar{display:none!important}@media(max-width:520px){#testBar{bottom:6px;gap:8px;padding:3px 3px 3px 12px;font-size:13px}#testBar .tbl{display:none}#testBar button{padding:5px 14px}body.testm{padding-bottom:56px}}@media(max-width:420px){#testBar span{display:none}}
 .tcard{background:#ECE6DA;color:#1A1C21;border-radius:14px;padding:18px 22px;max-width:900px}.tcard h3{margin:0 0 8px;font:800 22px/1.2 'Barlow Condensed',sans-serif}.tcard p,.tcard li{font-size:16px;line-height:1.5}.tcard ol{margin:6px 0 10px;padding-left:22px}.tcard .tstat{font-weight:700;color:#0a8fa3}.tcard .muted{color:#6b665c;font-size:14px}.tnote{margin:0 0 12px}
 .subtabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 14px;background:#24272e;border:1px solid #33363e;border-radius:12px;flex-wrap:wrap}
 .subtabs button{background:transparent;border:0;color:#ECE6DA;font:600 16px/1.2 inherit;padding:10px 18px;border-radius:9px;cursor:pointer}
@@ -898,7 +898,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 @media(max-height:620px){.ipq{margin:8px 0 4px}.ipq input,.ipq button{height:52px;min-height:52px}.ipq input{font-size:28px}}
 #ipBody .ipacts{margin:0 0 12px}#ipBody .ipacts .bfoot{border-top:0}
 @media(max-width:700px){#ipBody .ipacts .bfoot{gap:8px;padding:10px}#ipBody .ipacts button{flex:1 1 40%;margin:0;padding:9px 6px;font-size:13px}#ipBody .ipacts .grow{display:none}#ipBody .ipacts .bfoot>span:last-child{flex:1 1 100%;font-size:13px}}
-body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
+#p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
 #setD .sdtabs{display:flex;gap:8px;margin:0 0 16px}#setD .sdtabs button{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#ECE6DA;font:700 15px Barlow,sans-serif;cursor:default}#setD .sdtabs button.on{border-color:#00D8F2;color:#00D8F2}
 #setD .escfg{max-width:760px}#setD .escfg h3,#smInt .escfg h3{display:none}#smInt .escfg{padding:14px;border-radius:14px}#smInt .escfg #esUrl,#smInt .escfg #esKey{width:100%;box-sizing:border-box}#smInt .escfg .esrow label{flex:1 1 100%}#smInt .escfg #esSave{width:100%;min-height:46px}
 #esNoCfg{margin-bottom:12px}#esNoCfg a{color:#0a6f80;font-weight:700}
@@ -1028,7 +1028,6 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
   <button role="tab" id="t-ret" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><span class="mtx">Retururi</span><span class="cnt" id="c-ret"></span><span class="mbd" id="b-ret"></span></button>
   <button role="tab" id="t-gest" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg></span><span class="mtx">Gestiune</span><span class="cnt" id="c-gest"></span><span class="mbd" id="b-gest"></span></button>
   <div class="lbl mg">Sistem</div>
-   <button role="tab" id="t-test" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/></svg></span><span class="mtx">Teste</span><span class="cnt" id="c-test">doar administratori</span><span class="mbd" id="b-test"></span></button>
   <button role="tab" id="t-setari" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="mtx">Setări</span><span class="cnt" id="c-setari"></span><span class="mbd" id="b-setari"></span></button>
   <div class="foot" id="sideFoot"></div>
 </aside>
@@ -1157,15 +1156,6 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
   </section>
 
 
-  <section id="p-test" class="hidden">
-    <h2 class="ptitle">Teste</h2>
-    <p class="note tnote">Doar administratorii văd această secțiune. Aici încercăm funcții noi; datele de test sunt separate de cele reale (listele zilei, bifele, facturarea și Dashboard-ul nu sunt atinse).</p>
-    <div class="subtabs" role="tablist" aria-label="Teste">
-      <button role="tab" id="tt-ver" data-tgo="verif" aria-selected="false">Lista comenzi (test)</button>
-      <button role="tab" id="tt-pick" data-tgo="pick" aria-selected="false">Picking (test)</button>
-      <button role="tab" id="tt-amb" data-tgo="amb" aria-selected="false">Ambalare (test)</button>
-    </div>
-  </section>
 
   <section id="p-setari" class="hidden">
     <h2 class="ptitle">Setări</h2>
@@ -1275,9 +1265,9 @@ body.testm #p-amb .ascan.warn{background:#fbecb8;color:#6b4e00;font-weight:700}
           <div class="sdtabs" role="tablist"><button type="button" role="tab" aria-selected="true" class="on">easySales</button></div>
           <div id="sdIntBody">
             <div class="tcard escfg" id="esCfgCard"><h3>easySales API · legătura</h3>
-        <p class="muted">Doar citire: intermediarul din Google Apps Script poate doar să citească comenzi, nu modifică nimic în easySales. Adresa și cheia de test rămân doar pe acest dispozitiv. Merge doar pe GitHub (igl3.github.io).</p>
+        <p class="muted">Doar citire: intermediarul din Google Apps Script poate doar să citească comenzi, nu modifică nimic în easySales. Adresa și cheia de acces rămân doar pe acest dispozitiv. Merge doar pe GitHub (igl3.github.io).</p>
         <div class="esrow"><label>Adresa intermediarului<input id="esUrl" autocomplete="off" spellcheck="false"></label>
-          <label>Cheia de test<input id="esKey" type="password" autocomplete="off" spellcheck="false" placeholder="TEST_KEY din Apps Script"></label>
+          <label>Cheia de acces<input id="esKey" type="password" autocomplete="off" spellcheck="false" placeholder="TEST_KEY din Apps Script"></label>
           <button id="esSave">Salvează și verifică</button></div>
         <div class="msg" id="esCfgMsg"></div>
       </div>
@@ -1493,11 +1483,11 @@ function awbBar(o){const sp=awbSp(o);if(sp)return sp.map(p=>p.b).filter(Boolean)
 // toate codurile după care se recunoaște coletul la scanare: numărul AWB + codul de bare de pe etichetă
 function awbCodes(o){return [awbOf(o),awbBar(o)].join(',').split(/[,\s]+/).filter(Boolean)}
 function awbUrl(o){if(awbSp(o))return '';const w=prog.w&&prog.w[o.nr];return (w&&w.u)||o.awbu||''}
-function awbTag(o){if(!testMode)return '';const sp=awbSp(o);
+function awbTag(o){const sp=awbSp(o);
   if(sp){const old=awbOld(o);return `${old?`<div class="awbt"><span class="awbx" title="AWB anulat la împărțirea comenzii">AWB ${esc(old)} · anulat</span></div>`:''}<span class="spchip">Împărțită · ${sp.length} colete</span>`}
   const a=awbOf(o);return a?`<div class="awbt"><a href="#" class="awbl" data-awbnr="${o.nr}" title="Descarcă AWB-ul (PDF)">AWB ${esc(a)}</a></div>`:''}
 // eticheta coletului lângă produs: „Colet 1/2 · AWB …” (link spre PDF); dn = arată și dacă e ambalat
-function spTag(o,sku,dn){if(!testMode)return '';const sp=awbSp(o);if(!sp)return '';const i=spIdx(o,sku);if(i<0)return '';const p=sp[i],ok=dn&&spDone(o,p);
+function spTag(o,sku,dn){const sp=awbSp(o);if(!sp)return '';const i=spIdx(o,sku);if(i<0)return '';const p=sp[i],ok=dn&&spDone(o,p);
   return `<div class="sptag"><span class="spc${ok?' ok':''}">${ok?'✓ ':''}Colet ${i+1}/${sp.length}</span>${p.a?`<a href="#" class="awbl" data-awbnr="${o.nr}" data-awbk="${i}" title="Descarcă AWB-ul coletului (PDF)">AWB ${esc(p.a)}</a>`:'<span class="muted">fără AWB încă</span>'}</div>`}
 const P0=()=>({v:{},p:{},q:{},s:{},f:{},a:{},x:{},r:{},w:{},k:{}});
 // eanDb = baza de coduri EAN (zi/ean), folosită la scanarea din Picking
@@ -1513,7 +1503,8 @@ let curDay=dkey(new Date()),dayIdx={},localDays={},dayOff=null,calMonth=null;
 /* Mod test (decembrie 2026, la cererea utilizatorului, doar administratori): Lista comenzi / Picking / Ambalare / Dashboard lucrează pe liste separate.
    Ziua din interfață rămâne aceeași; în baza de date documentele zilei au cheia „T<zi>” (m_T…, p_T…_i, câmpul day = „T…”) și calendarul are indexul lui (`index_t`).
    Pornit doar pe dispozitivul curent, până la închiderea tabului (sessionStorage test_mode). */
-let testMode=(()=>{try{return sessionStorage.getItem('test_mode')==='1'}catch(e){return false}})(),idxOff=null,snapDay=null;
+// modul test a fost scos (decembrie 2026, la cererea utilizatorului): funcțiile lui merg pe datele reale; datele de test (T<zi>, index_t) rămân în baza de date, nefolosite
+let testMode=false,idxOff=null,snapDay=null;try{sessionStorage.removeItem('test_mode')}catch(e){}
 const SD=d=>testMode&&d&&d[0]!=='T'?'T'+d:d, IDX=()=>testMode?'index_t':'index';
 // la refresh rămâne deschis calupul din aceeași zi
 try{const v=sessionStorage.getItem('pick_open');if(v){const i=v.indexOf('|');openBDay=v.slice(0,i);openB=v.slice(i+1)}}catch(e){}
@@ -1622,7 +1613,7 @@ function applyDay(m,list){
   if(m?.bsize&&document.activeElement!==$('bsize'))$('bsize').value=m.bsize;
   renderAll();
 }
-function setTestMode(on){on=!!on&&isAdmin;if(on===testMode)return;testMode=on;try{on?sessionStorage.setItem('test_mode','1'):sessionStorage.removeItem('test_mode')}catch(e){}
+function setTestMode(on){on=false;if(on===testMode)return;testMode=on;try{on?sessionStorage.setItem('test_mode','1'):sessionStorage.removeItem('test_mode')}catch(e){}
   document.body.classList.toggle('testm',on);$('testBar').classList.toggle('hidden',!on);
   if(typeof setOpenB==='function')setOpenB(null);
   if(store){saveLocalDay();if(idxOff)idxOff();dayIdx={};idxOff=store.col('zi').doc(IDX()).onSnapshot(s=>{const x=s.exists?(s.data().days||{}):{};dayIdx={};for(const k in x)if(x[k])dayIdx[k]=x[k];renderDay()},()=>{})}
@@ -1826,7 +1817,7 @@ function verifBatches(){const O=vis();return batches().map(b=>({...b,k:bkey(b),o
 let vSel=new Set(),vSelK='',vfArm=null,vfArmT=0;
 function vSelUpd(){const k=(testMode?'T':'')+curDay;if(k!==vSelK){vSel.clear();vSelK=k}
   const have=new Set(orders.map(o=>o.nr));for(const n of [...vSel])if(!have.has(n))vSel.delete(n);
-  const n=vSel.size,b=$('vSelBar');if(!b)return;b.classList.toggle('hidden',!n);$('vSelN').textContent=`${n} ${n===1?'comandă selectată':'comenzi selectate'}`;$('vSelAwb').classList.toggle('hidden',!testMode);if(!n)$('vSelMsg').textContent=''}
+  const n=vSel.size,b=$('vSelBar');if(!b)return;b.classList.toggle('hidden',!n);$('vSelN').textContent=`${n} ${n===1?'comandă selectată':'comenzi selectate'}`;$('vSelAwb').classList.toggle('hidden',false);if(!n)$('vSelMsg').textContent=''}
 function vfbBtn(o){const f=prog.f[o.nr],arm=vfArm==='o:'+o.nr,ed=canEdit('fact');
   return `<button type="button" class="sm vfb${f?' on':' ghost'}${arm?' arm':''}" data-vfb="${o.nr}" ${ed?'':'disabled'} title="${f?esc('Facturată de '+(f.n||'cineva')+' · '+hhmm(f.t)):'Apasă când comanda e facturată'}">${arm?'Apasă din nou ca să scoți':f?'✓ Facturat':'Facturat'}</button>${f?`<small class="vfw">${esc(f.n||'cineva')} · ${hhmm(f.t)}</small>`:''}`}
 function vfcBtn(b){const A=(b.all||b.os).filter(o=>!isAnul(o)&&rzOk(o)),full=A.length>0&&A.every(o=>prog.f[o.nr]),arm=vfArm==='b:'+b.k,ed=canEdit('fact');
@@ -1841,7 +1832,7 @@ function renderVerif(){
   if(canF)$('c-verif').textContent=`${O.length} comenzi`+(nO-nF?` · ${nO-nF} de facturat`:'');
   const head=b=>{const A=(b.all||b.os).filter(o=>!isAnul(o)),s2=prog.s[b.k],fd=A.filter(o=>prog.f[o.nr]).length,ln=b.lines.length,pd=b.lines.filter(l=>isP(l.nr,l.sku)).length;
     const st=!s2?`<span class="chip">În picking · ${pd}/${ln} linii culese</span>`:!canF?`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span>`:`<span class="chip blue">Trimis la facturare · ${hhmm(s2.t)}</span>${fd===A.length?'':` <span class="chip">${fd}/${A.length} facturate</span>`}`;
-    const nA=testMode?A.filter(o=>!awbOf(o)).length:0,aw=testMode&&A.length?(nA?`<span class="chip awbc" title="Comenzi din calup care încă n-au AWB în aplicație">${nA} fără AWB</span>`:'<span class="chip green awbc">✓ toate cu AWB</span>'):'';
+    const nA=A.filter(o=>!awbOf(o)).length,aw=A.length?(nA?`<span class="chip awbc" title="Comenzi din calup care încă n-au AWB în aplicație">${nA} fără AWB</span>`:'<span class="chip green awbc">✓ toate cu AWB</span>'):'';
     return `<div class="bh vbh"><h2>Calup ${b.idx}</h2><span>comenzile ${b.from}–${b.to} · ${A.length} comenzi</span><span class="grow"></span>${aw}${st}${canF&&s2?vfcBtn(b):''}</div>`};
   const allSel=b=>b.os.length>0&&b.os.every(o=>vSel.has(o.nr));
   const list=BS.filter(b=>!only||prog.s[b.k]).map(b=>({...b,all:b.os,os:only?b.os.filter(o=>!prog.f[o.nr]&&!isAnul(o)):b.os})).filter(b=>b.os.length);
@@ -2043,7 +2034,7 @@ function ambList(){const all=vis().filter(isF),hide=$('aHide').checked,q=norm($(
     const P=H.filter(([o,h])=>h.includes(q)||(qd.length>=4&&/\d/.test(qd)&&h.includes(qd)));
     M=(P.length?P:H.filter(([o,h])=>T.every(t=>h.includes(t)||(/\d/.test(t)&&h.includes(t.replace(/[^0-9a-z]/g,'')))))).map(x=>x[0])}
   return {all,q,M,L:M.filter(o=>!hide||!isA(o))}}
-function renderAmb(){$('aAnul').innerHTML=anulBar();if(testMode)setTimeout(()=>{try{awbAuto()}catch(e){}},300);
+function renderAmb(){$('aAnul').innerHTML=anulBar();setTimeout(()=>{try{awbAuto()}catch(e){}},300);
   const {all,q,M,L}=ambList(),na=all.filter(isA).length,hidQ=M.length-L.length;
   $('aQx').classList.toggle('hidden',!$('aQ').value);
   $('aQn').innerHTML=q?`<b>${L.length}</b> ${L.length===1?'comandă găsită':'comenzi găsite'}${hidQ?` · ${hidQ} ${hidQ===1?'ascunsă':'ascunse'} de „Doar ce nu e trimis”`:''}`:'';
@@ -2058,11 +2049,11 @@ function renderAmb(){$('aAnul').innerHTML=anulBar();if(testMode)setTimeout(()=>{
     <div class="pc-row"><span class="pc-nr">${o.nr}</span><span class="pc-sku" style="font-size:16px">${esc(o.id)}</span>${d?'<span class="chip green" style="margin-left:auto">Ambalată</span>':''}</div>
     ${awbTag(o)}<div class="pc-name" style="margin-top:4px">${esc(o.client)}</div>${o.tel?`<div class="pc-tel">☎ ${esc(o.tel)}</div>`:''}
     ${(()=>{const ln=l=>{const q=pq(o.nr,l);return `<div class="pc-line"><span class="pc-q">${q<l.qty?`<span class="qx">${q} <s>${l.qty}</s></span>`:q>=2?`<span class="qb">${q}</span>`:`<b>${q}</b>`}</span><span class="pc-x"> × </span><span class="pc-sku">${esc(l.sku)}</span>${l.add?' <span class="rza">Adăugat</span>':''} <span class="pc-name">${esc(l.prod)}</span></div>`};
-      const sp=testMode&&awbSp(o);if(!sp)return allL(o).map(ln).join('');const LL=allL(o);
+      const sp=awbSp(o);if(!sp)return allL(o).map(ln).join('');const LL=allL(o);
       return sp.map((p,i)=>{const ok=spDone(o,p),key=spKey(o,p);return `<div class="spblk${ok?' ok':''}" data-akp="${esc(key)}" role="button" tabindex="0" aria-pressed="${ok}"><div class="sptag"><span class="spc${ok?' ok':''}">${ok?'✓ ':''}Colet ${i+1}/${sp.length}</span>${p.a?`<a href="#" class="awbl" data-awbnr="${o.nr}" data-awbk="${i}">AWB ${esc(p.a)}</a>`:''}</div>${LL.filter(l=>spIdx(o,l.sku)===i).map(ln).join('')}</div>`}).join('')+LL.filter(l=>spIdx(o,l.sku)<0).map(ln).join('')})()}
     ${sh?`<div class="pc-who" style="color:#c0261c">Atenție: are produse lipsă${RZ(o)?' · '+RZN[RZ(o).k]:''}</div>`:''}${v?`<div class="pc-who">✓ Ambalată de ${esc(v.n||'cineva')} · ${hhmm(v.t)}</div>`:''}</div>`}).join('')}</div>`;return}
   $('aBody').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>${isAdmin?`<label class="ck" title="Bifează toate comenzile din listă"><input type="checkbox" id="aAllCk" ${allOn?'checked':''} aria-label="Toate comenzile trimise"> Toate</label>`:'Trimis'}</th><th class="n">Nr.</th><th>Id comandă</th><th>Nume client</th><th>Produse</th><th>Denumire produse</th></tr></thead><tbody>${L.map(o=>{const cl=`${isA(o)?' done':''}${yel(o)?' mp':''}`,LL=allL(o),n=LL.length; // câte un rând pe produs (cantitate × cod în dreptul denumirii); bifa, Nr., Id și clientul o singură dată, pe mijlocul comenzii
-    const sp=testMode&&awbSp(o);
+    const sp=awbSp(o);
     return LL.map((l,k)=>{const q=pq(o.nr,l),pi=sp?spIdx(o,l.sku):-1,pp=pi>=0?sp[pi]:null;return `<tr class="${k?'asub':'fo'}${cl}${pp&&spDone(o,pp)?' spok':''}">${sp?`<td class="amid">${pp?ck('k',spKey(o,pp),(prog.k||{})[spKey(o,pp)],`Colet ${pi+1}/${sp.length} al comenzii ${o.nr} ambalat`):''}</td>`:''}${k?'':`${sp?'':`<td class="amid" rowspan="${n}">${ck('a',o.nr,prog.a[o.nr],'Comanda '+o.nr+' ambalată și trimisă')}</td>`}<td class="nr n amid" rowspan="${n}">${o.nr}</td><td class="amid" rowspan="${n}" style="white-space:nowrap">${esc(o.id)}${awbTag(o)}${rzChip(o)}</td><td class="amid" rowspan="${n}">${esc(o.client)}${o.tel?`<div class="a-tel">${esc(o.tel)}</div>`:''}</td>`}<td style="white-space:nowrap">${q>=2?`<span class="qb">${q}</span>`:`<b>${q}</b>`} × ${esc(l.sku)}${l.add?' <span class="rza">Adăugat</span>':''}${q<l.qty?` <span class="qx">(din ${l.qty}${q===0?', lipsă':''})</span>`:''}${spTag(o,l.sku,1)}</td><td class="prod">${esc(l.prod)}</td></tr>`}).join('')}).join('')}</tbody></table></div><div class="hsb off"><div></div></div>`;hsbSync('aBody');
 }
 function sentList(){return Object.entries(prog.s).filter(([,v])=>v).map(([k,v])=>{const [from,to]=k.split('-').map(Number);return {k,from,to,...v,os:orders.filter(o=>o.nr>=from&&o.nr<=to)}}).filter(x=>x.os.length).sort((a,b)=>a.from-b.from)}
@@ -2535,7 +2526,7 @@ $('delBox').onclick=e=>{const b=e.target.closest('button[data-del]');if(b)doDel(
 $('replAdd').onclick=async()=>{if(!pending)return;const P=pending;await append(P.list,P.name);replPlace(false);if(P.src==='es'&&P.es)esDone(P.es.n,P.es.fara)};
 $('part').onchange=()=>{renderStats();renderVerif();renderPick();renderAmb()};
 $('replNo').onclick=()=>{const es=pending&&pending.src==='es';pending=null;$('repl').classList.add('hidden');replPlace(false);if(es)say($('esMsg'),'Lista n-a fost creată; comenzile bifate au rămas bifate.','')};
-const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','gest','test','setari']; // „Locații produse” a fost mutat în Gestiune (decembrie 2026)
+const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','gest','setari']; // „Locații produse” a fost mutat în Gestiune (decembrie 2026)
 // cu meniul deschis pe telefon, pagina din spate e blocată (altfel derularea trece în fundal, mai ales pe iPhone)
 /* bara de sus de pe telefon copiază titlul secțiunii deschise (și se actualizează când se schimbă data) */
 function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');const m=$('mTitle');m.classList.remove('two');m.innerHTML=t?t.innerHTML:'';
@@ -2722,7 +2713,7 @@ function applyAccess(list){
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');if(cur&&(!canSee(cur)||(cur==='test'&&!isAdmin)))show('dash');
   try{smRender()}catch(e){} // Setări → Integrări depinde de bifa „int”
 }
-function show(t){dashSub=null;if(t==='test'&&!isAdmin)t='dash'; // Teste: doar administratorii
+function show(t){dashSub=null;if(t==='test')t='verif'; // secțiunea Teste a fost scoasă (decembrie 2026): funcțiile ei sunt acum în Lista comenzi
   if(t==='loc'){t='gest';gestSub('miss')} // vechiul tab Locații → Gestiune → Produse fără locație
   if(t==='dash')setTimeout(renderDash,0);setTimeout(syncVF,0);if(t==='setari'){try{smGo('main')}catch(e){}}if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();if(x==='fbe'&&fOpen)fCloseOrd();show(x);softRefresh();if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80);if(x==='fbe')setTimeout(fFocus,80)};
@@ -3361,7 +3352,7 @@ const esNr=o=>String(o.order_display_id||o.internal_id||o.id||'');
 let esHide=new Set((()=>{try{return JSON.parse(ls.get('es_hide')||'[]')}catch(e){return []}})());
 const esPlat=o=>esRow(o).pl||'(fără platformă)';
 const esCfg=()=>({u:(ls.get('es_proxy')||ES_PROXY).trim(),k:(ls.get('es_key')||'').trim()});
-async function esCall(params,ms){ms=ms||45000;const {u,k}=esCfg();if(!k)throw new Error('Pune întâi cheia de test.');
+async function esCall(params,ms){ms=ms||45000;const {u,k}=esCfg();if(!k)throw new Error('Legătura cu easySales nu e completată pe acest dispozitiv (Setări → Integrări).');
   if(window.claude)throw new Error('În pagina Claude conexiunile către alte site-uri sunt blocate — deschide aplicația de pe GitHub (igl3.github.io).');
   const q=new URLSearchParams({key:k,...params});let r;
   const ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>{if(ac)ac.abort()},ms);let j;
@@ -3402,7 +3393,7 @@ function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();esMakeBtn();es
     if(esCut.length)N.push(`La ${esCut.join(', ')} sunt peste 2.000 de comenzi: alege o perioadă`);if(offSt)N.push(`${offSt} cu alt status ascunse`);if(noAwb)N.push(`${noAwb} fără AWB ascunse`);
     if(esReadSt.size&&newSt.length)N.push(`${newSt.join(', ')}: apasă din nou „Citește comenzile”`);$('esNote').textContent=N.join(' · ')}
   if(!vis.length){b.innerHTML=`<div class="empty">${esQv?'Nicio comandă găsită după căutare.':'Nicio comandă pe filtrele alese.'}</div>`;return}
-  const inL=new Set(testMode?orders.map(o=>String(o.id)):[]);
+  const inL=new Set(orders.map(o=>String(o.id)));
   const lTag=z=>{const n=esNr(z),lo=inL.has(n)&&orders.find(o=>String(o.id)===n);if(lo){const sp=awbSp(lo);return `<span class="inl">în listă${sp?` · nr. ${lo.nr} · împărțită`:''}</span>`}
     const c=esCol(z);if(!c)return '';const sp=awbSp(c.o),i=sp?sp.findIndex(p=>p.id===n):-1;return `<span class="inl col">${i>=0?`colet ${i+1}/${sp.length}`:'colet'} al comenzii ${c.o.nr}</span>`};
   const prod=(o,x)=>{const it=x.pr;if(!it.length)return '—';const open=esExp.has(esId(o))||it.length<=2;
@@ -3411,7 +3402,7 @@ function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();esMakeBtn();es
     const on=esPick.has(esId(o)),lk=esCol(o);
     return `<tr class="esr${on?' essl':''}${lk?' eslk':''}" data-esi="${i}" tabindex="0" title="Apasă ca să vezi datele brute"><td class="essel">${lk?`<input type="checkbox" disabled title="E deja în listă: ${esc('colet al comenzii '+lk.o.nr)} — nu se mai adaugă" aria-label="Colet al comenzii ${lk.o.nr}, deja în listă">`:`<input type="checkbox" data-essel="${esc(esId(o))}" ${on?'checked':''} aria-label="Bifează comanda ${esc(x.nr)}">`}</td><td>${x.pl?`<span class="pl2">${esc(x.pl)}</span>`:'—'}</td><td class="dt2">${esc(esDt(x.dt))}</td><td>${x.st?`<span class="st2${x.st==='Nouă'?' n':''}">${esc(x.st)}</span>`:'—'}</td><td><b>${esc(x.nr)}</b>${lTag(o)}</td><td>${esc(x.cl)}</td><td>${prod(o,x)}</td><td>${x.awb?`<span class="aw2">${esc(x.awb)}</span>`:'<span class="aw2 no">Fără AWB</span>'}</td></tr>`}).join('')}</tbody></table></div></div>${esMore?'<button class="ghost esmore" id="esNext">Mai citește (au rămas comenzi necitite)</button>':''}`}
 // o comandă citită din easySales care e coletul unei comenzi Trendyol deja în listă (același număr Trendyol, alt număr de colet)
-function esCol(z){if(!testMode)return null;const n=esNr(z);if(!/^\d+-\d+$/.test(n)||orders.some(o=>String(o.id)===n))return null;const pre=tyPre(n),o=orders.find(x=>isTy(x)&&tyPre(x.id)===pre);return o?{o}:null}
+function esCol(z){const n=esNr(z);if(!/^\d+-\d+$/.test(n)||orders.some(o=>String(o.id)===n))return null;const pre=tyPre(n),o=orders.find(x=>isTy(x)&&tyPre(x.id)===pre);return o?{o}:null}
 function esMakeBtn(){const n=esOrders.filter(o=>esPick.has(esId(o))).length,bt=$('esMake');bt.disabled=!n;bt.textContent=`✓ Creează lista de comenzi (${n})`}
 // comanda easySales → rândurile exportului Excel (aceleași coloane pe care le citește parse(): ID comandă, Canal, Nume produs, SKU, Cantitate, Nume client, Nume companie, Cod fiscal, Nume livrare, Telefon, EAN)
 function esPickF(o,keys){for(const k of keys){const v=k.split('.').reduce((a,x)=>a&&a[x],o);if(v!=null&&v!==''&&typeof v!=='object')return String(v).trim()}return ''}
@@ -3426,8 +3417,8 @@ async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o))&&!esCol
   if(!canEdit('verif'))return roMsg();
   const rows=esToRows(sel),fara=sel.filter(o=>!(Array.isArray(o.products)&&o.products.length)).length;
   if(rows.length<2){say(m,'Comenzile bifate nu au produse.','err');return}
-  setTestMode(true);say(m,'Pregătesc lista de test…','');
-  // așteaptă lista de test a zilei (Adaugă în continuare / Înlocuiește au nevoie de ea)
+  say(m,'Pregătesc lista…','');
+  // așteaptă lista zilei (Adaugă în continuare / Înlocuiește au nevoie de ea)
   for(let i=0;i<60&&store&&snapDay!==SD(curDay);i++)await new Promise(r=>setTimeout(r,100));
   const t=new Date(),nm=`easySales ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
   say(m,'','');const r=await load(null,rows,nm,'es');
@@ -3435,7 +3426,7 @@ async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o))&&!esCol
   if(r==='done')esDone(sel.length,fara)}
 // după ce lista e creată din Sincronizare comenzi: trece pe „Lista comenzi”
 function esDone(n,fara){vTab='list';ls.set('v_tab','list');$('t-verif').click();vTabSync();esPick.clear();renderEs();
-  say($('esMsg'),`Am trimis ${n} comenzi în Lista comenzi (test)${fara?` (${fara} fără produse, sărite)`:''}. Calupurile de picking se fac singure.`,'ok')}
+  say($('esMsg'),`Am trimis ${n} comenzi în Lista comenzi${fara?` (${fara} fără produse, sărite)`:''}. Calupurile de picking se fac singure.`,'ok')}
 async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>esSel.has(k));esPopClose();
   if(!S.length){say(m,'Alege cel puțin un status.','err');return}esBusy=true;$('esGo').disabled=true;$('esGo').classList.add('spin');
   try{esOrders=[];esOpen=null;esMore=false;esCut=[];const seen=new Set(),cut=[];
@@ -3451,11 +3442,12 @@ async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>e
     esReadSt=new Set(S);esCut=cut;esReadAt=new Date();esExp.clear();say(m,'','');renderEs()}
   catch(e){say(m,e.message||String(e),'err')}finally{esBusy=false;$('esGo').disabled=false;$('esGo').classList.remove('spin')}}
 {const c=esCfg();$('esUrl').value=c.u;$('esKey').value=c.k;renderEsSt();esNoCfgUpd()}
-function esNoCfgUpd(){const n=$('esNoCfg');if(n)n.classList.toggle('hidden',!!esCfg().k)}
+function esNoCfgUpd(){const n=$('esNoCfg');if(!n)return;n.classList.toggle('hidden',!!esCfg().k);let ci=true;try{ci=canInt()}catch(e){}n.querySelector('p').innerHTML=ci?'Legătura cu easySales nu e completată pe acest dispozitiv. Completeaz-o în <a href="#" id="esGoCfg">Setări → Integrări → easySales</a>.':'Legătura cu easySales nu e completată pe acest dispozitiv. Cere unui administrator s-o completeze (Setări → Integrări → easySales).';const g=$('esGoCfg');if(g)g.onclick=esGoCfgClick}
 // cardul de legătură stă în Setări → Integrări → easySales: pe calculator în panoul din dreapta, pe telefon în ecranul „easySales”
 function esCfgPlace(){const c=$('esCfgCard');if(!c)return;const ph=matchMedia('(max-width:700px)').matches,box=$(ph?'smIntBody':'sdIntBody');if(box&&c.parentElement!==box)box.appendChild(c)}
 window.addEventListener('resize',()=>{try{esCfgPlace()}catch(e){}});esCfgPlace();
-$('esGoCfg').onclick=e=>{e.preventDefault();sdSec='int';ls.set('set_sec','int');show('setari');setTimeout(()=>{esCfgPlace();if(matchMedia('(max-width:700px)').matches)smGo('int');else sdRender()},0)};
+function esGoCfgClick(e){e.preventDefault();sdSec='int';ls.set('set_sec','int');show('setari');setTimeout(()=>{esCfgPlace();if(matchMedia('(max-width:700px)').matches)smGo('int');else sdRender()},0)}
+{const g=$('esGoCfg');if(g)g.onclick=esGoCfgClick}
 $('esSave').onclick=async()=>{ls.set('es_proxy',$('esUrl').value.trim()===ES_PROXY?null:$('esUrl').value.trim());ls.set('es_key',$('esKey').value.trim()||null);const m=$('esCfgMsg');
   try{say(m,'Verific legătura…','');await esCall({action:'ping'});say(m,'Legătura merge: intermediarul a acceptat cheia.','ok')}catch(e){say(m,e.message||String(e),'err')}esNoCfgUpd()};
 $('esGo').onclick=()=>esLoad();$('esMake').onclick=()=>esMake();
@@ -3502,7 +3494,7 @@ let aCur=null;const awbCache={};
 /* codul citit poate avea prefixul curierului, ex. „(FAN)5275631297” → se scot parantezele cu conținut și restul semnelor */
 const awbN=v=>String(v||'').toUpperCase().replace(/\([^)]*\)/g,'').replace(/[^0-9A-Z]/g,'');
 const awbHit=(a,c)=>{a=awbN(a);return !!a&&a.length>=6&&(a===c||(c.includes(a)&&c.length-a.length<=8))};
-function ambScanOn(){return testMode&&!$('p-amb').classList.contains('hidden')}
+function ambScanOn(){return !$('p-amb').classList.contains('hidden')}
 function aSay(t,cls,raw){const m=$('aScanMsg');m.className='ascan'+(cls?' '+cls:'');m.textContent=t||'Scanează AWB-ul coletului';
   if(raw){const e=document.createElement('small');e.className='araw';e.textContent='citit de scaner: '+raw;m.appendChild(e)}}
 function aLines(o,pi){const sp=pi!=null&&awbSp(o);if(sp&&sp[pi]){const LL=allL(o);
@@ -3526,7 +3518,7 @@ async function aScanAwb(code){
 function aScanAwb2(o,cn,raw,pi){
   if(!o){aSay(`AWB ${cn} necunoscut — nu e la nicio comandă din listă. Dacă e o comandă nouă, apasă „Sincronizează AWB” în Lista comenzi.`,'err',raw);scBeep(false);return}
   if(o.err){aSay(o.err,'err');scBeep(false);return}
-  if(o.missing){aSay(`AWB-ul e al comenzii ${o.missing}, care nu e în lista de test a zilei.`,'err');scBeep(false);return}
+  if(o.missing){aSay(`AWB-ul e al comenzii ${o.missing}, care nu e în lista zilei.`,'err');scBeep(false);return}
   const r=RZ(o);if(r&&r.k==='anul'){aSay(`Comanda ${o.nr} (${o.id}) e ANULATĂ — nu se ambalează.`,'err');scBeep(false);return}
   if(isA(o)){aSay(`Comanda ${o.nr} (${o.id}) e deja ambalată.`,'err');scBeep(false);return}
   if(!isF(o)){aSay(`Comanda ${o.nr} (${o.id}) nu e încă facturată.`,'err');scBeep(false);return}
@@ -3549,7 +3541,7 @@ async function tySplit(o,x){if(!x)return null;const pre=tyPre(o.id),dt=String(x.
   if(!P.length)return null;
   return P.map(z=>{const r=esRow(z);return {id:esNr(z),a:String(r.awb||''),u:r.au||'',b:r.ab||'',P:(Array.isArray(z.products)?z.products:[]).map(y=>({s:String(y.sku||(y.product_data||{}).sku||''),q:+y.quantity||1}))}})}
 // comenzile Trendyol facturate și neambalate se reverifică (împărțirea se face la facturare)
-const tyCand=o=>testMode&&isTy(o)&&!isAnul(o)&&!isA(o)&&!!prog.f[o.nr]&&!spFull(o);
+const tyCand=o=>isTy(o)&&!isAnul(o)&&!isA(o)&&!!prog.f[o.nr]&&!spFull(o);
 let spNew=[];
 async function awbSync(L,cb){if(awbBusy||!L.length)return null;awbBusy=true;let i=0,done=0,found=0,split=0,err='';const upd={};spNew=[];
   const one=async o=>{const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000);
@@ -3646,13 +3638,13 @@ setInterval(awbAuto,15000);
    cât e deschisă aplicația, toate comenzile fără AWB (și cele încă în picking) sunt cerute la easySales în fundal; fiecare comandă cel mult o dată la 2 minute,
    max. 40 pe tură. După „Facturat” / „Facturat complet” se caută imediat la 30 s, 2 și 5 minute. AWB-urile găsite se salvează în w[nr] pentru toată echipa. */
 const awbBgT={};
-const awbBgOk=()=>testMode&&!!esCfg().k&&canEdit('fact')&&!document.hidden;
+const awbBgOk=()=>!!esCfg().k&&canEdit('fact')&&!document.hidden;
 function awbBgSay(r){if(r&&r.found)awbSay('awbMsg',`AWB adus automat la ${r.found} ${r.found===1?'comandă':'comenzi'}${r.split?` · ${r.split} ${r.split===1?'împărțită':'împărțite'} în colete`:''} · ${hhmm(Date.now())}`)}
 function awbBg(){if(!awbBgOk()||awbBusy||!orders.length)return;const now=Date.now();
   const L=orders.filter(o=>((!awbOf(o)&&!isAnul(o))||tyCand(o))&&!(awbBgT[o.nr]>now-120000)).slice(0,40);if(!L.length)return;L.forEach(o=>awbBgT[o.nr]=now);
   awbSync(L).then(awbBgSay).catch(()=>{})}
 setInterval(awbBg,20000);setTimeout(awbBg,8000);
-function awbSoon(N){if(!testMode)return;const N2=[...new Set(N.map(Number))];
+function awbSoon(N){const N2=[...new Set(N.map(Number))];
   const run=(tries)=>{if(!awbBgOk())return;if(awbBusy){if(tries<12)setTimeout(()=>run(tries+1),10000);return}
     const L=orders.filter(o=>N2.includes(o.nr)&&((!awbOf(o)&&!isAnul(o))||tyCand(o)));if(!L.length)return;const now=Date.now();L.forEach(o=>awbBgT[o.nr]=now);
     awbSync(L).then(awbBgSay).catch(()=>{})};
@@ -3699,12 +3691,11 @@ $('aDlg').addEventListener('click',e=>{const b=e.target.closest('button[data-ad]
 function testSub(k){} // tabul „easySales API” s-a mutat în Lista comenzi (test) → „Sincronizare comenzi”
 /* Lista comenzi în modul test: taburile „Lista comenzi” / „Sincronizare comenzi” (citirea comenzilor din easySales, mutată din Teste) */
 let vTab=ls.get('v_tab')==='sync'?'sync':'list';
-function vTabSync(){const on=testMode&&isAdmin,t=on?vTab:'list';$('vTabs').classList.toggle('hidden',!on);$('p-verif').classList.toggle('vsync',t==='sync');
+function vTabSync(){try{esNoCfgUpd()}catch(e){}const on=isAdmin||canEdit('verif'),t=on?vTab:'list';$('vTabs').classList.toggle('hidden',!on);$('p-verif').classList.toggle('vsync',t==='sync');
   for(const b of document.querySelectorAll('#vTabs [data-vtab]'))b.setAttribute('aria-selected',b.dataset.vtab===t)}
 for(const b of document.querySelectorAll('#vTabs [data-vtab]'))b.onclick=()=>{vTab=b.dataset.vtab;ls.set('v_tab',vTab);vTabSync();if(vTab==='sync'){try{renderEs()}catch(e){}}else renderVerif();try{window.scrollTo(0,0)}catch(e){}};
 vTabSync();
 // Lista comenzi / Picking / Ambalare (test) = aceleași secțiuni, în modul test
-for(const b of document.querySelectorAll('#p-test [data-tgo]'))b.onclick=()=>{setTestMode(true);$('t-'+b.dataset.tgo).click()};
 $('testExit').onclick=()=>setTestMode(false);
 document.body.classList.toggle('testm',testMode);$('testBar').classList.toggle('hidden',!testMode);
 /* cât e deschisă o fereastră peste pagină (comanda de la Ambalare, Bucăți multiple etc.), bara de test se ascunde ca să nu acopere butoanele (Zebra) */
