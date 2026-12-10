@@ -3576,7 +3576,7 @@ async function aScanAwb(code){
   if(sp&&sp.old){aSay(`AWB ${cn} e ANULAT — comanda ${o.nr} a fost împărțită de Trendyol în ${awbSp(o).length} colete. Scanează AWB-urile noi.`,'err',raw);scBeep(false);return}
   try{aScanAwb2(o,cn,raw,sp?sp.pi:null)}catch(e){aSay('Eroare: '+(e&&e.message||e),'err',raw);scBeep(false)}}
 function aScanAwb2(o,cn,raw,pi){
-  if(!o){aSay(`AWB ${cn} necunoscut — nu e la nicio comandă din listă. Dacă e o comandă nouă, apasă „Sincronizează AWB” în Lista comenzi.`,'err',raw);scBeep(false);return}
+  if(!o){aSay(`Cod necunoscut: ${cn} — nu e AWB-ul sau codul de bare al niciunei comenzi din listă. Dacă e o comandă nouă sau o etichetă fără cod în easySales (ex. Pepita), apasă „Sincronizează AWB” în Lista comenzi: aduce AWB-ul și citește codul de bare din PDF.`,'err',raw);scBeep(false);return}
   if(o.err){aSay(o.err,'err');scBeep(false);return}
   if(o.missing){aSay(`AWB-ul e al comenzii ${o.missing}, care nu e în lista zilei.`,'err');scBeep(false);return}
   const r=RZ(o);if(r&&r.k==='anul'){aSay(`Comanda ${o.nr} (${o.id}) e ANULATĂ — nu se ambalează.`,'err');scBeep(false);return}
@@ -3681,6 +3681,34 @@ async function awbBytes(u,src){if(!AWB_HOST.test(u))throw awbHostErr(u,src);
   try{const r=await fetch(u);if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b.length>4)return b}}catch(e){}
   const j=await esCall({action:'awbpdf',url:u},45000);if(!j.b64)throw new Error('intermediarul n-a dat PDF-ul');
   const t=atob(j.b64),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b}
+/* Codul de bare de pe eticheta AWB, când easySales nu-l dă (decembrie 2026, la cererea utilizatorului — comenzile Pepita / Express One prin Sameday-Pactic):
+   PDF-ul AWB-ului se descarcă o dată, se citește textul (pdf.js, încărcat la nevoie) și rândul de cifre de deasupra barelor (16–30 de cifre, ex. „67833 5145730 00001 36 03100”)
+   se salvează ca al doilea cod al AWB-ului (w[nr].b), ca scanarea etichetei să găsească comanda. Doar pe dispozitivul cu legătura easySales și acces `fact`. */
+let pjP=null;const PJ='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+function pdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pjP)return pjP;
+  pjP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=PJ+'pdf.min.js';
+    sc.onload=()=>{const L=window.pdfjsLib;if(L){try{L.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.js'}catch(e){}ok(L)}else{pjP=null;no(new Error('Cititorul PDF nu s-a încărcat.'))}};
+    sc.onerror=()=>{pjP=null;no(new Error('Cititorul PDF nu s-a încărcat (internet?).'))};document.head.appendChild(sc)});return pjP}
+// rândurile de text ale primei pagini, de sus în jos
+async function pdfLines(bytes){const L=await pdfJs();const doc=await L.getDocument({data:bytes}).promise;
+  try{const pg=await doc.getPage(1),tc=await pg.getTextContent(),R=[];
+    for(const it of tc.items){const s=it.str;if(!s||!s.trim())continue;const y=it.transform[5],x=it.transform[4];let r=R.find(z=>Math.abs(z.y-y)<2.5);if(!r){r={y,a:[]};R.push(r)}r.a.push([x,s])}
+    return R.sort((a,b)=>b.y-a.y).map(r=>r.a.sort((p,q)=>p[0]-q[0]).map(z=>z[1]).join(' '))}finally{try{doc.destroy()}catch(e){}}}
+function lblFind(lines,awb){const A=String(awb||'').replace(/\D/g,'');
+  for(const l of lines)for(const m of l.match(/\d[\d ]*\d/g)||[]){const d=m.replace(/\D/g,'');if(d.length>=16&&d.length<=30&&d!==A)return d}return ''}
+const lblT={};
+const lblNeed=o=>!!awbOf(o)&&!awbSp(o)&&!awbBar(o)&&!isAnul(o)&&!(prog.a&&prog.a[o.nr]);
+async function lblRead(o){const u=await awbUrlGet(o);if(!u)throw new Error('fără PDF la AWB');
+  const b=await awbBytes(u,'easySales'),c=lblFind(await pdfLines(b),awbOf(o));if(!c)throw new Error('codul de bare nu e în textul PDF-ului');
+  const w0=(prog.w||{})[o.nr]||{};await setProg({w:{[o.nr]:{...w0,a:String(w0.a||awbOf(o)),u:w0.u||(AWB_HOST.test(u)?u:''),b:c,bs:'pdf',t:Date.now(),n:me()}}});return c}
+let lblBusy=false;
+// L = comenzile de verificat; force = ignoră pauza dintre încercări (butonul „Sincronizează AWB”)
+async function lblRun(L,force){if(lblBusy)return {n:0,err:''};lblBusy=true;let n=0,err='';const now=Date.now();
+  try{for(const o of L){const t=lblT[o.nr]||{k:0,t:0};if(!force&&(t.k>=3||now-t.t<600000))continue;lblT[o.nr]={k:t.k+1,t:now};
+      try{await lblRead(o);n++}catch(e){err=e&&e.message||String(e)}}}finally{lblBusy=false}return {n,err}}
+function lblBg(){if(!awbBgOk()||awbBusy||lblBusy||!orders.length)return;const L=orders.filter(lblNeed).slice(0,5);if(!L.length)return;
+  lblRun(L).then(r=>{if(r.n)awbSay('awbMsg',`Cod de bare citit din PDF-ul AWB la ${r.n} ${r.n===1?'comandă':'comenzi'} · ${hhmm(Date.now())}`)}).catch(()=>{})}
+setInterval(lblBg,25000);setTimeout(lblBg,15000);
 let vAwbBusy=false;
 async function vAwbAll(prt){if(vAwbBusy)return;const L=orders.filter(o=>vSel.has(o.nr)).sort((a,b)=>a.nr-b.nr);if(!L.length)return;
   const m=$('vSelMsg'),say=(t,err)=>{m.textContent=t;m.classList.toggle('err',!!err)};
@@ -3701,9 +3729,13 @@ const awbRes=r=>(r.found?`AWB găsit la ${r.found} ${r.found===1?'comandă':'com
 function awbSay(id,t,err){const m=$(id);if(m){m.textContent=t||'';m.classList.toggle('err',!!err)}}
 $('awbSync').onclick=async()=>{if(!canEdit('fact')){roMsg();return}const b0=$('awbSync');if(b0.disabled)return;
   if(awbBusy){b0.disabled=true;awbSay('awbMsg','Aștept să termine căutarea automată…');for(let i=0;i<90&&awbBusy;i++)await new Promise(r=>setTimeout(r,500));b0.disabled=false;if(awbBusy){awbSay('awbMsg','Sincronizarea e deja în curs…');return}}
-  const L=orders.filter(o=>(!awbOf(o)&&!isAnul(o))||tyCand(o));if(!L.length){awbSay('awbMsg','Toate comenzile din listă au deja AWB.');return}
-  const b=$('awbSync');b.disabled=true;awbSay('awbMsg',`Sincronizez AWB… 0/${L.length}`);
-  try{const r=await awbSync(L,(d,n)=>awbSay('awbMsg',`Sincronizez AWB… ${d}/${n}`));if(r)awbSay('awbMsg',awbRes(r),!r.found&&!!r.err)}
+  const L=orders.filter(o=>(!awbOf(o)&&!isAnul(o))||tyCand(o));
+  const lbl=async(t0,e0)=>{const C=orders.filter(lblNeed);if(!C.length){if(t0)awbSay('awbMsg',t0,e0);else awbSay('awbMsg','Toate comenzile din listă au deja AWB.');return}
+    awbSay('awbMsg',(t0?t0+' · ':'')+`Citesc codul de bare din PDF la ${C.length} ${C.length===1?'comandă':'comenzi'}…`);const q=await lblRun(C,true);
+    awbSay('awbMsg',(t0?t0+' · ':'')+(q.n?`cod de bare citit din PDF la ${q.n} ${q.n===1?'comandă':'comenzi'}`:'')+(C.length-q.n?`${q.n?' · ':''}${C.length-q.n} fără cod de bare citit${q.err?' ('+q.err+')':''}`:''),!q.n&&!!q.err)};
+  const b=$('awbSync');if(!L.length){b.disabled=true;try{await lbl('',false)}finally{b.disabled=false}return}
+  b.disabled=true;awbSay('awbMsg',`Sincronizez AWB… 0/${L.length}`);
+  try{const r=await awbSync(L,(d,n)=>awbSay('awbMsg',`Sincronizez AWB… ${d}/${n}`));if(r)await lbl(awbRes(r),!r.found&&!!r.err)}
   catch(e){awbSay('awbMsg','Eroare: '+(e&&e.message||e),true)}finally{b.disabled=false}};
 function awbAuto(){if(!ambScanOn()||awbBusy)return;const now=Date.now();
   const L=orders.filter(o=>isF(o)&&!isA(o)&&!isAnul(o)&&(!awbOf(o)||tyCand(o))&&!(awbTried[o.nr]>now-180000));if(!L.length)return;L.forEach(o=>awbTried[o.nr]=now);
