@@ -980,6 +980,8 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 
 .atoast{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:95;max-width:min(640px,94vw);padding:10px 16px;border-radius:12px;background:#24272e;color:#ECE6DA;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.45);text-align:center}
 .atoast.ok{background:#1f5b3a;color:#fff}.atoast.err{background:#8a1c1c;color:#fff}.atoast.warn{background:#fbecb8;color:#6b4e00}
+
+#esBody tr.esin td{opacity:.55}#esBody tr.esin td.essel{opacity:1}#esBody .inl.old{background:#5b5a55;color:#ECE6DA}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1094,7 +1096,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
             <div class="espills" id="esPl"></div></div></div>
         <label class="esddb esawb"><input type="checkbox" id="esAwb"> Doar AWB</label>
       </div>
-      <div class="tcard esact"><div class="esas"><span class="esdot" id="esDot"></span><b id="esSum">Nicio comandă citită</b><button type="button" class="essa hidden" id="esSelAll">Selectează toate afișate</button><span class="eshint hidden" id="esHint">Apasă pe un rând ca să vezi datele brute</span></div>
+      <div class="tcard esact"><div class="esas"><span class="esdot" id="esDot"></span><b id="esSum">Nicio comandă citită</b><button type="button" class="essa hidden" id="esSelAll">Selectează toate afișate</button><button type="button" class="essa hidden" id="esSelNew">Selectează doar comenzile noi</button><span class="eshint hidden" id="esHint">Apasă pe un rând ca să vezi datele brute</span></div>
         <div class="esab"><button type="button" class="esclr hidden" id="esClr">Anulează selecția</button><button type="button" id="esMake" disabled>Creează lista de comenzi (0)</button></div>
         <div class="msg" id="esMsg"></div><div class="esnote2" id="esNote"></div></div>
       <div id="esBody"></div>
@@ -3391,29 +3393,47 @@ function renderEs(){const b=$('esBody');if(!b)return;renderEsSt();esMakeBtn();es
   const P=[...cnt.keys()].sort((a,c)=>a.localeCompare(c,'ro'));
   pb.innerHTML=P.map(k=>{const on=!esHide.has(k);return `<button type="button" class="esp${on?' on':''}" data-espl="${esc(k)}" aria-pressed="${on}"><span class="d"></span>${esc(k)} <small>(${cnt.get(k)})</small></button>`}).join('');
   $('esPlN').textContent=P.length?`${P.filter(k=>!esHide.has(k)).length} / ${P.length}`:'—';
-  if(!esOrders.length){b.innerHTML='';$('esSum').textContent=esReadAt?'Nicio comandă găsită pe filtrele alese':'Nicio comandă citită';$('esSelAll').classList.add('hidden');$('esHint').classList.add('hidden');$('esClr').classList.add('hidden');$('esNote').textContent=esCut.length?`La ${esCut.join(', ')} sunt peste 2.000 de comenzi: alege o perioadă.`:'';return}
+  if(!esOrders.length){b.innerHTML='';$('esSum').textContent=esReadAt?'Nicio comandă găsită pe filtrele alese':'Nicio comandă citită';$('esSelAll').classList.add('hidden');$('esSelNew').classList.add('hidden');$('esHint').classList.add('hidden');$('esClr').classList.add('hidden');$('esNote').textContent=esCut.length?`La ${esCut.join(', ')} sunt peste 2.000 de comenzi: alege o perioadă.`:'';return}
   // „Doar cu AWB”: easySales pare să ignore has_awb, așa că verificăm și aici (awb_id sau un AWB la shipments)
   const wantAwb=$('esAwb').checked,noAwb=wantAwb?esOrders.filter(o=>!esRow(o).awb).length:0;
   const offSt=esOrders.filter(o=>{const k=esStOf(o);return k!=null&&!esSel.has(k)}).length,vis=esVis();
-  const selN=esOrders.filter(o=>esPick.has(esId(o))).length,visF=vis.filter(([o])=>!esCol(o)),allOn=visF.length&&visF.every(([o])=>esPick.has(esId(o)));
+  const selN=esOrders.filter(o=>esPick.has(esId(o))).length,visF=vis.filter(([o])=>!esLock(o)),allOn=visF.length&&visF.every(([o])=>esPick.has(esId(o)));
   $('esSum').textContent=`${esOrders.length} ${esOrders.length===1?'comandă citită':'comenzi citite'} · ${vis.length} afișate${selN?` · ${selN} ${selN===1?'selectată':'selectate'}`:''}`;
   const sa=$('esSelAll');sa.classList.toggle('hidden',!vis.length);sa.textContent=allOn?'Deselectează toate afișate':'Selectează toate afișate';
+  {const nN=vis.filter(([o])=>!esInL(o)).length,sn=$('esSelNew');sn.classList.toggle('hidden',!vis.length);sn.disabled=!nN;sn.textContent=`Selectează doar comenzile noi (${nN})`;sn.title=esPrevBusy?'Verific listele din ultimele 7 zile…':'Doar comenzile afișate care nu sunt în lista de azi sau în listele din ultimele 7 zile'}
   $('esHint').classList.toggle('hidden',!vis.length);$('esClr').classList.toggle('hidden',!selN);
   {const newSt=[...esSel].filter(k=>!esReadSt.has(k)).map(k=>ES_ST[k]),N=[];
     if(esCut.length)N.push(`La ${esCut.join(', ')} sunt peste 2.000 de comenzi: alege o perioadă`);if(offSt)N.push(`${offSt} cu alt status ascunse`);if(noAwb)N.push(`${noAwb} fără AWB ascunse`);
     if(esReadSt.size&&newSt.length)N.push(`${newSt.join(', ')}: apasă din nou „Citește comenzile”`);$('esNote').textContent=N.join(' · ')}
   if(!vis.length){b.innerHTML=`<div class="empty">${esQv?'Nicio comandă găsită după căutare.':'Nicio comandă pe filtrele alese.'}</div>`;return}
   const inL=new Set(orders.map(o=>String(o.id)));
-  const lTag=z=>{const n=esNr(z),lo=inL.has(n)&&orders.find(o=>String(o.id)===n);if(lo){const sp=awbSp(lo);return `<span class="inl">în listă${sp?` · nr. ${lo.nr} · împărțită`:''}</span>`}
+  const lTag=z=>{const n=esNr(z),lo=inL.has(n)&&orders.find(o=>String(o.id)===n);if(lo){const sp=awbSp(lo);return `<span class="inl">în listă · nr. ${lo.nr}${sp?' · împărțită':''}</span>`}
+    const pv=esPrevOf(z);if(pv)return `<span class="inl old">în lista din ${ddmm(pv.d)} · nr. ${esc(pv.nr)}</span>`;
     const c=esCol(z);if(!c)return '';const sp=awbSp(c.o),i=sp?sp.findIndex(p=>p.id===n):-1;return `<span class="inl col">${i>=0?`colet ${i+1}/${sp.length}`:'colet'} al comenzii ${c.o.nr}</span>`};
   const prod=(o,x)=>{const it=x.pr;if(!it.length)return '—';const open=esExp.has(esId(o))||it.length<=2;
     return (open?it:it.slice(0,1)).map(t=>`<span class="esc">${esc(t)}</span>`).join('')+(it.length>2?`<button type="button" class="esx" data-esexp="${esc(esId(o))}">${open?'Restrânge ▴':`+${it.length-1} produse ▾`}</button>`:'')};
   b.innerHTML=`<div class="batch"><div class="scroll"><table class="stack"><thead><tr><th class="essel"><input type="checkbox" id="esAll" title="Bifează toate comenzile afișate" ${allOn?'checked':''}></th><th>Platformă</th><th>Data</th><th>Status</th><th>Nr. comandă</th><th>Client</th><th>Produse (SKU)</th><th>AWB</th></tr></thead><tbody>${vis.map(([o,i])=>{const x=esRow(o);
-    const on=esPick.has(esId(o)),lk=esCol(o);
-    return `<tr class="esr${on?' essl':''}${lk?' eslk':''}" data-esi="${i}" tabindex="0" title="Apasă ca să vezi datele brute"><td class="essel">${lk?`<input type="checkbox" disabled title="E deja în listă: ${esc('colet al comenzii '+lk.o.nr)} — nu se mai adaugă" aria-label="Colet al comenzii ${lk.o.nr}, deja în listă">`:`<input type="checkbox" data-essel="${esc(esId(o))}" ${on?'checked':''} aria-label="Bifează comanda ${esc(x.nr)}">`}</td><td>${x.pl?`<span class="pl2">${esc(x.pl)}</span>`:'—'}</td><td class="dt2">${esc(esDt(x.dt))}</td><td>${x.st?`<span class="st2${x.st==='Nouă'?' n':''}">${esc(x.st)}</span>`:'—'}</td><td><b>${esc(x.nr)}</b>${lTag(o)}</td><td>${esc(x.cl)}</td><td>${prod(o,x)}</td><td>${x.awb?`<span class="aw2">${esc(x.awb)}</span>`:'<span class="aw2 no">Fără AWB</span>'}</td></tr>`}).join('')}</tbody></table></div></div>${esMore?'<button class="ghost esmore" id="esNext">Mai citește (au rămas comenzi necitite)</button>':''}`}
+    const on=esPick.has(esId(o)),lk=esCol(o),pv=!lk&&esPrevOf(o),inl=esInL(o);
+    return `<tr class="esr${on?' essl':''}${lk||pv?' eslk':''}${inl?' esin':''}" data-esi="${i}" tabindex="0" title="Apasă ca să vezi datele brute"><td class="essel">${pv?`<input type="checkbox" disabled title="E deja în lista din ${ddmm(pv.d)} (nr. ${esc(pv.nr)}) — nu se mai adaugă" aria-label="Deja în lista din ${ddmm(pv.d)}">`:lk?`<input type="checkbox" disabled title="E deja în listă: ${esc('colet al comenzii '+lk.o.nr)} — nu se mai adaugă" aria-label="Colet al comenzii ${lk.o.nr}, deja în listă">`:`<input type="checkbox" data-essel="${esc(esId(o))}" ${on?'checked':''} aria-label="Bifează comanda ${esc(x.nr)}">`}</td><td>${x.pl?`<span class="pl2">${esc(x.pl)}</span>`:'—'}</td><td class="dt2">${esc(esDt(x.dt))}</td><td>${x.st?`<span class="st2${x.st==='Nouă'?' n':''}">${esc(x.st)}</span>`:'—'}</td><td><b>${esc(x.nr)}</b>${lTag(o)}</td><td>${esc(x.cl)}</td><td>${prod(o,x)}</td><td>${x.awb?`<span class="aw2">${esc(x.awb)}</span>`:'<span class="aw2 no">Fără AWB</span>'}</td></tr>`}).join('')}</tbody></table></div></div>${esMore?'<button class="ghost esmore" id="esNext">Mai citește (au rămas comenzi necitite)</button>':''}`}
 // o comandă citită din easySales care e coletul unei comenzi Trendyol deja în listă (același număr Trendyol, alt număr de colet)
+/* comenzile deja în listele din ultimele 7 zile (decembrie 2026, la cererea utilizatorului): nu mai intră încă o dată într-o listă nouă */
+let esPrev=new Map(),esPrevAt=0,esPrevDay='',esPrevBusy=false;
+function snapOnce(q,ms){return new Promise((res,rej)=>{let off=null,done=false;const T=setTimeout(()=>{if(!done){done=true;try{off&&off()}catch(e){}rej(new Error('timeout'))}},ms||8000);
+  off=q.onSnapshot(s=>{if(done)return;done=true;clearTimeout(T);res(s);setTimeout(()=>{try{off&&off()}catch(e){}},0)},e=>{if(!done){done=true;clearTimeout(T);rej(e)}})})}
+async function esPrevLoad(force){if(esPrevBusy)return;if(!force&&esPrevDay===curDay&&Date.now()-esPrevAt<60000)return;esPrevBusy=true;
+  try{const c=pdate(curDay),M=new Map(),days=Object.keys(dayIdx).filter(k=>k!==curDay&&dayIdx[k]&&Math.abs((pdate(k)-c)/864e5)<=7).sort().reverse();
+    for(const d of days){let L=[];
+      if(!store){const x=localDays[d];L=x?x.orders||[]:[]}
+      else{const sn=await snapOnce(store.col('zi').where('day','==',d));const docs=new Map(sn.docs.map(x=>[x.id,x.data()]));const m=docs.get('m_'+d);
+        if(m)for(let i=0;i<m.parts;i++){const pp=docs.get(`p_${d}_${i}`);if(pp&&pp.listId===m.listId)L.push(...(pp.orders||[]))}}
+      for(const o of L)if(o&&o.id!=null&&!M.has(String(o.id)))M.set(String(o.id),{d,nr:o.nr})}
+    esPrev=M;esPrevAt=Date.now();esPrevDay=curDay}catch(e){}finally{esPrevBusy=false}renderEs()}
+const ddmm=d=>{const [y,m,dd]=String(d).split('-');return `${dd}.${m}`};
+function esPrevOf(z){const n=esNr(z);if(orders.some(o=>String(o.id)===n))return null;return esPrev.get(n)||null}
+const esLock=z=>!!(esCol(z)||esPrevOf(z));
+const esInL=z=>orders.some(o=>String(o.id)===esNr(z))||esLock(z);
 function esCol(z){const n=esNr(z);if(!/^\d+-\d+$/.test(n)||orders.some(o=>String(o.id)===n))return null;const pre=tyPre(n),o=orders.find(x=>isTy(x)&&tyPre(x.id)===pre);return o?{o}:null}
-function esMakeBtn(){const n=esOrders.filter(o=>esPick.has(esId(o))).length,bt=$('esMake');bt.disabled=!n;bt.textContent=`✓ Creează lista de comenzi (${n})`}
+function esMakeBtn(){const n=esOrders.filter(o=>esPick.has(esId(o))&&!esLock(o)).length,bt=$('esMake');bt.disabled=!n;bt.textContent=`✓ Creează lista de comenzi (${n})`}
 // comanda easySales → rândurile exportului Excel (aceleași coloane pe care le citește parse(): ID comandă, Canal, Nume produs, SKU, Cantitate, Nume client, Nume companie, Cod fiscal, Nume livrare, Telefon, EAN)
 function esPickF(o,keys){for(const k of keys){const v=k.split('.').reduce((a,x)=>a&&a[x],o);if(v!=null&&v!==''&&typeof v!=='object')return String(v).trim()}return ''}
 function esToRows(list){const R=[['ID comandă','Canal','Nume','SKU','Cantitate','Nume','Nume companie','Cod fiscal','Nume','Telefon','EAN','AWB','AWB PDF','AWB COD']];
@@ -3423,7 +3443,7 @@ function esToRows(list){const R=[['ID comandă','Canal','Nume','SKU','Cantitate'
     for(const x of (Array.isArray(o.products)?o.products:[])){const pd=x.product_data||{};
       R.push([esNr(o),esPlat(o),x.name||pd.name||'',x.sku||pd.sku||'',String(x.quantity||1),client,firma,cf,deleg,tel,String(pd.ean||x.ean||''),esRow(o).awb||'',esRow(o).au||'',esRow(o).ab||''])}}
   return R}
-async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o))&&!esCol(o));if(!sel.length)return;const m=$('esMsg');
+async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o))&&!esLock(o));if(!sel.length)return;const m=$('esMsg');
   if(!canEdit('verif'))return roMsg();
   const rows=esToRows(sel),fara=sel.filter(o=>!(Array.isArray(o.products)&&o.products.length)).length;
   if(rows.length<2){say(m,'Comenzile bifate nu au produse.','err');return}
@@ -3437,7 +3457,7 @@ async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o))&&!esCol
 // după ce lista e creată din Sincronizare comenzi: trece pe „Lista comenzi”
 function esDone(n,fara){vTab='list';ls.set('v_tab','list');$('t-verif').click();vTabSync();esPick.clear();renderEs();
   say($('esMsg'),`Am trimis ${n} comenzi în Lista comenzi${fara?` (${fara} fără produse, sărite)`:''}. Calupurile de picking se fac singure.`,'ok')}
-async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>esSel.has(k));esPopClose();
+async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>esSel.has(k));esPopClose();esPrevLoad(true);
   if(!S.length){say(m,'Alege cel puțin un status.','err');return}esBusy=true;$('esGo').disabled=true;$('esGo').classList.add('spin');
   try{esOrders=[];esOpen=null;esMore=false;esCut=[];const seen=new Set(),cut=[];
     const f={action:'orders',per_page:'100'},from=$('esFrom').value,to=$('esTo').value,nr=$('esNr').value.trim();
@@ -3479,7 +3499,8 @@ $('esDtClr').onclick=()=>{for(const id of ['esFrom','esFromT','esTo','esToT','es
 // căutarea filtrează pe loc comenzile citite
 $('esQ').addEventListener('input',()=>{esQv=$('esQ').value;renderEs()});
 $('esQ').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('esQ').value='';esQv='';renderEs()}else if(e.key==='Enter'){e.preventDefault();$('esQ').blur()}});
-$('esSelAll').onclick=()=>{const V=esVis().filter(([o])=>!esCol(o)).map(([o])=>esId(o)),all=V.length&&V.every(k=>esPick.has(k));V.forEach(k=>all?esPick.delete(k):esPick.add(k));renderEs()};
+$('esSelNew').onclick=()=>{for(const [o] of esVis()){const k=esId(o);if(esInL(o))esPick.delete(k);else esPick.add(k)}renderEs()};
+$('esSelAll').onclick=()=>{const V=esVis().filter(([o])=>!esLock(o)).map(([o])=>esId(o)),all=V.length&&V.every(k=>esPick.has(k));V.forEach(k=>all?esPick.delete(k):esPick.add(k));renderEs()};
 $('esClr').onclick=()=>{esPick.clear();renderEs()};
 // datele brute ale comenzii, într-o fereastră
 function esRawOpen(o){const x=esRow(o);$('esRawBox').innerHTML=`<div class="esrh"><div><h3 id="esRawT">Comanda ${esc(x.nr)}</h3><small>${esc([x.pl,esDt(x.dt),x.cl].filter(Boolean).join(' · '))} · datele brute primite de la easySales</small></div><button type="button" class="esrx" id="esRawX" aria-label="Închide">✕</button></div><pre></pre>`;
