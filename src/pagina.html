@@ -1121,7 +1121,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
       <span id="awbMsg" class="awbmsg"></span><button class="ghost" id="awbSync" title="Aduce din easySales AWB-urile comenzilor din listă care nu au încă AWB">Sincronizează AWB</button>
       <button class="ghost dl" id="dlV">Descarcă Excel</button>
       <button class="ghost dl" id="prV">Printează</button></div>
-    <div class="vselbar hidden" id="vSelBar"><b id="vSelN"></b><button class="ghost dl" id="vSelXl">Descarcă Excel</button><button class="ghost dl" id="vSelAwb">Descarcă AWB-urile (PDF)</button><span id="vSelMsg" class="vselmsg"></span><span class="grow"></span><button class="ghost" id="vSelClr">Golește selecția</button></div>
+    <div class="vselbar hidden" id="vSelBar"><b id="vSelN"></b><button class="ghost dl" id="vSelXl">Descarcă Excel</button><button class="ghost dl" id="vSelAwb">Descarcă AWB-urile (PDF)</button><button class="ghost dl" id="vSelAwbP">Printează AWB-urile</button><span id="vSelMsg" class="vselmsg"></span><span class="grow"></span><button class="ghost" id="vSelClr">Golește selecția</button></div>
     <div id="vBody"></div>
   </section>
 
@@ -1829,7 +1829,7 @@ function verifBatches(){const O=vis();return batches().map(b=>({...b,k:bkey(b),o
 let vSel=new Set(),vSelK='',vfArm=null,vfArmT=0;
 function vSelUpd(){const k=(testMode?'T':'')+curDay;if(k!==vSelK){vSel.clear();vSelK=k}
   const have=new Set(orders.map(o=>o.nr));for(const n of [...vSel])if(!have.has(n))vSel.delete(n);
-  const n=vSel.size,b=$('vSelBar');if(!b)return;b.classList.toggle('hidden',!n);$('vSelN').textContent=`${n} ${n===1?'comandă selectată':'comenzi selectate'}`;$('vSelAwb').classList.toggle('hidden',false);if(!n)$('vSelMsg').textContent=''}
+  const n=vSel.size,b=$('vSelBar');if(!b)return;b.classList.toggle('hidden',!n);$('vSelN').textContent=`${n} ${n===1?'comandă selectată':'comenzi selectate'}`;$('vSelAwbP').classList.toggle('hidden',false);$('vSelAwb').classList.toggle('hidden',false);if(!n)$('vSelMsg').textContent=''}
 function vfbBtn(o){const f=prog.f[o.nr],arm=vfArm==='o:'+o.nr,ed=canEdit('fact');
   return `<button type="button" class="sm vfb${f?' on':' ghost'}${arm?' arm':''}" data-vfb="${o.nr}" ${ed?'':'disabled'} title="${f?esc('Facturată de '+(f.n||'cineva')+' · '+hhmm(f.t)):'Apasă când comanda e facturată'}">${arm?'Apasă din nou ca să scoți':f?'✓ Facturat':'Facturat'}</button>${f?`<small class="vfw">${esc(f.n||'cineva')} · ${hhmm(f.t)}</small>`:''}`}
 function vfcBtn(b){const A=(b.all||b.os).filter(o=>!isAnul(o)&&rzOk(o)),full=A.length>0&&A.every(o=>prog.f[o.nr]),arm=vfArm==='b:'+b.k,ed=canEdit('fact');
@@ -3639,7 +3639,19 @@ $('vBody').addEventListener('change',e=>{const s=e.target.closest('input[data-vs
     for(const n of N)a.checked?vSel.add(n):vSel.delete(n);renderVerif()}},true);
 $('vSelClr').onclick=()=>{vSel.clear();renderVerif()};
 $('vSelXl').onclick=()=>vXl(new Set(vSel));
-$('vSelAwb').onclick=()=>vAwbAll();
+$('vSelAwb').onclick=()=>vAwbAll();$('vSelAwbP').onclick=()=>vAwbAll(true);
+/* Printează AWB-urile (decembrie 2026, la cererea utilizatorului): același PDF ca la descărcare, trimis direct la printare (iframe ascuns cu PDF-ul);
+   pe telefon/Zebra PDF-ul se deschide în tab nou (Chrome de pe telefon nu printează PDF din iframe); în pagina Claude se descarcă. */
+function pdfPrint(name,bytes){
+  if(window.claude){save(name,bytes);return 'save'}
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));setTimeout(()=>URL.revokeObjectURL(url),10*60000);
+  const mob=matchMedia('(pointer:coarse)').matches&&matchMedia('(max-width:860px)').matches;
+  if(mob){const w=window.open(url,'_blank');if(w)return 'tab';save(name,bytes);return 'save'}
+  document.querySelectorAll('iframe.prtpdf').forEach(f=>f.remove());
+  const f=document.createElement('iframe');f.className='prtpdf';f.setAttribute('aria-hidden','true');
+  f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+  f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){if(!window.open(url,'_blank'))save(name,bytes)}},300);
+  f.src=url;document.body.appendChild(f);return 'print'}
 let plP=null;function pdfLib(){if(window.PDFLib)return Promise.resolve(window.PDFLib);if(plP)return plP;
   plP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
     sc.onload=()=>{if(window.PDFLib)ok(window.PDFLib);else{plP=null;no(new Error('Biblioteca PDF nu s-a încărcat.'))}};sc.onerror=()=>{plP=null;no(new Error('Biblioteca PDF nu s-a încărcat (internet?).'))};document.head.appendChild(sc)});return plP}
@@ -3652,10 +3664,10 @@ async function awbBytes(u){if(!AWB_HOST.test(u))throw new Error('linkul AWB nu e
   const j=await esCall({action:'awbpdf',url:u},45000);if(!j.b64)throw new Error('intermediarul n-a dat PDF-ul');
   const t=atob(j.b64),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b}
 let vAwbBusy=false;
-async function vAwbAll(){if(vAwbBusy)return;const L=orders.filter(o=>vSel.has(o.nr)).sort((a,b)=>a.nr-b.nr);if(!L.length)return;
+async function vAwbAll(prt){if(vAwbBusy)return;const L=orders.filter(o=>vSel.has(o.nr)).sort((a,b)=>a.nr-b.nr);if(!L.length)return;
   const m=$('vSelMsg'),say=(t,err)=>{m.textContent=t;m.classList.toggle('err',!!err)};
   const noA=L.filter(o=>!awbOf(o)),W=L.filter(o=>awbOf(o)).flatMap(o=>{const sp=awbSp(o);return sp?sp.filter(p=>p.a).map(p=>({...o,_sp:p})):[o]});if(!W.length){say('Comenzile selectate n-au încă AWB (apasă „Sincronizează AWB”).',true);return}
-  vAwbBusy=true;$('vSelAwb').disabled=true;const res=new Array(W.length),bad=[];let i=0,done=0,lastErr='';
+  vAwbBusy=true;$('vSelAwb').disabled=true;$('vSelAwbP').disabled=true;const res=new Array(W.length),bad=[];let i=0,done=0,lastErr='';
   try{const PL=pdfLib();PL.catch(()=>{});say(`Aduc AWB-urile… 0/${W.length}`);
     const worker=async()=>{while(i<W.length){const k=i++,o=W[k];try{const u=o._sp?await spUrl(o._sp):await awbUrlGet(o);if(!u)throw new Error('easySales n-are PDF pentru AWB');res[k]=await awbBytes(u)}catch(e){bad.push(o.nr);lastErr=e&&e.message||String(e)}done++;say(`Aduc AWB-urile… ${done}/${W.length}`)}};
     await Promise.all([worker(),worker(),worker()]);
@@ -3663,10 +3675,10 @@ async function vAwbAll(){if(vAwbBusy)return;const L=orders.filter(o=>vSel.has(o.
     say('Pun AWB-urile într-un singur PDF…');const {PDFDocument}=await PL,out=await PDFDocument.create();let nOk=0;
     for(const [k,b] of res.entries()){if(!b)continue;try{const src=await PDFDocument.load(b,{ignoreEncryption:true}),pg=await out.copyPages(src,src.getPageIndices());pg.forEach(x=>out.addPage(x));nOk++}catch(e){bad.push(W[k].nr);lastErr='PDF stricat'}}
     if(!nOk)throw new Error(lastErr||'Niciun PDF bun.');
-    await save(`AWB_${curDay}_${nOk}.pdf`,await out.save());
-    say(`✓ ${nOk} ${nOk===1?'AWB':'AWB-uri'} într-un PDF`+(noA.length?` · fără AWB: ${noA.map(o=>o.nr).join(', ')}`:'')+(bad.length?` · nu s-au putut aduce: ${[...new Set(bad)].join(', ')} (${lastErr})`:''),!!(bad.length))}
+    const fn=`AWB_${curDay}_${nOk}.pdf`,by=await out.save();let how='save';if(prt)how=pdfPrint(fn,by);else await save(fn,by);
+    say(`✓ ${nOk} ${nOk===1?'AWB':'AWB-uri'} ${how==='print'?'trimise la printare':how==='tab'?'deschise într-un tab nou — printează de acolo':prt?'într-un PDF descărcat (printarea nu merge aici)':'într-un PDF'}`+(noA.length?` · fără AWB: ${noA.map(o=>o.nr).join(', ')}`:'')+(bad.length?` · nu s-au putut aduce: ${[...new Set(bad)].join(', ')} (${lastErr})`:''),!!(bad.length))}
   catch(e){let t=e&&e.message||String(e);if(/Acțiune necunoscută/.test(t))t='Intermediarul easySales (Apps Script) trebuie actualizat cu codul nou ca să poată aduce PDF-urile AWB.';say(t,true)}
-  finally{vAwbBusy=false;$('vSelAwb').disabled=false}}
+  finally{vAwbBusy=false;$('vSelAwb').disabled=false;$('vSelAwbP').disabled=false}}
 const awbRes=r=>(r.found?`AWB găsit la ${r.found} ${r.found===1?'comandă':'comenzi'}`+(r.split?` (${r.split} ${r.split===1?'împărțită':'împărțite'} în colete)`:''):'Niciun AWB nou')+(r.total-r.found?` · ${r.total-r.found} încă fără AWB`:'')+(r.err&&!r.found?' · '+r.err:'');
 function awbSay(id,t,err){const m=$(id);if(m){m.textContent=t||'';m.classList.toggle('err',!!err)}}
 $('awbSync').onclick=async()=>{if(!canEdit('fact')){roMsg();return}const b0=$('awbSync');if(b0.disabled)return;
