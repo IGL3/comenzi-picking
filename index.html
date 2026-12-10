@@ -3384,7 +3384,7 @@ async function esCall(params,ms){ms=ms||45000;const {u,k}=esCfg();if(!k)throw ne
   if(!j.ok)throw new Error(j.error||('easySales a răspuns cu codul '+j.status+(j.data&&j.data.message?': '+j.data.message:'')));return j}
 const esTxt=v=>v==null?'':typeof v==='object'?(v.name||v.title||v.display_name||v.code||v.id||''):String(v);
 function esRow(o){const P=Array.isArray(o.products)?o.products:[],S=Array.isArray(o.shipments)?o.shipments:[],I=Array.isArray(o.invoices)?o.invoices:[];
-  const awb=esAwbTxt(o.awb_id)||esAwbTxt((S.find(x=>x&&x.awb_id)||{}).awb_id),au=(S.find(x=>x&&x.awb_url)||{}).awb_url||'',ab=[o.awb_barcode,...S.map(x=>x&&x.awb_barcode)].flatMap(v=>Array.isArray(v)?v:[v]).filter(v=>v!=null&&v!=='').map(String).filter((v,i,A)=>A.indexOf(v)===i).join(', '),inv=I.length?I.map(x=>[x.series,x.number].filter(Boolean).join(' ')).filter(Boolean).join(', '):[o.invoice_series,o.invoice_nr].filter(Boolean).join(' ');
+  const awb=esAwbTxt(o.awb_id)||esAwbTxt((S.find(x=>x&&x.awb_id)||{}).awb_id),au=(S.find(x=>x&&x.awb_url)||{}).awb_url||(typeof o.awb_url==='string'?o.awb_url:'')||'',ab=[o.awb_barcode,...S.map(x=>x&&x.awb_barcode)].flatMap(v=>Array.isArray(v)?v:[v]).filter(v=>v!=null&&v!=='').map(String).filter((v,i,A)=>A.indexOf(v)===i).join(', '),inv=I.length?I.map(x=>[x.series,x.number].filter(Boolean).join(' ')).filter(Boolean).join(', '):[o.invoice_series,o.invoice_nr].filter(Boolean).join(' ');
   const c=o.customer||{};return {id:o.id,nr:o.order_display_id||o.internal_id||o.id,pl:esTxt(o.marketplace)||esTxt(o.website),dt:String(o.order_date||o.created_at||'').replace('T',' ').slice(0,16),
     st:esStOf(o)!=null?ES_ST[esStOf(o)]:esTxt(o.status),cl:esTxt(c.name)||[c.first_name,c.last_name].filter(Boolean).join(' '),pr:P.map(x=>`${x.quantity||1} × ${x.sku||(x.product_data||{}).sku||'?'}`),awb,au,ab,inv}}
 function esAwbTxt(v){return Array.isArray(v)?v.filter(Boolean).map(String).join(', '):(v==null?'':String(v))}
@@ -3620,14 +3620,18 @@ function spToast(N){const t=$('spToast');if(!t||!N.length)return;t.textContent=N
 /* Clic pe „AWB …” (Lista comenzi, Ambalare) → eticheta AWB în PDF, din linkul dat de easySales (shipments[].awb_url).
    Fără link salvat: se cere comanda la easySales. Doar linkuri de pe serverele easySales. Dacă descărcarea directă e blocată, PDF-ul se deschide în tab nou. */
 const AWB_HOST=/^https:\/\/([a-z0-9-]+\.)*(digitaloceanspaces\.com|easy-sales\.com)\//i;let awbDlBusy=false;
+// linkul AWB refuzat: arată domeniul și de unde a fost luat (decembrie 2026, la cererea utilizatorului — comenzile Pepita)
+const awbHost=u=>{try{return new URL(u).host||String(u).slice(0,40)}catch(e){return String(u).slice(0,40)}};
+function awbHostErr(u,src){return new Error(`Linkul PDF al AWB-ului e pe „${awbHost(u)}”, nu pe serverele easySales${src?` (luat din ${src})`:''}.`)}
+function awbUrlSrc(o){const w=prog.w&&prog.w[o.nr];if(w&&w.u)return [w.u,'sincronizarea AWB'];if(o.awbu)return [o.awbu,'lista de comenzi'];return ['','']}
 async function spUrl(p){if(p.u)return p.u;const A=esList(await esCall({action:'orders',order_display_id:String(p.id),per_page:'10'},30000)),x=A.find(z=>esNr(z)===String(p.id));return x?esRow(x).au||'':''}
 async function awbPdf(o,el,pk){if(awbDlBusy)return;const sp=awbSp(o),pp=sp&&pk!=null&&pk!==''?sp[+pk]:null;const a=pp?pp.a:awbOf(o);if(!a)return;awbDlBusy=true;const old=el.textContent,set=t=>{el.textContent=t};
-  try{let u=pp?'':awbUrl(o);if(pp){set('AWB '+a+' · caut PDF-ul…');u=await spUrl(pp)}
+  try{let [u,src]=pp||awbSp(o)?['','']:awbUrlSrc(o);if(pp){set('AWB '+a+' · caut PDF-ul…');u=await spUrl(pp);src='coletul din easySales'}
     else if(!u){set('AWB '+a+' · caut PDF-ul…');const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000);
-      const d=j.data||{},A=Array.isArray(d)?d:(d.data||d.orders||[]),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x);u=r&&r.au||'';
-      if(u)setProg({w:{[o.nr]:{a:String(r.awb||a),u,b:r.ab||awbBar(o),t:Date.now(),n:me()}}})}
-    if(!u)throw new Error('easySales nu are PDF pentru acest AWB.');
-    if(!AWB_HOST.test(u))throw new Error('Linkul AWB nu e de la easySales.');
+      const d=j.data||{},A=Array.isArray(d)?d:(d.data||d.orders||[]),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x);u=r&&r.au||'';src='easySales';
+      if(u&&AWB_HOST.test(u))setProg({w:{[o.nr]:{a:String(r.awb||a),u,b:r.ab||awbBar(o),t:Date.now(),n:me()}}})}
+    if(!u)throw new Error('easySales nu are încă PDF pentru acest AWB.');
+    if(!AWB_HOST.test(u))throw awbHostErr(u,src);
     set('AWB '+a+' · se descarcă…');const nm='AWB_'+String(a).replace(/[^\w-]+/g,'_')+'.pdf';
     let ok=false;try{const r=await fetch(u);if(r.ok){await save(nm,new Uint8Array(await r.arrayBuffer()));ok=true}}catch(e){}
     if(!ok){const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(e){}}
@@ -3671,9 +3675,9 @@ let plP=null;function pdfLib(){if(window.PDFLib)return Promise.resolve(window.PD
     sc.onload=()=>{if(window.PDFLib)ok(window.PDFLib);else{plP=null;no(new Error('Biblioteca PDF nu s-a încărcat.'))}};sc.onerror=()=>{plP=null;no(new Error('Biblioteca PDF nu s-a încărcat (internet?).'))};document.head.appendChild(sc)});return plP}
 async function awbUrlGet(o){let u=awbUrl(o);if(u)return u;
   const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000),d=j.data||{},A=Array.isArray(d)?d:(d.data||d.orders||[]),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x);
-  u=r&&r.au||'';if(u)setProg({w:{[o.nr]:{a:String(r.awb||awbOf(o)),u,b:r.ab||awbBar(o),t:Date.now(),n:me()}}});return u}
+  u=r&&r.au||'';if(u&&AWB_HOST.test(u))setProg({w:{[o.nr]:{a:String(r.awb||awbOf(o)),u,b:r.ab||awbBar(o),t:Date.now(),n:me()}}});return u}
 // PDF-ul unui AWB: întâi direct de la easySales; dacă browserul e oprit (CORS), prin intermediarul Apps Script (acțiunea „awbpdf”)
-async function awbBytes(u){if(!AWB_HOST.test(u))throw new Error('linkul AWB nu e de la easySales');
+async function awbBytes(u,src){if(!AWB_HOST.test(u))throw awbHostErr(u,src);
   try{const r=await fetch(u);if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b.length>4)return b}}catch(e){}
   const j=await esCall({action:'awbpdf',url:u},45000);if(!j.b64)throw new Error('intermediarul n-a dat PDF-ul');
   const t=atob(j.b64),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b}
@@ -3683,7 +3687,7 @@ async function vAwbAll(prt){if(vAwbBusy)return;const L=orders.filter(o=>vSel.has
   const noA=L.filter(o=>!awbOf(o)),W=L.filter(o=>awbOf(o)).flatMap(o=>{const sp=awbSp(o);return sp?sp.filter(p=>p.a).map(p=>({...o,_sp:p})):[o]});if(!W.length){say('Comenzile selectate n-au încă AWB (apasă „Sincronizează AWB”).',true);return}
   vAwbBusy=true;$('vSelAwb').disabled=true;$('vSelAwbP').disabled=true;const res=new Array(W.length),bad=[];let i=0,done=0,lastErr='';
   try{const PL=pdfLib();PL.catch(()=>{});say(`Aduc AWB-urile… 0/${W.length}`);
-    const worker=async()=>{while(i<W.length){const k=i++,o=W[k];try{const u=o._sp?await spUrl(o._sp):await awbUrlGet(o);if(!u)throw new Error('easySales n-are PDF pentru AWB');res[k]=await awbBytes(u)}catch(e){bad.push(o.nr);lastErr=e&&e.message||String(e)}done++;say(`Aduc AWB-urile… ${done}/${W.length}`)}};
+    const worker=async()=>{while(i<W.length){const k=i++,o=W[k];try{const [u0,s0]=o._sp?['','']:awbUrlSrc(o),u=o._sp?await spUrl(o._sp):(u0||await awbUrlGet(o)),src=o._sp?'coletul din easySales':(u0?s0:'easySales');if(!u)throw new Error(`comanda ${o.nr} nu are încă PDF la AWB în easySales`);res[k]=await awbBytes(u,src)}catch(e){bad.push(o.nr);lastErr=e&&e.message||String(e)}done++;say(`Aduc AWB-urile… ${done}/${W.length}`)}};
     await Promise.all([worker(),worker(),worker()]);
     if(!res.some(Boolean))throw new Error(lastErr||'Niciun PDF adus.');
     say('Pun AWB-urile într-un singur PDF…');const {PDFDocument}=await PL,out=await PDFDocument.create();let nOk=0;
