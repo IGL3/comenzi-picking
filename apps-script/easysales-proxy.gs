@@ -79,12 +79,12 @@ function doGet(e) {
   }
 }
 
-/** PDF-ul unui AWB (doar citire): linkul `awb_url` dat de easySales, numai de pe serverele easySales; întors ca base64,
+/** PDF-ul unui AWB (doar citire): linkul `awb_url` dat de easySales, numai de pe serverele easySales (și secure.bocp.eu, de unde vin AWB-urile comenzilor Pepita); întors ca base64,
  *  ca aplicația să poată pune mai multe AWB-uri într-un singur PDF (browserul nu le poate lua direct din cauza CORS). */
-var AWB_HOST = /^https:\/\/([a-z0-9-]+\.)*(digitaloceanspaces\.com|easy-sales\.com)\//i;
+var AWB_HOST = /^https:\/\/([a-z0-9-]+\.)*(digitaloceanspaces\.com|easy-sales\.com|bocp\.eu)\//i;
 function awbPdf_(url) {
   url = String(url || '');
-  if (!AWB_HOST.test(url) || url.length > 500) return { ok: false, error: 'Link AWB nepermis (doar de pe serverele easySales).' };
+  if (!AWB_HOST.test(url) || url.length > 500) return { ok: false, error: 'Link AWB nepermis (doar de pe serverele easySales sau bocp.eu).' };
   try {
     var r = UrlFetchApp.fetch(url, { method: 'get', muteHttpExceptions: true, followRedirects: true });
     var code = r.getResponseCode();

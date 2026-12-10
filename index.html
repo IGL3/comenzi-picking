@@ -3619,7 +3619,7 @@ function spToast(N){const t=$('spToast');if(!t||!N.length)return;t.textContent=N
   t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),9000)}
 /* Clic pe „AWB …” (Lista comenzi, Ambalare) → eticheta AWB în PDF, din linkul dat de easySales (shipments[].awb_url).
    Fără link salvat: se cere comanda la easySales. Doar linkuri de pe serverele easySales. Dacă descărcarea directă e blocată, PDF-ul se deschide în tab nou. */
-const AWB_HOST=/^https:\/\/([a-z0-9-]+\.)*(digitaloceanspaces\.com|easy-sales\.com)\//i;let awbDlBusy=false;
+const AWB_HOST=/^https:\/\/([a-z0-9-]+\.)*(digitaloceanspaces\.com|easy-sales\.com|bocp\.eu)\//i;let awbDlBusy=false;
 // linkul AWB refuzat: arată domeniul și de unde a fost luat (decembrie 2026, la cererea utilizatorului — comenzile Pepita)
 const awbHost=u=>{try{return new URL(u).host||String(u).slice(0,40)}catch(e){return String(u).slice(0,40)}};
 function awbHostErr(u,src){return new Error(`Linkul PDF al AWB-ului e pe „${awbHost(u)}”, nu pe serverele easySales${src?` (luat din ${src})`:''}.`)}
