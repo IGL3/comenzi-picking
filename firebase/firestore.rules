@@ -82,6 +82,18 @@ service cloud.firestore {
       allow write: if poate('loc') || poate('prod');
     }
 
+    // Jurnalul de activitate (Setări → Activitate): fiecare cont scrie doar în documentul lui pe zi (<zi>_<email cu „,”>)
+    // și doar adaugă rânduri noi (nu poate schimba sau șterge ce a scris); îl citesc și îl curăță (după 90 de zile) doar administratorii.
+    match /firma/quasar/jurnal/{doc} {
+      allow read, delete: if admin();
+      allow create: if membru() && request.resource.data.u == mail()
+        && doc == request.resource.data.d + '_' + mail().replace('\\.', ',');
+      allow update: if membru() && resource.data.u == mail() && request.resource.data.u == mail()
+        && request.resource.data.d == resource.data.d
+        && request.resource.data.diff(resource.data).changedKeys().hasOnly(['n'])
+        && request.resource.data.diff(resource.data).removedKeys().size() == 0;
+    }
+
     // Datele vechi (cu cod de echipă), de dinainte de logare: doar administratorii, pentru mutare.
     match /teams/{cod}/{col}/{doc} {
       allow read: if admin();
