@@ -982,7 +982,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 .atoast.ok{background:#1f5b3a;color:#fff}.atoast.err{background:#8a1c1c;color:#fff}.atoast.warn{background:#fbecb8;color:#6b4e00}
 
 #esBody tr.esin td{opacity:.55}#esBody tr.esin td.essel{opacity:1}#esBody .inl.old{background:#5b5a55;color:#ECE6DA}
-.rtbox .rtp{margin:6px 0 10px;font-size:15px;line-height:1.4;color:#3d3a35}.rtbox .rtlist{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.rtbox .rtrow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:2px solid #cfc8ba;background:#fff;cursor:pointer;font-weight:600}.rtbox .rtrow input{width:20px;height:20px;margin-top:2px;flex:none}.rtbox .rtrow small{display:block;font-size:13px;color:#5f5b54;font-weight:500;margin-top:2px}.rtbox .rtrow.dis{opacity:.6;cursor:default}.rtbox .rtok{color:#1f7a3a}.rtbox .rtmsg{margin:10px 0 0;font-weight:700;font-size:14px}.rtbox .rtmsg.ok{color:#1f7a3a}.rtbox .rtmsg.err,.rtbox .err{color:#c0261c}.rtbox .rtbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.rtbox .rtp{margin:6px 0 10px;font-size:15px;line-height:1.4;color:#3d3a35}.rtbox .rtlist{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.rtbox .rtrow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:2px solid #cfc8ba;background:#fff;cursor:pointer;font-weight:600}.rtbox .rtrow input{width:20px;height:20px;margin-top:2px;flex:none}.rtbox .rtrow small{display:block;font-size:13px;color:#5f5b54;font-weight:500;margin-top:2px}.rtbox .rtrow.dis{opacity:.6;cursor:default}.rtbox .rtok{color:#1f7a3a}.rtbox .rtmsg{margin:10px 0 0;font-weight:700;font-size:14px}.rtbox .rtmsg.ok{color:#1f7a3a}.rtbox .rtmsg.err,.rtbox .err{color:#c0261c}.rtbox .rtsum{margin:4px 0 10px;font-size:16px}.rtbox h4{margin:14px 0 6px;font-family:"Barlow Condensed",sans-serif;font-size:20px}.rtbox .rtrl{cursor:default;justify-content:space-between;align-items:center;padding:8px 12px}.rtbox .rtrl.miss{border-color:#e0a39d;background:#fbeceb}.rtbox .rtno{color:#c0261c}.rtbox .rtrl>b{flex:none;font-size:13px}.rtbox .rtlist{max-height:min(46vh,420px)}.rtbox .rtbtns{flex-wrap:wrap;display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1109,7 +1109,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
     <button class="ghost sm" id="dToday">Azi</button>
     <button class="ghost sm" id="dCal" aria-expanded="false">Calendar</button>
     <span class="grow"></span>
-    <button class="ghost sm hidden" id="dRec">Recuperează listele din test</button>
+    <button class="ghost sm hidden" id="dRec">Verifică istoricul</button>
     <button class="ghost sm" id="dDel">Șterge liste</button>
   </div>
   <div class="cal hidden" id="cal"></div>
@@ -2554,22 +2554,39 @@ $('dDel').onclick=()=>{if(!canEdit('verif'))return roMsg();openDel()};
    lipsesc ca listă nouă (tranșă cu `rt` = listId-ul de test), renumerotate după ultima, iar bifele lor sunt copiate cu numerele noi.
    Datele de test nu se șterg (rămân ca backup). */
 let rtRows=[],rtBusy=false;
-async function rtParts(zi,m,day){const out=[];for(let i=0;i<(m.parts||0);i++){const p=await zi.doc(`p_${day}_${i}`).get();if(p.exists){const x=p.data();if(x.listId===m.listId)out.push(...(x.orders||[]))}}return out.sort((a,b)=>a.nr-b.nr)}
-async function rtLoad(){const zi=store.col('zi'),ix=await zi.doc('index_t').get(),days=Object.keys((ix.exists&&ix.data().days)||{}).filter(d=>ix.data().days[d]).sort().reverse(),R=[];
-  for(const d of days){const tm=await zi.doc('m_T'+d).get();if(!tm.exists)continue;const T=tm.data(),to=await rtParts(zi,T,'T'+d);if(!to.length)continue;
-    const rm=await zi.doc('m_'+d).get(),M=rm.exists?rm.data():null,ro=M?await rtParts(zi,M,d):[];
+/* Verifică istoricul (decembrie 2026, la cererea utilizatorului): caută direct în baza de date toate listele salvate (documentele m_<zi> și m_T<zi>,
+   după câmpul `parts`), nu doar pe cele din calendar; arată fiecare listă normală (zi, comenzi, cine/când, dacă e în calendar) și
+   „Pune înapoi în calendar” pentru cele care lipsesc din `index`; listele din modul test se recuperează ca înainte (`rtOne`). Doar citire până la apăsarea unui buton. */
+let rtReal=[],rtErr='';
+async function rtQuery(q){if(typeof q.get==='function'){try{return await q.get(store.kind==='fb'?{source:'server'}:undefined)}catch(e){if(store.kind==='fb')throw e}}return await snapOnce(q,30000)}
+async function rtLoad(){const zi=store.col('zi'),s=await rtQuery(zi.where('parts','>=',1)),docs=(s.docs||[]).map(x=>({id:x.id,m:x.data()}));
+  const ix=await zi.doc('index').get(),IX=(ix.exists&&ix.data().days)||{};
+  rtReal=docs.filter(x=>/^m_\d{4}-\d\d-\d\d$/.test(x.id)).map(x=>({d:x.id.slice(2),m:x.m,cal:!!IX[x.id.slice(2)]})).sort((a,b)=>b.d.localeCompare(a.d));
+  const R=[];
+  for(const x of docs.filter(x=>/^m_T\d{4}-\d\d-\d\d$/.test(x.id)).sort((a,b)=>b.id.localeCompare(a.id))){const d=x.id.slice(3),T=x.m,to=await rtParts(zi,T,'T'+d);if(!to.length)continue;
+    const re=rtReal.find(r=>r.d===d),M=re?re.m:null,ro=M?await rtParts(zi,M,d):[];
     const done=!!M&&(M.listId===T.listId||(M.tranches||[]).some(t=>t.rt===T.listId)),ids=new Set(ro.map(o=>o.id)),nou=to.filter(o=>!ids.has(o.id));
     R.push({d,T,to,M,ro,nou,done})}
   return R}
+const rtWhen=m=>{const t=m&&m.at;if(!t)return '';const D=new Date(t);return `${String(D.getDate()).padStart(2,'0')}.${String(D.getMonth()+1).padStart(2,'0')} ${String(D.getHours()).padStart(2,'0')}:${String(D.getMinutes()).padStart(2,'0')}`};
 function rtRender(msg,cls){const b=$('rtBox');
+  const miss=rtReal.filter(r=>!r.cal),first=rtReal.length?rtReal[rtReal.length-1].d:'';
+  const rr=r=>`<div class="rtrow rtrl${r.cal?'':' miss'}"><span><b>${dshort(r.d)}</b> · ${r.m.n||0} comenzi${(r.m.tranches||[]).length>1?` · ${(r.m.tranches||[]).length} liste`:''}<small>creată${r.m.by?' de '+esc(r.m.by):''}${rtWhen(r.m)?' · '+rtWhen(r.m):''}${r.m.file?' · '+esc(String(r.m.file).slice(0,60)):''}</small></span><b class="${r.cal?'rtok':'rtno'}">${r.cal?'✓ în calendar':'lipsește din calendar'}</b></div>`;
   const row=r=>{const dis=r.done||(r.M&&!r.nou.length);const st=r.done?'<b class="rtok">✓ deja recuperată</b>':!r.M?`ziua nu are listă: se pune lista de test (${r.to.length} comenzi, cu bifele ei)`:r.nou.length?`ziua are deja o listă (${r.ro.length} comenzi): se adaugă ca listă nouă ${r.nou.length} comenzi${r.to.length-r.nou.length?`; ${r.to.length-r.nou.length} sunt deja în lista zilei și se sar`:''}`:`toate cele ${r.to.length} comenzi sunt deja în lista zilei`;
     return `<label class="rtrow${dis?' dis':''}"><input type="checkbox" data-rt="${r.d}"${dis?' disabled':' checked'}><span><b>${dshort(r.d)}</b> · listă de test cu ${r.to.length} comenzi<small>${st}</small></span></label>`};
-  b.innerHTML=`<h3>Recuperează listele din test</h3><p class="rtp">Listele făcute în modul test (până la 9–10.12.2026) au rămas salvate. Bifează zilele și apasă „Recuperează”: apar în calendar ca listele obișnuite, cu culesul, facturarea, ambalarea și AWB-urile lor. Copiile de test rămân neatinse.</p>`+
-    (rtRows.length?`<div class="rtlist">${rtRows.map(row).join('')}</div>`:'<p class="rtp"><b>Nu am găsit liste de test.</b></p>')+
-    `<div class="rtmsg ${cls||''}" id="rtMsg">${msg||''}</div><div class="rtbtns"><button class="ghost" id="rtClose">Închide</button>${rtRows.some(r=>!r.done&&(!r.M||r.nou.length))?`<button class="primary" id="rtGo">Recuperează</button>`:''}</div>`;
-  $('rtClose').onclick=()=>$('rtDlg').classList.add('hidden');const g=$('rtGo');if(g)g.onclick=rtGo}
-async function rtOpen(){if(!isAdmin||!store)return;$('rtDlg').classList.remove('hidden');$('rtBox').innerHTML='<h3>Recuperează listele din test</h3><p class="rtp">Caut listele din test…</p>';
-  try{rtRows=await rtLoad();rtRender()}catch(e){$('rtBox').innerHTML=`<h3>Recuperează listele din test</h3><p class="rtp err">Nu am putut citi listele de test: ${esc(e.message||e.code||String(e))}</p><div class="rtbtns"><button class="ghost" onclick="$('rtDlg').classList.add('hidden')">Închide</button></div>`}}
+  b.innerHTML=`<h3>Verifică istoricul</h3><p class="rtp">Am căutat direct în baza de date toate listele salvate, nu doar pe cele din calendar.</p>`+
+    `<p class="rtsum"><b>${rtReal.length}</b> ${rtReal.length===1?'listă normală':'liste normale'}${first?`, cea mai veche din <b>${dshort(first)}</b>`:''}${miss.length?` · <b class="rtno">${miss.length} lipsesc din calendar</b>`:' · toate sunt în calendar'}</p>`+
+    (rtReal.length?`<div class="rtlist">${rtReal.map(rr).join('')}</div>`:'<p class="rtp"><b>Nu există nicio listă normală în baza de date.</b></p>')+
+    (rtRows.length?`<h4>Liste din modul test</h4><div class="rtlist">${rtRows.map(row).join('')}</div>`:'')+
+    `<div class="rtmsg ${cls||''}" id="rtMsg">${msg||''}</div><div class="rtbtns"><button class="ghost" id="rtClose">Închide</button>${miss.length?`<button class="primary" id="rtCal">Pune înapoi în calendar (${miss.length})</button>`:''}${rtRows.some(r=>!r.done&&(!r.M||r.nou.length))?`<button class="primary" id="rtGo">Recuperează listele din test bifate</button>`:''}</div>`;
+  $('rtClose').onclick=()=>$('rtDlg').classList.add('hidden');const g=$('rtGo');if(g)g.onclick=rtGo;const c=$('rtCal');if(c)c.onclick=rtCal}
+async function rtCal(){if(rtBusy)return;rtBusy=true;const miss=rtReal.filter(r=>!r.cal);
+  try{const days={};for(const r of miss)days[r.d]={n:r.m.n||0,tr:(r.m.tranches||[]).length};await merge(store.col('zi').doc('index'),{days});
+    rtRows=await rtLoad();rtRender(`✓ ${miss.length} ${miss.length===1?'zi pusă':'zile puse'} înapoi în calendar. Le găsești din Dashboard → Calendar.`,'ok')}
+  catch(e){rtRender('Eroare: '+(e.message||e.code||e),'err')}finally{rtBusy=false}}
+async function rtOpen(){if(!isAdmin||!store)return;$('rtDlg').classList.remove('hidden');$('rtBox').innerHTML='<h3>Verifică istoricul</h3><p class="rtp">Caut toate listele în baza de date…</p>';
+  try{rtRows=await rtLoad();rtRender()}catch(e){$('rtBox').innerHTML=`<h3>Verifică istoricul</h3><p class="rtp err">Nu am putut citi listele din baza de date: ${esc(e.message||e.code||String(e))}</p><div class="rtbtns"><button class="ghost" onclick="$('rtDlg').classList.add('hidden')">Închide</button></div>`}}
+async function rtParts(zi,m,day){const out=[];for(let i=0;i<(m.parts||0);i++){const p=await zi.doc(`p_${day}_${i}`).get();if(p.exists){const x=p.data();if(x.listId===m.listId)out.push(...(x.orders||[]))}}return out.sort((a,b)=>a.nr-b.nr)}
 // bifele comenzilor adăugate, cu numerele noi (map: nr vechi → nr nou); calupurile trimise rămân trimise dacă toate comenzile lor erau în calupuri trimise
 function rtBife(tb,map,nou,bs){const upd={},mv=(g,k,v)=>{(upd[g]=upd[g]||{})[k]=v};
   for(const g of ['v','f','a','r','w'])for(const k in (tb[g]||{}))if(tb[g][k]&&map.has(String(k)))mv(g,String(map.get(String(k))),tb[g][k]);
