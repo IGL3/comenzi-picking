@@ -59,6 +59,8 @@ service cloud.firestore {
       allow write: if doc.matches('ret_[0-9]+') && poate('ret');
       allow write: if doc.matches('fbe_.+') && (poate('fbe') || poate('fbec'));
       allow write: if doc.matches('ip_.+') && poate('invp');
+      // arhiva listelor șterse/înlocuite (arh_<id>, arh_<id>_p<i>, arh_<id>_b): o creează cine poate șterge liste; doar administratorii o modifică
+      allow create: if doc.matches('arh_.+') && poate('verif');
       // scrise automat de aplicație pentru oricine: produse fără locație, numele din Echipă,
       // „Comenzi pe calup” și formatul vechi de listă (meta, p0, p1…)
       allow write: if (doc in ['faraloc', 'nume', 'meta'] || doc.matches('p[0-9]+')) && membru();

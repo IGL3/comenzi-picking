@@ -982,6 +982,8 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 .atoast.ok{background:#1f5b3a;color:#fff}.atoast.err{background:#8a1c1c;color:#fff}.atoast.warn{background:#fbecb8;color:#6b4e00}
 
 #esBody tr.esin td{opacity:.55}#esBody tr.esin td.essel{opacity:1}#esBody .inl.old{background:#5b5a55;color:#ECE6DA}
+.rtbox{overflow:auto}.rtbox>*{flex:none}.rtbox .rtrow>span,.rtbox .rtrow>span>b{color:#1A1C21;opacity:1}.rtbox .bkbox{background:#fff;border:2px solid #0a8fa3;border-radius:12px;padding:10px 12px;margin:4px 0 6px;text-align:left}.rtbox .bkbox p{margin:0 0 8px;font-size:14px;line-height:1.4;color:#3d3a35}.rtbox .bkbtns{display:flex;gap:8px;flex-wrap:wrap}.rtbox .bkbtns button{flex:1 1 180px}.rtbox .rtrow .rtact{flex:none;margin-left:auto;align-self:center}.rtbox .rtrow>span{flex:1;min-width:0;text-align:left}.rtbox .rbhd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.rtbox .rbhd h4{margin:14px 0 6px}.rtbox .rtrow .rtwhy{color:#8a4b00}.rtbox .rtrow.done{opacity:.65}
+#delBox .deltxt{flex-basis:100%;display:flex;flex-direction:column;gap:6px;font-weight:600}#delBox .deltxt input{font:inherit;font-weight:800;letter-spacing:.06em;padding:10px 12px;border-radius:10px;border:2px solid #c0261c;max-width:260px;text-transform:uppercase}#delBox #delAllGo:disabled{opacity:.45;cursor:not-allowed}
 .rtbox .rtp{margin:6px 0 10px;font-size:15px;line-height:1.4;color:#3d3a35}.rtbox .rtlist{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.rtbox .rtrow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:2px solid #cfc8ba;background:#fff;cursor:pointer;font-weight:600}.rtbox .rtrow input{width:20px;height:20px;margin-top:2px;flex:none}.rtbox .rtrow small{display:block;font-size:13px;color:#5f5b54;font-weight:500;margin-top:2px}.rtbox .rtrow.dis{opacity:.6;cursor:default}.rtbox .rtok{color:#1f7a3a}.rtbox .rtmsg{margin:10px 0 0;font-weight:700;font-size:14px}.rtbox .rtmsg.ok{color:#1f7a3a}.rtbox .rtmsg.err,.rtbox .err{color:#c0261c}.rtbox .rtsum{margin:4px 0 10px;font-size:16px}.rtbox h4{margin:14px 0 6px;font-family:"Barlow Condensed",sans-serif;font-size:20px}.rtbox .rtrl{cursor:default;justify-content:space-between;align-items:center;padding:8px 12px}.rtbox .rtrl.miss{border-color:#e0a39d;background:#fbeceb}.rtbox .rtno{color:#c0261c}.rtbox .rtrl>b{flex:none;font-size:13px}.rtbox .rtlist{max-height:min(46vh,420px)}.rtbox .rtbtns{flex-wrap:wrap;display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1602,7 +1604,7 @@ async function publish(list,name){
   if(!store){orders=list;meta=m;prog=P0();renderAll();return}
   say($('msg'),'Salvez lista pentru '+dshort(curDay)+'…','');
   try{
-    const old=meta;await writeList(list,m,old);noteMissing(list,curDay);
+    const old=meta;if(old?.listId)await arhSafe(curDay,'înlocuită cu „'+name+'”',old);await writeList(list,m,old);noteMissing(list,curDay);
     if(old?.listId)await store.col('bife').doc(old.listId).delete().catch(()=>{});
     say($('msg'),testMode?`Lista de test „${name}” e salvată pe ${dshort(curDay)} (doar în modul test).`:`Lista „${name}” e salvată pe ${dshort(curDay)} și o vede toată echipa.`,'ok');
   }catch(e){say($('msg'),'Lista nu a putut fi trimisă: '+(e.message||e.code),'err')}
@@ -1696,30 +1698,36 @@ function renderCal(){
 }
 function openDel(){
   const tr=tranches(),zile=Object.keys(dayIdx).filter(k=>dayIdx[k]);let h='';
-  if(orders.length)h+=`<span style="flex-basis:100%">Ce ștergi? Se șterg și bifele comenzilor respective; numerele celorlalte comenzi rămân la fel.</span>`+(tr.length>1?tr.map((x,i)=>`<button data-del="${i}">Lista ${i+1} din ${dshort(curDay)} (${x.from}–${x.to})</button>`).join(''):'')+`<button data-del="all">${tr.length>1?'Toate listele din '+dshort(curDay):'Lista din '+dshort(curDay)}</button>`;
+  if(orders.length)h+=`<span style="flex-basis:100%">Ce ștergi? Lista și bifele ei se mută în arhivă (un administrator le poate pune înapoi din „Verifică istoricul”); numerele celorlalte comenzi rămân la fel.</span>`+(tr.length>1?tr.map((x,i)=>`<button data-del="${i}">Lista ${i+1} din ${dshort(curDay)} (${x.from}–${x.to})</button>`).join(''):'')+`<button data-del="all">${tr.length>1?'Toate listele din '+dshort(curDay):'Lista din '+dshort(curDay)}</button>`;
   else h+=`<span style="flex-basis:100%">Ziua ${dshort(curDay)} nu are liste.</span>`;
-  if(zile.length)h+=`<button data-del="every">Toate listele din toate zilele (${zile.length} ${zile.length>1?'zile':'zi'})</button>`;
+  if(zile.length&&isAdmin)h+=`<button data-del="every">Toate listele din toate zilele (${zile.length} ${zile.length>1?'zile':'zi'})</button>`;
   $('delBox').innerHTML=h+'<button class="ghost" data-del="no">Anulează</button>';
   $('delBox').classList.remove('hidden');
 }
 function askEvery(){
   const zile=Object.keys(dayIdx).filter(k=>dayIdx[k]).sort();
-  $('delBox').innerHTML=`<span style="flex-basis:100%">Sigur ștergi toate listele din ${zile.length} ${zile.length>1?'zile':'zi'} (${dshort(zile[0])} – ${dshort(zile[zile.length-1])}), pentru toată echipa? Nu se mai pot recupera. Locațiile produselor rămân.</span><button data-del="every!">Da, șterge tot</button><button class="ghost" data-del="no">Anulează</button>`;
+  if(!isAdmin)return;
+  $('delBox').innerHTML=`<span style="flex-basis:100%">Sigur ștergi toate listele din ${zile.length} ${zile.length>1?'zile':'zi'} (${dshort(zile[0])} – ${dshort(zile[zile.length-1])}), pentru toată echipa? Listele se mută în arhivă (se pot pune înapoi din „Verifică istoricul”). Locațiile produselor rămân.</span><label class="deltxt"><span>Ca să confirmi, scrie <b>ȘTERG TOT</b>:</span><input id="delTxt" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ȘTERG TOT"></label><button data-del="every!" id="delAllGo" disabled>Da, șterge tot</button><button class="ghost" data-del="no">Anulează</button>`;
+  const t=$('delTxt');t.oninput=()=>{$('delAllGo').disabled=!delOk()};t.focus();
 }
-async function delDay(uday){
+const delOk=()=>{const t=$('delTxt');return !!t&&t.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim()==='STERG TOT'};
+async function delDay(uday,why){
   const day=SD(uday),zi=store.col('zi'),m=await zi.doc('m_'+day).get();const old=m.exists?m.data():null;
+  if(old)await arhSafe(day,why||'ștearsă',old);
   await zi.doc('m_'+day).delete();for(let i=0;i<(old?.parts||0);i++)await zi.doc(`p_${day}_${i}`).delete().catch(()=>{});
   if(old?.listId)await store.col('bife').doc(old.listId).delete().catch(()=>{});
   await merge(zi.doc(IDX()),{days:{[uday]:null}}).catch(()=>{});
 }
 async function doDel(k){
   if(k==='every')return askEvery();
+  if(k==='every!'&&!delOk())return;
   $('delBox').classList.add('hidden');if(k==='no')return;
   if(k==='every!'){
+    if(!isAdmin)return;
     const zile=Object.keys(dayIdx).filter(x=>dayIdx[x]);
     try{if(!store){for(const k of Object.keys(localDays))if((k[0]==='T')===testMode)delete localDays[k];orders=[];meta=null;prog=P0();dayIdx={};renderAll()}
-      else{say($('msg'),'Șterg listele…','');for(const d of zile)await delDay(d);await store.col('zi').doc(IDX()).set({days:{}})}
-      say($('msg'),`Am șters toate listele din ${zile.length} ${zile.length>1?'zile':'zi'}.`,'ok');
+      else{say($('msg'),'Șterg listele (le mut în arhivă)…','');for(const d of zile)await delDay(d,'ștearsă cu „Toate listele din toate zilele”');await store.col('zi').doc(IDX()).set({days:{}})}
+      say($('msg'),`Am șters toate listele din ${zile.length} ${zile.length>1?'zile':'zi'} (sunt în arhivă).`,'ok');
     }catch(e){say($('msg'),'Nu am putut șterge: '+(e.message||e.code),'err')}
     return;
   }
@@ -1730,13 +1738,13 @@ async function doDel(k){
   try{
     if(all){
       if(!store){orders=[];meta=null;prog=P0();saveLocalDay();renderAll()}
-      else await delDay(curDay);
+      else await delDay(curDay,'ștearsă');
       say($('msg'),`Am șters listele din ${dshort(curDay)}.`,'ok');return;
     }
     const keep=orders.filter(o=>(o.t||0)!==+k).map(o=>({...o,t:(o.t||0)>+k?o.t-1:(o.t||0)}));
     const m={...meta,tranches:tr.filter((_,i)=>i!==+k)};$('part').value='all';
     if(!store){orders=keep;meta=m;for(const g in clr)for(const x in clr[g])delete prog[g][x];saveLocalDay();renderAll()}
-    else{await writeList(keep,m,meta);await merge(store.col('bife').doc(meta.listId),clr).catch(()=>{})}
+    else{await arhSafe(curDay,`ștearsă Lista ${+k+1} (${tr[+k].from}–${tr[+k].to})`,meta);await writeList(keep,m,meta);await merge(store.col('bife').doc(meta.listId),clr).catch(()=>{})}
     say($('msg'),`Am șters Lista ${+k+1} (${tr[+k].from}–${tr[+k].to}) din ${dshort(curDay)}.`,'ok');
   }catch(e){say($('msg'),'Nu am putut șterge: '+(e.message||e.code),'err')}
 }
@@ -2557,10 +2565,11 @@ let rtRows=[],rtBusy=false;
 /* Verifică istoricul (decembrie 2026, la cererea utilizatorului): caută direct în baza de date toate listele salvate (documentele m_<zi> și m_T<zi>,
    după câmpul `parts`), nu doar pe cele din calendar; arată fiecare listă normală (zi, comenzi, cine/când, dacă e în calendar) și
    „Pune înapoi în calendar” pentru cele care lipsesc din `index`; listele din modul test se recuperează ca înainte (`rtOne`). Doar citire până la apăsarea unui buton. */
-let rtReal=[],rtErr='';
+let rtReal=[],rtErr='',rtArh=[];
 async function rtQuery(q){if(typeof q.get==='function'){try{return await q.get(store.kind==='fb'?{source:'server'}:undefined)}catch(e){if(store.kind==='fb')throw e}}return await snapOnce(q,30000)}
 async function rtLoad(){const zi=store.col('zi'),s=await rtQuery(zi.where('parts','>=',1)),docs=(s.docs||[]).map(x=>({id:x.id,m:x.data()}));
   const ix=await zi.doc('index').get(),IX=(ix.exists&&ix.data().days)||{};
+  rtArh=await arhList();
   rtReal=docs.filter(x=>/^m_\d{4}-\d\d-\d\d$/.test(x.id)).map(x=>({d:x.id.slice(2),m:x.m,cal:!!IX[x.id.slice(2)]})).sort((a,b)=>b.d.localeCompare(a.d));
   const R=[];
   for(const x of docs.filter(x=>/^m_T\d{4}-\d\d-\d\d$/.test(x.id)).sort((a,b)=>b.id.localeCompare(a.id))){const d=x.id.slice(3),T=x.m,to=await rtParts(zi,T,'T'+d);if(!to.length)continue;
@@ -2574,12 +2583,12 @@ function rtRender(msg,cls){const b=$('rtBox');
   const rr=r=>`<div class="rtrow rtrl${r.cal?'':' miss'}"><span><b>${dshort(r.d)}</b> · ${r.m.n||0} comenzi${(r.m.tranches||[]).length>1?` · ${(r.m.tranches||[]).length} liste`:''}<small>creată${r.m.by?' de '+esc(r.m.by):''}${rtWhen(r.m)?' · '+rtWhen(r.m):''}${r.m.file?' · '+esc(String(r.m.file).slice(0,60)):''}</small></span><b class="${r.cal?'rtok':'rtno'}">${r.cal?'✓ în calendar':'lipsește din calendar'}</b></div>`;
   const row=r=>{const dis=r.done||(r.M&&!r.nou.length);const st=r.done?'<b class="rtok">✓ deja recuperată</b>':!r.M?`ziua nu are listă: se pune lista de test (${r.to.length} comenzi, cu bifele ei)`:r.nou.length?`ziua are deja o listă (${r.ro.length} comenzi): se adaugă ca listă nouă ${r.nou.length} comenzi${r.to.length-r.nou.length?`; ${r.to.length-r.nou.length} sunt deja în lista zilei și se sar`:''}`:`toate cele ${r.to.length} comenzi sunt deja în lista zilei`;
     return `<label class="rtrow${dis?' dis':''}"><input type="checkbox" data-rt="${r.d}"${dis?' disabled':' checked'}><span><b>${dshort(r.d)}</b> · listă de test cu ${r.to.length} comenzi<small>${st}</small></span></label>`};
-  b.innerHTML=`<h3>Verifică istoricul</h3><p class="rtp">Am căutat direct în baza de date toate listele salvate, nu doar pe cele din calendar.</p>`+
+  b.innerHTML=`<h3>Verifică istoricul</h3>`+bkHtml()+`<h4>Liste în baza de date</h4><p class="rtp">Am căutat direct în baza de date toate listele salvate, nu doar pe cele din calendar.</p>`+
     `<p class="rtsum"><b>${rtReal.length}</b> ${rtReal.length===1?'listă normală':'liste normale'}${first?`, cea mai veche din <b>${dshort(first)}</b>`:''}${miss.length?` · <b class="rtno">${miss.length} lipsesc din calendar</b>`:' · toate sunt în calendar'}</p>`+
     (rtReal.length?`<div class="rtlist">${rtReal.map(rr).join('')}</div>`:'<p class="rtp"><b>Nu există nicio listă normală în baza de date.</b></p>')+
     (rtRows.length?`<h4>Liste din modul test</h4><div class="rtlist">${rtRows.map(row).join('')}</div>`:'')+
     `<div class="rtmsg ${cls||''}" id="rtMsg">${msg||''}</div><div class="rtbtns"><button class="ghost" id="rtClose">Închide</button>${miss.length?`<button class="primary" id="rtCal">Pune înapoi în calendar (${miss.length})</button>`:''}${rtRows.some(r=>!r.done&&(!r.M||r.nou.length))?`<button class="primary" id="rtGo">Recuperează listele din test bifate</button>`:''}</div>`;
-  $('rtClose').onclick=()=>$('rtDlg').classList.add('hidden');const g=$('rtGo');if(g)g.onclick=rtGo;const c=$('rtCal');if(c)c.onclick=rtCal}
+  $('rtClose').onclick=()=>$('rtDlg').classList.add('hidden');const g=$('rtGo');if(g)g.onclick=rtGo;const c=$('rtCal');if(c)c.onclick=rtCal;bkWire()}
 async function rtCal(){if(rtBusy)return;rtBusy=true;const miss=rtReal.filter(r=>!r.cal);
   try{const days={};for(const r of miss)days[r.d]={n:r.m.n||0,tr:(r.m.tranches||[]).length};await merge(store.col('zi').doc('index'),{days});
     rtRows=await rtLoad();rtRender(`✓ ${miss.length} ${miss.length===1?'zi pusă':'zile puse'} înapoi în calendar. Le găsești din Dashboard → Calendar.`,'ok')}
@@ -2597,19 +2606,118 @@ function rtBife(tb,map,nou,bs){const upd={},mv=(g,k,v)=>{(upd[g]=upd[g]||{})[k]=
   return upd}
 async function rtOne(r){const zi=store.col('zi');
   if(!r.M){await writeList(r.to,{...r.T,day:r.d},null);noteMissing(r.to,r.d);return `${dshort(r.d)}: lista de test pusă ca listă a zilei (${r.to.length} comenzi)`}
-  const M=r.M,start=r.ro.reduce((m,o)=>Math.max(m,o.nr),0),tr=M.tranches?.length?M.tranches:[{from:1,to:start,at:M.at,by:M.by,file:M.file}],t=tr.length,map=new Map();
-  const nou=r.nou.map((o,i)=>{map.set(String(o.nr),start+i+1);return {...o,_old:o.nr,nr:start+i+1,t}});
-  const tb=await store.col('bife').doc(r.T.listId).get(),upd=rtBife(tb.exists?tb.data():{},map,nou,M.bsize||bsize());
-  const all=r.ro.map(o=>({...o,t:o.t||0})).concat(nou.map(({_old,...o})=>o));
-  const m={...M,day:r.d,tranches:[...tr,{from:start+1,to:start+nou.length,at:r.T.at||Date.now(),by:r.T.by||me(),file:(r.T.file||'listă')+' · recuperată din test',rt:r.T.listId}]};
-  await writeList(all,m,M);if(Object.keys(upd).length)await merge(store.col('bife').doc(M.listId),upd);noteMissing(nou,r.d);
-  return `${dshort(r.d)}: ${nou.length} comenzi adăugate ca listă nouă (${start+1}–${start+nou.length})`}
+  const tb=await store.col('bife').doc(r.T.listId).get();return await rbAppend(r.d,r.M,r.ro,r.T,r.nou,tb.exists?tb.data():{},'recuperată din test')}
+// comenzile lipsă dintr-o copie (test / arhivă / backup) adăugate ca listă nouă la ziua care are deja o listă, renumerotate, cu bifele lor
+async function rbAppend(d,M,ro,T,nou0,TB,lbl){
+  const start=ro.reduce((m,o)=>Math.max(m,o.nr),0),tr=M.tranches?.length?M.tranches:[{from:1,to:start,at:M.at,by:M.by,file:M.file}],t=tr.length,map=new Map();
+  const nou=nou0.map((o,i)=>{map.set(String(o.nr),start+i+1);return {...o,_old:o.nr,nr:start+i+1,t}});
+  const upd=rtBife(TB||{},map,nou,M.bsize||bsize());
+  const all=ro.map(o=>({...o,t:o.t||0})).concat(nou.map(({_old,...o})=>o));
+  const m={...M,day:d,tranches:[...tr,{from:start+1,to:start+nou.length,at:T.at||Date.now(),by:T.by||me(),file:(T.file||'listă')+' · '+lbl,rt:T.listId}]};
+  await writeList(all,m,M);if(Object.keys(upd).length)await merge(store.col('bife').doc(M.listId),upd);noteMissing(nou,d);
+  return `${dshort(d)}: ${nou.length} comenzi adăugate ca listă nouă (${start+1}–${start+nou.length})`}
 async function rtGo(){if(rtBusy)return;const sel=[...$('rtBox').querySelectorAll('input[data-rt]:checked:not(:disabled)')].map(x=>x.dataset.rt);
   if(!sel.length)return rtRender('Bifează cel puțin o zi.','err');rtBusy=true;const out=[];
   try{for(const d of sel){const r=rtRows.find(x=>x.d===d);if(!r)continue;$('rtMsg').textContent=`Recuperez ${dshort(d)}…`;out.push(await rtOne(r))}
     rtRows=await rtLoad();rtRender('✓ '+out.join(' · ')+'. Deschide ziua din calendar ca s-o vezi.','ok')}
   catch(e){rtRender((out.length?'✓ '+out.join(' · ')+' · ':'')+'Eroare: '+(e.message||e.code||e),'err')}finally{rtBusy=false}}
 $('dRec').onclick=rtOpen;
+/* ---------- Backup și arhivă (decembrie 2026, la cererea utilizatorului) ----------
+   Arhiva: înainte de orice ștergere sau înlocuire a unei liste, aplicația salvează copia zilei (comenzile + bifele) în zi/arh_<id>
+   (+ arh_<id>_p<i> cu comenzile, arh_<id>_b cu bifele); dacă copia nu se poate salva, ștergerea nu se face. „Verifică istoricul” →
+   „Liste șterse (arhivă)” → „Pune înapoi”. Backup: „Descarcă backup acum” = colecțiile zi, bife, locatii (+ echipa) într-un .json, același format
+   ca backup-ul de noapte din Google Drive (apps-script/backup-firebase.gs); „Restaurează din backup…” pune înapoi listele bifate și datele
+   care lipsesc acum (fără să suprascrie ce există). */
+let rbData=null,rbRows=[],rbOther=[];
+const bkWhen=t=>{if(!t)return '';const D=new Date(t);return `${pad(D.getDate())}.${pad(D.getMonth()+1)}.${D.getFullYear()} ${pad(D.getHours())}:${pad(D.getMinutes())}`};
+function bkPlain(v){if(v==null||typeof v!=='object')return v;if(typeof v.toMillis==='function')return v.toMillis();if(Array.isArray(v))return v.map(bkPlain);const o={};for(const k in v)o[k]=bkPlain(v[k]);return o}
+async function arhSave(day,why,M){const zi=store.col('zi');if(!M){const x=await zi.doc('m_'+day).get();if(!x.exists)return null;M=x.data()}
+  const to=await rtParts(zi,M,day);if(!to.length)return null;const b=M.listId?await store.col('bife').doc(M.listId).get():null;
+  const id='arh_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),CH=150,np=Math.ceil(to.length/CH);
+  for(let i=0;i<np;i++)await zi.doc(`${id}_p${i}`).set({tip:'arhp',a:id,i,orders:to.slice(i*CH,(i+1)*CH)});
+  await zi.doc(id+'_b').set({tip:'arhb',a:id,b:b&&b.exists?bkPlain(b.data()):{}});
+  await zi.doc(id).set({tip:'arh',id,day,why:String(why||'').slice(0,200),at:Date.now(),by:me()||'',m:bkPlain(M),n:to.length,np});
+  return id}
+async function arhSafe(day,why,M){if(!store)return null;
+  try{return await arhSave(day,why,M)}catch(e){throw new Error('nu am putut salva copia în arhivă, așa că n-am schimbat nimic ('+(e.message||e.code||e)+')')}}
+async function arhList(){try{const s=await rtQuery(store.col('zi').where('tip','==','arh'));return (s.docs||[]).map(x=>x.data()).filter(a=>a&&a.tip==='arh'&&a.id).sort((a,b)=>(b.at||0)-(a.at||0))}catch(e){return []}}
+async function bkMake(){const out={app:'EcomFlow',v:1,at:Date.now(),by:me()||'',src:'manual',colectii:{}};let n=0;
+  for(const c of ['zi','bife','locatii']){const s=await rtQuery(store.col(c)),o={};for(const d of (s.docs||[])){o[d.id]=bkPlain(d.data());n++}out.colectii[c]=o}
+  if(store.kind==='fb'&&window.__fs){try{const e=await window.__fs.doc('echipa/membri').get();if(e.exists)out.echipa={membri:bkPlain(e.data())}}catch(e){}}
+  return {out,n}}
+function rtSay(t,c){const m=$('rtMsg');if(m){m.className='rtmsg '+(c||'');m.textContent=t}}
+async function bkDown(){if(rtBusy)return;rtBusy=true;rtSay('Citesc toată baza de date…');
+  try{const {out,n}=await bkMake(),D=new Date(),name=`EcomFlow_backup_${dkey(D)}_${pad(D.getHours())}${pad(D.getMinutes())}.json`,js=JSON.stringify(out);await save(name,js);
+    rtRender(`✓ Backup descărcat: ${name} (${n} documente, ${Math.max(1,Math.round(js.length/1024))} KB). Păstrează-l, de exemplu în Google Drive.`,'ok')}
+  catch(e){rtRender('Backup-ul nu a mers: '+(e.message||e.code||e),'err')}finally{rtBusy=false}}
+// bifele din copie, doar unde acum lipsesc; `nrs` = doar comenzile acestea (la lista care există deja)
+async function rbFill(listId,TB,nrs){if(!listId||!TB)return;const c=await store.col('bife').doc(listId).get(),C=c.exists?c.data():{},upd={};
+  const okK=(g,k)=>{if(!nrs||g==='x')return true;if(g==='s'){const [a,b]=k.split('-').map(Number);for(let n=a;n<=b;n++)if(nrs.has(n))return true;return false}const i=k.indexOf('_');return nrs.has(Number(i>0?k.slice(0,i):k))};
+  for(const g in TB){const G=TB[g];if(!G||typeof G!=='object'||Array.isArray(G))continue;for(const k in G)if(G[k]!=null&&!(C[g]&&C[g][k]!=null)&&okK(g,k))(upd[g]=upd[g]||{})[k]=G[k]}
+  if(Object.keys(upd).length)await merge(store.col('bife').doc(listId),upd)}
+// o listă dintr-o copie (arhivă / backup) pusă înapoi pe ziua ei
+async function rbPut(d,T,to,TB,lbl){if(!to.length)return `${dshort(d)}: copia nu are comenzi`;
+  const zi=store.col('zi'),x=await zi.doc('m_'+d).get(),M=x.exists?x.data():null,ro=M?await rtParts(zi,M,d):[],has=new Set(to.map(o=>o.id)),ids=new Set(ro.map(o=>o.id));
+  if(M&&M.listId===T.listId&&to.every(o=>ids.has(o.id)))return `${dshort(d)}: lista e deja întreagă în aplicație, n-am schimbat nimic`;
+  if(!M||(M.listId===T.listId&&ro.every(o=>has.has(o.id)))){ // ziua fără listă, sau aceeași listă din care s-au șters comenzi: lista revine cu numerele ei
+    const back=M?new Set(to.filter(o=>!ids.has(o.id)).map(o=>o.nr)):null;
+    await writeList(to,{...T,day:d},M);await rbFill(T.listId,TB,back);noteMissing(to,d);
+    return M?`${dshort(d)}: ${back.size} comenzi puse înapoi în listă, cu numerele și bifele lor`:`${dshort(d)}: lista pusă înapoi (${to.length} comenzi, cu bifele ei)`}
+  const nou=to.filter(o=>!ids.has(o.id));if(!nou.length)return `${dshort(d)}: toate comenzile erau deja în lista zilei`;
+  return await rbAppend(d,M,ro,T,nou,TB,lbl)}
+async function arhGo(id){if(rtBusy)return;const a=rtArh.find(x=>x.id===id);if(!a)return;rtBusy=true;rtSay(`Pun înapoi lista din ${dshort(a.day)}…`);
+  try{const zi=store.col('zi'),to=[];for(let i=0;i<(a.np||0);i++){const p=await zi.doc(`${a.id}_p${i}`).get();if(p.exists)to.push(...(p.data().orders||[]))}to.sort((x,y)=>x.nr-y.nr);
+    const b=await zi.doc(a.id+'_b').get(),TB=b.exists?(b.data().b||{}):{},msg=await rbPut(a.day,a.m||{},to,TB,'pusă înapoi din arhivă');
+    await merge(zi.doc(a.id),{rest:{at:Date.now(),by:me()||''}});rtRows=await rtLoad();if(rbData)await rbScan();rtRender('✓ '+msg+'. Deschide ziua din calendar ca s-o vezi.','ok')}
+  catch(e){rtRender('Eroare: '+(e.message||e.code||e),'err')}finally{rtBusy=false}}
+function rbOpenFile(){if(rtBusy)return;const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+  i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;rtBusy=true;rtSay('Citesc backup-ul…');
+    try{const j=JSON.parse(await f.text());if(!j||j.app!=='EcomFlow'||!j.colectii||!j.colectii.zi)throw new Error('fișierul nu e un backup EcomFlow');
+      j._f=f.name;rbData=j;await rbScan();rtRender()}
+    catch(e){rbData=null;rtRender('Nu am putut citi backup-ul: '+(e.message||e),'err')}finally{rtBusy=false}};
+  i.click()}
+const RB_LBL=k=>k.startsWith('fbe_')?'Comanda FBE':k.startsWith('ip_')?'Inventar produse':/^ret_\d+$/.test(k)?'Retururi '+k.slice(4):({ean:'Coduri EAN',produse:'Denumiri produse',specs:'Specificații produse',pnk:'PNK / ID ofertă FBE',invamb:'Inventar ambalaje'})[k]||k;
+async function rbScan(){const Z=rbData.colectii.zi||{},B=rbData.colectii.bife||{},L=rbData.colectii.locatii||{},cur={};for(const r of rtReal)cur[r.d]=r.m;
+  rbRows=Object.keys(Z).filter(k=>/^m_\d{4}-\d\d-\d\d$/.test(k)).map(k=>{const d=k.slice(2),T=Z[k],to=[];
+    for(let i=0;i<(T.parts||0);i++){const p=Z[`p_${d}_${i}`];if(p&&p.listId===T.listId)to.push(...(p.orders||[]))}
+    return {d,T,to:to.sort((a,b)=>a.nr-b.nr),TB:B[T.listId]||{},M:cur[d]||null}}).filter(r=>r.to.length).sort((a,b)=>b.d.localeCompare(a.d));
+  const zs=await rtQuery(store.col('zi')),ZC={};for(const x of (zs.docs||[]))ZC[x.id]=x.data();
+  const lq=await rtQuery(store.col('locatii')),LC=new Set((lq.docs||[]).map(x=>x.id));
+  rbOther=[];
+  for(const k of Object.keys(Z).sort()){if(/^(m_|p_|arh_|index)/.test(k)||/^p\d+$/.test(k)||['meta','faraloc','nume'].includes(k))continue;
+    const v=Z[k],c=ZC[k];if(!v||typeof v!=='object')continue;const nm=v.nm?` „${v.nm}”`:'';
+    if(!c){rbOther.push({k,kind:'doc',lbl:RB_LBL(k)+nm,st:'lipsește acum din aplicație · se pune înapoi întreg'});continue}
+    if(c.del&&!v.del){rbOther.push({k,kind:'doc',lbl:RB_LBL(k)+nm,st:'a fost ștearsă după backup · se pune înapoi cum era în backup'});continue}
+    for(const f of k==='invamb'?['p','x']:['items']){const a=v[f],b=c[f]||{};if(!a||typeof a!=='object')continue;const ks=Object.keys(a).filter(i=>a[i]!=null&&b[i]==null);
+      if(ks.length)rbOther.push({k,kind:'items',f,keys:ks,lbl:RB_LBL(k)+(k==='invamb'?(f==='p'?' · produse':' · inventare'):''),st:`${ks.length} ${ks.length===1?'intrare ștearsă':'intrări șterse'} după backup · se pun înapoi doar acestea`})}}
+  const lk=Object.keys(L).filter(i=>L[i]&&!LC.has(i));
+  if(lk.length)rbOther.push({kind:'loc',keys:lk,lbl:'Locații produse',st:`${lk.length} ${lk.length===1?'locație lipsește':'locații lipsesc'} acum · se pun înapoi doar acestea`})}
+async function rbGo(){if(rtBusy||!rbData)return;const box=$('rtBox');
+  const L=[...box.querySelectorAll('input[data-rbl]:checked')].map(x=>x.dataset.rbl),O=[...box.querySelectorAll('input[data-rbo]:checked')].map(x=>rbOther[+x.dataset.rbo]).filter(Boolean);
+  if(!L.length&&!O.length)return rtSay('Bifează ce vrei să pui înapoi.','err');
+  rtBusy=true;const out=[],Z=rbData.colectii.zi,Lc=rbData.colectii.locatii||{},zi=store.col('zi');
+  try{for(const d of L){const r=rbRows.find(x=>x.d===d);if(!r)continue;rtSay(`Pun înapoi ${dshort(d)}…`);out.push(await rbPut(r.d,r.T,r.to,r.TB,'pusă înapoi din backup'))}
+    for(const o of O){rtSay(`Pun înapoi: ${o.lbl}…`);
+      if(o.kind==='doc'){await zi.doc(o.k).set(Z[o.k]);out.push(o.lbl)}
+      else if(o.kind==='items'){const it={};for(const i of o.keys)it[i]=Z[o.k][o.f][i];await merge(zi.doc(o.k),{[o.f]:it});out.push(`${o.lbl}: ${o.keys.length}`)}
+      else if(o.kind==='loc'){for(const i of o.keys)await store.col('locatii').doc(i).set(Lc[i]);out.push(`${o.keys.length} locații`)}}
+    rtRows=await rtLoad();await rbScan();rtRender('✓ '+out.join(' · ')+'.','ok')}
+  catch(e){rtRender((out.length?'✓ '+out.join(' · ')+' · ':'')+'Eroare: '+(e.message||e.code||e),'err')}finally{rtBusy=false}}
+function rbHtml(){const D=rbData;
+  const row=r=>{const st=!r.M?'<b class="rtno">ziua nu are listă acum</b> · se pune înapoi cu bifele ei':r.M.listId===r.T.listId?`aceeași listă e în aplicație (${r.M.n||0} comenzi)${(r.M.n||0)<r.to.length?' · se pun înapoi comenzile care lipsesc':''}`:`ziua are altă listă (${r.M.n||0} comenzi) · comenzile care lipsesc se adaugă ca listă nouă`;
+    return `<label class="rtrow"><input type="checkbox" data-rbl="${r.d}"${!r.M?' checked':''}><span><b>${dshort(r.d)}</b> · ${r.to.length} comenzi<small>${st}</small></span></label>`};
+  const orow=(o,i)=>`<label class="rtrow"><input type="checkbox" data-rbo="${i}"><span><b>${esc(o.lbl)}</b><small>${esc(o.st)}</small></span></label>`;
+  return `<div class="rbhd"><h4>Backup din ${bkWhen(D.at)}</h4><button class="ghost sm" id="rbX">Închide backup-ul</button></div><p class="rtp">${D.src==='auto'?'Backup automat de noapte':'Backup făcut'+(D.by?' de '+esc(D.by):'')}${D._f?' · '+esc(D._f):''}. Bifează ce vrei să pui înapoi; ce există deja în aplicație nu se suprascrie.</p>`+
+    (rbRows.length?`<div class="rtlist">${rbRows.map(row).join('')}</div>`:'<p class="rtp">Backup-ul nu are liste de comenzi.</p>')+
+    (rbOther.length?`<h4>Alte date care lipsesc acum</h4><div class="rtlist">${rbOther.map(orow).join('')}</div>`:'<p class="rtp">Celelalte date (FBE, inventare, retururi, locații, coduri…) din backup sunt toate în aplicație.</p>')+
+    `<div class="rtbtns"><button class="primary" id="rbGo">Pune înapoi ce am bifat</button></div>`}
+function bkHtml(){let h=`<div class="bkbox"><p><b>Copie de siguranță.</b> În fiecare noapte se face automat un backup în Google Drive (folderul „Backup EcomFlow”). Poți face oricând o copie acum, de exemplu înainte de o modificare mare, sau poți pune înapoi date dintr-un backup.</p><div class="bkbtns"><button class="primary" id="bkDown">Descarcă backup acum</button><button class="ghost" id="bkUp">Restaurează din backup…</button></div></div>`;
+  if(rbData)h+=rbHtml();
+  if(rtArh.length)h+=`<h4>Liste șterse (arhivă)</h4><p class="rtp">Înainte de orice ștergere sau înlocuire a unei liste, aplicația păstrează aici copia ei, cu bifele.</p><div class="rtlist">${rtArh.map(a=>{const cur=rtReal.find(r=>r.d===a.day);
+    return `<div class="rtrow rtrl${a.rest?' done':''}"><span><b>${dshort(a.day)}</b> · ${a.n||0} comenzi · <span class="rtwhy">${esc(a.why||'ștearsă')}</span><small>${a.by?'de '+esc(a.by)+' · ':''}${bkWhen(a.at)}${a.m&&a.m.file?' · '+esc(String(a.m.file).slice(0,50)):''}${cur?'':' · <b class="rtno">ziua nu are listă acum</b>'}${a.rest?` · <b class="rtok">✓ pusă înapoi ${bkWhen(a.rest.at)}</b>`:''}</small></span>${a.rest?'':`<button class="primary sm rtact" data-arh="${esc(a.id)}">Pune înapoi</button>`}</div>`}).join('')}</div>`;
+  return h}
+function bkWire(){const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};on('bkDown',bkDown);on('bkUp',rbOpenFile);on('rbGo',rbGo);on('rbX',()=>{rbData=null;rbRows=[];rbOther=[];rtRender()});
+  for(const b of $('rtBox').querySelectorAll('button[data-arh]'))b.onclick=()=>arhGo(b.dataset.arh)}
 
 $('delBox').onclick=e=>{const b=e.target.closest('button[data-del]');if(b)doDel(b.dataset.del)};
 $('replAdd').onclick=async()=>{if(!pending)return;const P=pending;await append(P.list,P.name);replPlace(false);if(P.src==='es'&&P.es)esDone(P.es.n,P.es.fara)};
