@@ -982,6 +982,8 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 .atoast.ok{background:#1f5b3a;color:#fff}.atoast.err{background:#8a1c1c;color:#fff}.atoast.warn{background:#fbecb8;color:#6b4e00}
 
 #esBody tr.esin td{opacity:.55}#esBody tr.esin td.essel{opacity:1}#esBody .inl.old{background:#5b5a55;color:#ECE6DA}
+.rfbar{position:fixed;left:0;top:0;height:3px;width:0;background:#00D8F2;box-shadow:0 0 10px rgba(0,216,242,.8);z-index:10050;opacity:0;pointer-events:none;border-radius:0 3px 3px 0}.rfbar.run{opacity:1;width:85%;transition:width 1.6s cubic-bezier(.1,.7,.2,1)}.rfbar.done{opacity:0;width:100%;transition:width .2s ease-out,opacity .3s ease .2s}
+@media (prefers-reduced-motion:reduce){.rfbar.run{transition:none;width:60%}}
 .actcard{background:#ECE6DA;color:#1A1C21;border-radius:18px;padding:16px;box-sizing:border-box;max-width:1100px}.actbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.actbar select,.actbar input{font:600 15px Barlow,sans-serif;min-height:42px;border-radius:10px;border:1.5px solid #cfc8ba;background:#fff;color:#1A1C21;padding:0 10px}.actbar #actQ{flex:1 1 200px;min-width:0}.actbar .ghost{color:#1A1C21;border-color:#1A1C21;min-height:42px}
 .actppl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.actp{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1.5px solid #cfc8ba;background:#fff;color:#1A1C21;font:600 14px Barlow,sans-serif;cursor:pointer;min-height:38px}.actp small{font-weight:800;background:#e3ddd0;border-radius:999px;padding:1px 8px;font-size:12px}.actp.on{background:#1A1C21;color:#ECE6DA;border-color:#1A1C21}.actp.on small{background:#00D8F2;color:#1A1C21}
 .actsum{font:700 14px Barlow,sans-serif;color:#5f5b54;margin:8px 2px}.actmsg{font-weight:700;color:#c0261c;margin:4px 2px}.actmsg:empty{display:none}.actlist{display:flex;flex-direction:column;border-top:1px solid #d6cfc1}.actr{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:baseline;padding:9px 4px;border-bottom:1px solid #d6cfc1;font:500 15px/1.35 Barlow,sans-serif}.actt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.actc{justify-self:start;font:800 11px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:4px 7px;border-radius:6px;background:#1A1C21;color:#ECE6DA;white-space:nowrap}.actc.ac-pick{background:#8a5a00;color:#fff}.actc.ac-fact{background:#0a6f80;color:#fff}.actc.ac-amb{background:#1f7a3a;color:#fff}.actc.ac-liste,.actc.ac-backup{background:#5b2a86;color:#fff}.actc.ac-echipa{background:#c0261c;color:#fff}.actx{min-width:0;overflow-wrap:anywhere}.actno{color:#5f5b54;font-weight:600;padding:12px 4px}.actlist #actMore{margin:12px auto 0;color:#1A1C21;border-color:#1A1C21}
@@ -1057,6 +1059,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 <div class="tpdlg hidden" id="gDlg" role="dialog" aria-modal="true" aria-labelledby="gdT"><div class="tpbox gbox" id="gDlgBox"></div></div>
 <div class="tpdlg hidden" id="fcDlg" role="dialog" aria-modal="true" aria-labelledby="fcT"><div class="tpbox fcbox" id="fcBox"></div></div>
 <div class="tpdlg hidden" id="ipNewDlg" role="dialog" aria-modal="true" aria-labelledby="ipNT"><div class="tpbox fcbox" id="ipNewBox"></div></div>
+<div class="rfbar" id="rfBar" aria-hidden="true"></div>
 <div class="tpdlg hidden" id="rtDlg" role="dialog" aria-modal="true"><div class="tpbox rzbox rtbox" id="rtBox"></div></div>
 <div class="tpdlg hidden" id="rDlg" role="dialog" aria-modal="true" aria-labelledby="rzT"><div class="tpbox rzbox" id="rDlgBox"></div></div>
 <div class="tpdlg hidden" id="esRaw" role="dialog" aria-modal="true" aria-labelledby="esRawT"><div class="tpbox esrawbox" id="esRawBox"></div></div>
@@ -1683,15 +1686,22 @@ let rfBusy=false,rfLast=0;
 function netState(ok){$('offBar').classList.toggle('hidden',!!ok)}
 function resubDay(){if(!store)return;const d=curDay;if(dayOff)dayOff();dayOff=store.col('zi').where('day','==',SD(d)).onSnapshot(daySnap(d),()=>{});
   if(bifeOff&&meta){const id=meta.listId;bifeOff();bifeOff=store.col('bife').doc(id).onSnapshot(b=>{if(!meta||meta.listId!==id)return;const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{},r:x.r||{},w:x.w||{},k:x.k||{}};renderAll()},()=>{})}}
-async function softRefresh(){
+/* bara turcoaz de sus (decembrie 2026, la cererea utilizatorului): la schimbarea tabului se vede ca un refresh cât se reiau datele de pe server */
+function rfBarStart(){const b=$('rfBar');if(!b)return;clearTimeout(b._t);b.className='rfbar';void b.offsetWidth;b.className='rfbar run';b._s=Date.now()}
+function rfBarDone(){const b=$('rfBar');if(!b||!b.classList.contains('run'))return;clearTimeout(b._t);b._t=setTimeout(()=>{b.className='rfbar done';b._t=setTimeout(()=>{b.className='rfbar'},500)},Math.max(0,450-(Date.now()-(b._s||0))))}
+function rfAfter(){renderAll();try{if(!$('p-dash').classList.contains('hidden'))renderDash()}catch(e){}
+  try{if(!$('p-setari').classList.contains('hidden')&&$('actCard')&&$('actCard').offsetParent){actLoaded=0;actLoad()}}catch(e){}}
+async function softRefresh(vis){
+  if(vis)rfBarStart();
   renderAll();
-  if(navigator.onLine===false){netState(false);return}
-  if(!store||rfBusy||Date.now()-rfLast<1500)return;rfBusy=true;rfLast=Date.now();
+  if(navigator.onLine===false){netState(false);if(vis)rfBarDone();return}
+  if(!store||rfBusy||Date.now()-rfLast<1500){if(vis)setTimeout(rfBarDone,rfBusy?1200:0);return}rfBusy=true;rfLast=Date.now();
   try{
     if(store.kind==='fb'&&window.__fs){const f=window.__fs;try{await f.disableNetwork();await f.enableNetwork()}catch(e){}
       const ok=await Promise.race([f.doc('echipa/membri').get({source:'server'}).then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),7000))]);netState(ok);if(!ok)setTimeout(()=>{rfLast=0;softRefresh()},15000)}
-    else{resubDay();netState(true)}
-  }finally{rfBusy=false}}
+    else{resubDay();netState(true);await new Promise(r=>setTimeout(r,300))}
+    rfAfter();
+  }finally{rfBusy=false;if(vis)rfBarDone()}}
 addEventListener('offline',()=>netState(false));
 addEventListener('online',()=>{rfLast=0;softRefresh()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){rfLast=0;softRefresh()}});
@@ -3029,7 +3039,7 @@ function applyAccess(list){
 function show(t){dashSub=null;if(t==='test')t='verif'; // secțiunea Teste a fost scoasă (decembrie 2026): funcțiile ei sunt acum în Lista comenzi
   if(t==='loc'){t='gest';gestSub('miss')} // vechiul tab Locații → Gestiune → Produse fără locație
   if(t==='dash')setTimeout(renderDash,0);setTimeout(syncVF,0);if(t==='setari'){try{smGo('main')}catch(e){}}if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
-for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();if(x==='fbe'&&fOpen)fCloseOrd();show(x);softRefresh();if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80);if(x==='fbe')setTimeout(fFocus,80)};
+for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();if(x==='fbe'&&fOpen)fCloseOrd();show(x);try{window.scrollTo(0,0)}catch(e){}softRefresh(true);if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80);if(x==='fbe')setTimeout(fFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');if(ls.get('sectiune')==='loc'){ls.set('sectiune','gest');ls.set('gest_sub','miss')}// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
 const firstOpen=(()=>{try{if(sessionStorage.getItem('deschis'))return false;sessionStorage.setItem('deschis','1');return true}catch(e){return false}})();
