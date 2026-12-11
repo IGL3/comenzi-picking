@@ -982,6 +982,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 .atoast.ok{background:#1f5b3a;color:#fff}.atoast.err{background:#8a1c1c;color:#fff}.atoast.warn{background:#fbecb8;color:#6b4e00}
 
 #esBody tr.esin td{opacity:.55}#esBody tr.esin td.essel{opacity:1}#esBody .inl.old{background:#5b5a55;color:#ECE6DA}
+.rtbox .rtp{margin:6px 0 10px;font-size:15px;line-height:1.4;color:#3d3a35}.rtbox .rtlist{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.rtbox .rtrow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:2px solid #cfc8ba;background:#fff;cursor:pointer;font-weight:600}.rtbox .rtrow input{width:20px;height:20px;margin-top:2px;flex:none}.rtbox .rtrow small{display:block;font-size:13px;color:#5f5b54;font-weight:500;margin-top:2px}.rtbox .rtrow.dis{opacity:.6;cursor:default}.rtbox .rtok{color:#1f7a3a}.rtbox .rtmsg{margin:10px 0 0;font-weight:700;font-size:14px}.rtbox .rtmsg.ok{color:#1f7a3a}.rtbox .rtmsg.err,.rtbox .err{color:#c0261c}.rtbox .rtbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1050,6 +1051,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 <div class="tpdlg hidden" id="gDlg" role="dialog" aria-modal="true" aria-labelledby="gdT"><div class="tpbox gbox" id="gDlgBox"></div></div>
 <div class="tpdlg hidden" id="fcDlg" role="dialog" aria-modal="true" aria-labelledby="fcT"><div class="tpbox fcbox" id="fcBox"></div></div>
 <div class="tpdlg hidden" id="ipNewDlg" role="dialog" aria-modal="true" aria-labelledby="ipNT"><div class="tpbox fcbox" id="ipNewBox"></div></div>
+<div class="tpdlg hidden" id="rtDlg" role="dialog" aria-modal="true"><div class="tpbox rzbox rtbox" id="rtBox"></div></div>
 <div class="tpdlg hidden" id="rDlg" role="dialog" aria-modal="true" aria-labelledby="rzT"><div class="tpbox rzbox" id="rDlgBox"></div></div>
 <div class="tpdlg hidden" id="esRaw" role="dialog" aria-modal="true" aria-labelledby="esRawT"><div class="tpbox esrawbox" id="esRawBox"></div></div>
 <div id="testBar" class="hidden" role="status"><b><i class="tbl">MOD </i>TEST</b><span>date de test, separate de cele reale</span><button id="testExit">Ieși<i class="tbl"> din test</i></button></div>
@@ -1107,6 +1109,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
     <button class="ghost sm" id="dToday">Azi</button>
     <button class="ghost sm" id="dCal" aria-expanded="false">Calendar</button>
     <span class="grow"></span>
+    <button class="ghost sm hidden" id="dRec">Recuperează listele din test</button>
     <button class="ghost sm" id="dDel">Șterge liste</button>
   </div>
   <div class="cal hidden" id="cal"></div>
@@ -1677,7 +1680,7 @@ function renderDay(){
   const dt=pdate(curDay),td=dkey(new Date()),info=dayIdx[curDay];
   $('dTitle').textContent=`${ZILE[dt.getDay()].replace(/^./,c=>c.toUpperCase())}, ${dt.getDate()} ${LUNI[dt.getMonth()]} ${dt.getFullYear()}`;
   $('dSub').textContent=(curDay===td?'azi · ':'')+(orders.length?`${orders.length} comenzi în ${tranches().length} ${tranches().length>1?'liste':'listă'}`:'nicio listă încărcată');
-  $('dToday').disabled=curDay===td;$('dDel').classList.toggle('hidden',!orders.length&&!Object.keys(dayIdx).length);
+  $('dToday').disabled=curDay===td;$('dDel').classList.toggle('hidden',!orders.length&&!Object.keys(dayIdx).length);try{$('dRec').classList.toggle('hidden',!isAdmin||!store)}catch(e){}
   if(orders.length){const m=meta||{},nt=(m.tranches||[]).length;$('dropT').textContent=nt>1?`${dshort(curDay)}: ${nt} liste, comenzile 1–${m.tranches[nt-1].to}`:`${dshort(curDay)}: ${m.file||'listă fără nume'}`;
     const lt=nt?m.tranches[nt-1]:m;$('dropS').textContent=`${nt>1?'ultima adăugată':'încărcată'}${lt.by?' de '+lt.by:''}${lt.at?' la '+hhmm(lt.at):''} · trage următorul fișier ca să-l adaugi în continuare`}
   else{$('dropT').textContent=`Trage aici exportul de comenzi pentru ${dshort(curDay)}`;$('dropS').textContent='sau apasă butonul ca să alegi fișierul (.xlsx)'}
@@ -2545,6 +2548,52 @@ $('dCal').onclick=()=>{const h=$('cal').classList.toggle('hidden');$('dCal').set
 $('cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.day){setDay(b.dataset.day);$('cal').classList.add('hidden');$('dCal').setAttribute('aria-expanded','false');return}
   const c=calMonth||pdate(curDay);calMonth=new Date(c.getFullYear(),c.getMonth()+(b.id==='cNext'?1:-1),1);renderCal()};
 $('dDel').onclick=()=>{if(!canEdit('verif'))return roMsg();openDel()};
+/* Recuperarea listelor din modul test (decembrie 2026, la cererea utilizatorului): modul test a fost scos, dar listele lui au rămas în baza de date
+   (m_T<zi>, p_T<zi>_i, index_t; bifele pe listId). Doar administratorii: „Recuperează listele din test” (#dRec) arată zilele cu liste de test;
+   ziua fără listă reală primește lista de test ca listă a zilei (același listId → toate bifele rămân); ziua cu listă reală primește comenzile care
+   lipsesc ca listă nouă (tranșă cu `rt` = listId-ul de test), renumerotate după ultima, iar bifele lor sunt copiate cu numerele noi.
+   Datele de test nu se șterg (rămân ca backup). */
+let rtRows=[],rtBusy=false;
+async function rtParts(zi,m,day){const out=[];for(let i=0;i<(m.parts||0);i++){const p=await zi.doc(`p_${day}_${i}`).get();if(p.exists){const x=p.data();if(x.listId===m.listId)out.push(...(x.orders||[]))}}return out.sort((a,b)=>a.nr-b.nr)}
+async function rtLoad(){const zi=store.col('zi'),ix=await zi.doc('index_t').get(),days=Object.keys((ix.exists&&ix.data().days)||{}).filter(d=>ix.data().days[d]).sort().reverse(),R=[];
+  for(const d of days){const tm=await zi.doc('m_T'+d).get();if(!tm.exists)continue;const T=tm.data(),to=await rtParts(zi,T,'T'+d);if(!to.length)continue;
+    const rm=await zi.doc('m_'+d).get(),M=rm.exists?rm.data():null,ro=M?await rtParts(zi,M,d):[];
+    const done=!!M&&(M.listId===T.listId||(M.tranches||[]).some(t=>t.rt===T.listId)),ids=new Set(ro.map(o=>o.id)),nou=to.filter(o=>!ids.has(o.id));
+    R.push({d,T,to,M,ro,nou,done})}
+  return R}
+function rtRender(msg,cls){const b=$('rtBox');
+  const row=r=>{const dis=r.done||(r.M&&!r.nou.length);const st=r.done?'<b class="rtok">✓ deja recuperată</b>':!r.M?`ziua nu are listă: se pune lista de test (${r.to.length} comenzi, cu bifele ei)`:r.nou.length?`ziua are deja o listă (${r.ro.length} comenzi): se adaugă ca listă nouă ${r.nou.length} comenzi${r.to.length-r.nou.length?`; ${r.to.length-r.nou.length} sunt deja în lista zilei și se sar`:''}`:`toate cele ${r.to.length} comenzi sunt deja în lista zilei`;
+    return `<label class="rtrow${dis?' dis':''}"><input type="checkbox" data-rt="${r.d}"${dis?' disabled':' checked'}><span><b>${dshort(r.d)}</b> · listă de test cu ${r.to.length} comenzi<small>${st}</small></span></label>`};
+  b.innerHTML=`<h3>Recuperează listele din test</h3><p class="rtp">Listele făcute în modul test (până la 9–10.12.2026) au rămas salvate. Bifează zilele și apasă „Recuperează”: apar în calendar ca listele obișnuite, cu culesul, facturarea, ambalarea și AWB-urile lor. Copiile de test rămân neatinse.</p>`+
+    (rtRows.length?`<div class="rtlist">${rtRows.map(row).join('')}</div>`:'<p class="rtp"><b>Nu am găsit liste de test.</b></p>')+
+    `<div class="rtmsg ${cls||''}" id="rtMsg">${msg||''}</div><div class="rtbtns"><button class="ghost" id="rtClose">Închide</button>${rtRows.some(r=>!r.done&&(!r.M||r.nou.length))?`<button class="primary" id="rtGo">Recuperează</button>`:''}</div>`;
+  $('rtClose').onclick=()=>$('rtDlg').classList.add('hidden');const g=$('rtGo');if(g)g.onclick=rtGo}
+async function rtOpen(){if(!isAdmin||!store)return;$('rtDlg').classList.remove('hidden');$('rtBox').innerHTML='<h3>Recuperează listele din test</h3><p class="rtp">Caut listele din test…</p>';
+  try{rtRows=await rtLoad();rtRender()}catch(e){$('rtBox').innerHTML=`<h3>Recuperează listele din test</h3><p class="rtp err">Nu am putut citi listele de test: ${esc(e.message||e.code||String(e))}</p><div class="rtbtns"><button class="ghost" onclick="$('rtDlg').classList.add('hidden')">Închide</button></div>`}}
+// bifele comenzilor adăugate, cu numerele noi (map: nr vechi → nr nou); calupurile trimise rămân trimise dacă toate comenzile lor erau în calupuri trimise
+function rtBife(tb,map,nou,bs){const upd={},mv=(g,k,v)=>{(upd[g]=upd[g]||{})[k]=v};
+  for(const g of ['v','f','a','r','w'])for(const k in (tb[g]||{}))if(tb[g][k]&&map.has(String(k)))mv(g,String(map.get(String(k))),tb[g][k]);
+  for(const g of ['p','q','k'])for(const k in (tb[g]||{})){const i=k.indexOf('_'),nr=i>0?k.slice(0,i):'';if(tb[g][k]&&map.has(nr))mv(g,map.get(nr)+k.slice(i),tb[g][k])}
+  for(const k in (tb.x||{}))if(tb.x[k])mv('x',k,tb.x[k]);
+  const sent=new Map();for(const k in (tb.s||{})){const v=tb.s[k];if(!v)continue;const [a,b]=k.split('-').map(Number);for(let n=a;n<=b;n++)sent.set(n,v)}
+  for(let i=0;i<nou.length;i+=bs){const ch=nou.slice(i,i+bs);if(ch.every(o=>sent.has(o._old)))mv('s',`${ch[0].nr}-${ch[ch.length-1].nr}`,sent.get(ch[0]._old))}
+  return upd}
+async function rtOne(r){const zi=store.col('zi');
+  if(!r.M){await writeList(r.to,{...r.T,day:r.d},null);noteMissing(r.to,r.d);return `${dshort(r.d)}: lista de test pusă ca listă a zilei (${r.to.length} comenzi)`}
+  const M=r.M,start=r.ro.reduce((m,o)=>Math.max(m,o.nr),0),tr=M.tranches?.length?M.tranches:[{from:1,to:start,at:M.at,by:M.by,file:M.file}],t=tr.length,map=new Map();
+  const nou=r.nou.map((o,i)=>{map.set(String(o.nr),start+i+1);return {...o,_old:o.nr,nr:start+i+1,t}});
+  const tb=await store.col('bife').doc(r.T.listId).get(),upd=rtBife(tb.exists?tb.data():{},map,nou,M.bsize||bsize());
+  const all=r.ro.map(o=>({...o,t:o.t||0})).concat(nou.map(({_old,...o})=>o));
+  const m={...M,day:r.d,tranches:[...tr,{from:start+1,to:start+nou.length,at:r.T.at||Date.now(),by:r.T.by||me(),file:(r.T.file||'listă')+' · recuperată din test',rt:r.T.listId}]};
+  await writeList(all,m,M);if(Object.keys(upd).length)await merge(store.col('bife').doc(M.listId),upd);noteMissing(nou,r.d);
+  return `${dshort(r.d)}: ${nou.length} comenzi adăugate ca listă nouă (${start+1}–${start+nou.length})`}
+async function rtGo(){if(rtBusy)return;const sel=[...$('rtBox').querySelectorAll('input[data-rt]:checked:not(:disabled)')].map(x=>x.dataset.rt);
+  if(!sel.length)return rtRender('Bifează cel puțin o zi.','err');rtBusy=true;const out=[];
+  try{for(const d of sel){const r=rtRows.find(x=>x.d===d);if(!r)continue;$('rtMsg').textContent=`Recuperez ${dshort(d)}…`;out.push(await rtOne(r))}
+    rtRows=await rtLoad();rtRender('✓ '+out.join(' · ')+'. Deschide ziua din calendar ca s-o vezi.','ok')}
+  catch(e){rtRender((out.length?'✓ '+out.join(' · ')+' · ':'')+'Eroare: '+(e.message||e.code||e),'err')}finally{rtBusy=false}}
+$('dRec').onclick=rtOpen;
+
 $('delBox').onclick=e=>{const b=e.target.closest('button[data-del]');if(b)doDel(b.dataset.del)};
 $('replAdd').onclick=async()=>{if(!pending)return;const P=pending;await append(P.list,P.name);replPlace(false);if(P.src==='es'&&P.es)esDone(P.es.n,P.es.fara)};
 $('part').onchange=()=>{renderStats();renderVerif();renderPick();renderAmb()};
@@ -2726,6 +2775,7 @@ function applyRO(){for(const k of ['verif','fact','pick','amb','fbe','fbec','inv
   document.body.classList.toggle('no-ack',!canEdit('pick')&&!canEdit('amb'));
   /* banda „Doar vizualizare” a fost scoasă la cererea utilizatorului; rămâne mesajul de jos (roMsg) la încercarea de modificare */}
 function applyAccess(list){
+  try{$('dRec').classList.toggle('hidden',!isAdmin||!store)}catch(e){}
   allowed=list?new Set(list):null;if(!isAdmin&&testMode)setTestMode(false);
   for(const t of tabs)$('t-'+t).classList.toggle('hidden',!canSee(t)||t==='fact'||(t==='test'&&!isAdmin)); // Facturare e acum în Lista comenzi
   $('st-prod').classList.toggle('hidden',!canSee('invp'));$('st-amb').classList.toggle('hidden',!canSee('inva'));
