@@ -6,9 +6,13 @@ Aplicație într-o singură pagină (UI în română): încarci exportul de come
 Nume companie, Nume delegat (pe telefon, sub 700px: câte un card pe comandă, ca la Picking — Nr., „N produse”, canal, Id, client, telefon, companie/delegat/cod fiscal dacă există, apoi fiecare produs „cantitate × SKU denumire”; comenzile cu 2+ bucăți au tot cardul galben șters); Nr. crt rămâne normal (fără evidențiere, chiar dacă se repetă); comenzile cu 2+ bucăți în total (2+ produse diferite sau un produs cu cantitate 2+; `yel(o)`) au toate rândurile pe fundal galben șters #F8EBC0 (clasa `mp`, și la Facturare și pe cardurile de telefon; verdele „Facturat” și roșul de lipsă au prioritate), fără bară în stânga și fără eticheta „N produse” (scoase la cererea utilizatorului); iar doar cantitățile 2+ au etichetă turcoaz (fără fundal colorat pe rând, ca să nu se confunde cu verdele de la bife) (și la Picking; la printare sunt încadrate). Picking-ul (în meniu „Picking”, fost „Picking pe calupuri”) e pe calupuri de 20 de comenzi (mărimea calupului se schimbă în Setări → Picking, „Comenzi pe calup”), coloane în ordinea: (Cules) Nr. comandă, SKU, Cantitate, Denumire, Rând, Alveolă. Exportul se citește doar în browser.
 
 ## Temă
-60% #1A1C21 (fundal, meniu) · 30% #ECE6DA (suprafețe: carduri, tabele, câmpuri, cu text închis) · 10% #00D8F2 (doar detalii mici: secțiunea activă,
-bare de progres, etichete 2+, R/A, bulina de conectare). Verde/roșu rămân pentru cules/lipsă. Stilul temei e blocul `<style id="tema">` din
-`src/pagina.html` (copie în `src/tema.css`), pus după stilul de bază ca să-l suprascrie.
+Din decembrie 2026, la cererea utilizatorului (varianta A, după preview), **paleta neon pe toată aplicația**, cu aceeași structură: fundal bleumarin #070b1f
+(cu strălucire discretă mov/turcoaz, blocul `<style id="paleta">`), suprafețe (carduri, tabele, câmpuri, ferestre) #111836 / #18204a cu text #eef1ff și
+contururi #28315f / #36407a, text secundar #8d96c7 / #a3abd8; turcoaz #00D8F2 pentru detalii mici (secțiunea activă, bare de progres, etichete 2+, R/A);
+butoanele principale (pline) au gradient mov–albastru (#7c4dff → #3b82f6), ca tabul activ din meniu; cele cu contur (`.ghost`) au contur #3a4580.
+Verde/roșu/galben rămân pentru cules-facturat / lipsă / 2+ bucăți, închise ca să se citească pe fundal închis (ex. rând cules #0f3a2b, lipsă #3d1424, 2+ #30280e).
+Culorile vechi (60% #1A1C21 · 30% bej #ECE6DA · 10% #00D8F2) au fost recolorate direct în stilul de bază și în `#tema` (după proprietate: fundal / text / contur;
+`light-dark()` → varianta închisă); `#neon` (Acasă, meniu, bara de sus) a rămas neatins, iar printarea (`printDoc`) rămâne pe alb. Nu se folosesc `:has()` sau `color-mix()` (Zebra, Chrome 101).
 
 ## Lucru în echipă
 Unul încarcă exportul → lista devine comună pentru toți. Dacă există deja o listă, încărcarea întreabă:
