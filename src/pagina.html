@@ -992,6 +992,62 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 #delBox .deltxt{flex-basis:100%;display:flex;flex-direction:column;gap:6px;font-weight:600}#delBox .deltxt input{font:inherit;font-weight:800;letter-spacing:.06em;padding:10px 12px;border-radius:10px;border:2px solid #c0261c;max-width:260px;text-transform:uppercase}#delBox #delAllGo:disabled{opacity:.45;cursor:not-allowed}
 .rtbox .rtp{margin:6px 0 10px;font-size:15px;line-height:1.4;color:#3d3a35}.rtbox .rtlist{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}.rtbox .rtrow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:2px solid #cfc8ba;background:#fff;cursor:pointer;font-weight:600}.rtbox .rtrow input{width:20px;height:20px;margin-top:2px;flex:none}.rtbox .rtrow small{display:block;font-size:13px;color:#5f5b54;font-weight:500;margin-top:2px}.rtbox .rtrow.dis{opacity:.6;cursor:default}.rtbox .rtok{color:#1f7a3a}.rtbox .rtmsg{margin:10px 0 0;font-weight:700;font-size:14px}.rtbox .rtmsg.ok{color:#1f7a3a}.rtbox .rtmsg.err,.rtbox .err{color:#c0261c}.rtbox .rtsum{margin:4px 0 10px;font-size:16px}.rtbox h4{margin:14px 0 6px;font-family:"Barlow Condensed",sans-serif;font-size:20px}.rtbox .rtrl{cursor:default;justify-content:space-between;align-items:center;padding:8px 12px}.rtbox .rtrl.miss{border-color:#e0a39d;background:#fbeceb}.rtbox .rtno{color:#c0261c}.rtbox .rtrl>b{flex:none;font-size:13px}.rtbox .rtlist{max-height:min(46vh,420px)}.rtbox .rtbtns{flex-wrap:wrap;display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
 </style>
+<style id="neon">
+/* Aspect „neon” pentru Acasă (calculator și telefon), meniul cu taburi și bara de sus de pe telefon (decembrie 2026, ales de utilizator după preview; înlocuiește aspectul vechi al acestor părți, pentru toți; restul aplicației rămâne pe tema de bază). Fără :has / color-mix (Zebra, Chrome 101). */
+html{--nbg:#070b1f;--nline:rgba(120,140,255,.16);--nmute:#8d96c7;--nink:#eef1ff;--ncard:rgba(17,24,64,.72)}
+html.homed body{background:radial-gradient(900px 520px at 75% -10%,rgba(139,92,246,.22),transparent 60%),radial-gradient(700px 520px at 5% 110%,rgba(34,211,238,.13),transparent 60%),#070b1f;background-attachment:fixed}
+html .mbar{background:rgba(6,9,26,.94);border-bottom-color:var(--nline)}
+html .mbar button,html .mbar .mout{border-color:var(--nline);background:rgba(17,24,64,.6)}
+html .mbar small{color:#22d3ee}
+html .hmenu{background:rgba(6,9,26,.9);border-color:var(--nline)}html .hmenu:hover{border-color:#a78bfa;color:#c4b5fd}
+/* meniul din stânga */
+html .side{background:#060a1c;border-right-color:var(--nline)}
+html #side .mhead,html #side .foot{border-color:var(--nline)}
+html #side .mbrand small{background:linear-gradient(90deg,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.08em;text-transform:uppercase}
+html #side .logo-wrap{border-radius:50%;box-shadow:0 0 0 2px rgba(34,211,238,.45),0 0 18px rgba(34,211,238,.3)}
+html #side .mclose{background:rgba(17,24,64,.7)}html #side .mbrand{min-width:0;overflow:hidden;text-overflow:ellipsis}html #side .mclose{margin-left:auto}
+html #side .lbl.mg{color:#5c669b}
+html #side button[role=tab]{color:#b7bde4}
+html #side button[role=tab]:hover{background:rgba(120,140,255,.08)}
+html #side .mic{color:#7c86c4}
+html #side button[role=tab][aria-selected=true]{color:#fff;background:linear-gradient(90deg,rgba(139,92,246,.92),rgba(59,130,246,.85));border-color:rgba(167,139,250,.7);box-shadow:0 8px 24px rgba(139,92,246,.4)}
+html #side button[role=tab][aria-selected=true] .mic{color:#fff}
+html #side .mbd{background:rgba(34,211,238,.14);color:#22d3ee}html #side .mbd.ye{background:rgba(251,191,36,.14);color:#fbbf24}html #side .mbd.rd{background:rgba(251,113,133,.15);color:#fb7185}
+html #side button[role=tab][aria-selected=true] .mbd{background:rgba(255,255,255,.18);color:#fff}
+html #side .foot{color:var(--nmute)}
+/* Acasă pe calculator (desenul SVG) */
+html .homeart{background:transparent}
+html .homeart.hmode{background:transparent!important}
+html .hlogo .hring{fill:#0b1130}
+html .hn .hc{fill:#0e1538;stroke:var(--nc,#22d3ee);stroke-width:2.5}
+html .hn .hin{stroke:rgba(255,255,255,.08)}
+html .hn .hi{stroke:var(--nc,#22d3ee)}
+html .hn text.ht{fill:#eef1ff}
+html .hn:hover .hc,html .hn:focus-visible .hc,html .hn:active .hc{fill:#141c48}
+html .hn:hover .hr,html .hn:focus-visible .hr{stroke:var(--nc,#22d3ee)}
+html .hn:hover text.ht,html .hn:focus-visible text.ht{fill:var(--nc,#22d3ee)}
+html .hn[data-go=dash]{--nc:#a78bfa}html .hn[data-go=verif]{--nc:#22d3ee}html .hn[data-go=pick]{--nc:#fbbf24}html .hn[data-go=amb]{--nc:#f472b6}
+html .hn[data-go=fbe]{--nc:#a78bfa}html .hn[data-go=inv]{--nc:#60a5fa}html .hn[data-go=ret]{--nc:#fbbf24}html .hn[data-go=gest]{--nc:#34d399}
+/* Acasă pe telefon / Zebra */
+.hms{display:none}
+html .hms{display:block;font:700 calc(var(--kf,1)*12.5px)/1.15 Barlow,sans-serif;letter-spacing:0;text-transform:none;color:rgb(var(--c));margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html .hms:empty{display:none}
+html .hmd{background:linear-gradient(150deg,rgba(139,92,246,.34),rgba(17,24,64,.82) 55%,rgba(34,211,238,.16));border-color:rgba(167,139,250,.55);box-shadow:0 0 26px rgba(139,92,246,.22)}
+html .hmd-top{border-bottom-color:rgba(167,139,250,.25)}
+html .hmd-top small{color:#b7bde4}
+html .hmd .hmi{background:rgba(139,92,246,.3);border-color:rgba(167,139,250,.5)}html .hmd .hmi svg{stroke:#c4b5fd}
+html .hmarr{background:rgba(255,255,255,.08)}
+html .hmk>div{background:rgba(7,11,31,.55);border:1px solid rgba(var(--c),.4)}
+html .hmk>div:nth-child(1){--c:167,139,250}html .hmk>div:nth-child(2){--c:34,211,238}html .hmk>div:nth-child(3){--c:251,191,36}html .hmk>div:nth-child(4){--c:52,211,153}
+html .hmk b{text-shadow:0 0 12px rgba(var(--c),.55)}
+html .hmk .k4{color:#a78bfa}html .hmk .k1{color:#22d3ee}html .hmk .k2{color:#fbbf24}html .hmk .k3{color:#34d399}html .hmk .k3.bad{color:#fb7185}html .hmk .k4.zero{color:#6d77ad}
+html .hmk>div:nth-child(4).bad{--c:251,113,133}
+html .hmk span{color:#c4c9ee}
+html .hmc{--c:34,211,238;background:rgba(17,24,64,.72);border-color:rgba(var(--c),.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 16px rgba(var(--c),.12)}
+html .hmc[data-go=pick]{--c:251,191,36}html .hmc[data-go=amb]{--c:236,72,153}html .hmc[data-go=fbe]{--c:167,139,250}html .hmc[data-go=inv]{--c:96,165,250}html .hmc[data-go=ret]{--c:251,191,36}html .hmc[data-go=gest]{--c:52,211,153}
+html .hmc .hmi{background:rgba(var(--c),.16);border-color:rgba(var(--c),.4);box-shadow:0 0 12px rgba(var(--c),.3)}html .hmc .hmi svg{stroke:rgb(var(--c))}
+html .hmc b{color:#eef1ff;display:block;min-width:0;overflow:hidden}html .hmc.wide small{color:rgb(var(--c))}
+</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -1195,7 +1251,6 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
         <div class="smcard">
           <div class="smrow nt" style="flex-wrap:wrap"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-16 6 16M6.5 14h7M17 20l2.5-7 2.5 7"/></svg></span><span class="smtx"><span class="smt">Mărimea textului</span><span class="sms">Doar pe acest telefon</span></span>
             <span class="smstep"><button type="button" class="smsq" id="smZm" aria-label="Text mai mic" style="font-size:15px">A</button><b id="smZv" style="width:52px">100%</b><button type="button" class="smsq" id="smZp" aria-label="Text mai mare" style="font-size:23px">A</button></span></div>
-          <label class="smrow nt"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="smtx"><span class="smt">Sunet și vibrație la scanare</span><span class="sms">Bip și vibrație la Picking, FBE, Ambalare</span></span><input type="checkbox" class="smsw" id="smSnd"></label>
         </div>
         <div class="smlbl">Picking</div>
         <div class="smcard"><div class="smrow nt" style="flex-wrap:wrap"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg></span><span class="smtx"><span class="smt">Comenzi pe calup</span><span class="sms">Pentru toată echipa</span></span>
@@ -3148,16 +3203,18 @@ const HOME_T={dash:['Dashboard','<path d="M8 44a24 24 0 0 1 48 0"/><path d="M32 
  loc:['Locații produse','<path d="M8 58V30M56 58V30M8 42h48M8 56h48"/><rect x="13" y="47" width="10" height="9"/><rect x="27" y="47" width="10" height="9"/><rect x="41" y="33" width="10" height="9"/><rect x="14" y="33" width="10" height="9"/><path d="M32 30c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z"/><circle cx="32" cy="15" r="3"/>']};
 const LOGO_URL='__LOGO__';
 const hIco=k=>`<span class="hmi"><svg viewBox="0 0 64 64" aria-hidden="true">${HOME_T[k][1]}</svg></span>`;
-function homeNums(){const O=orders,st=dayStats(O),miss=allMissing().length;let fb=0;try{fb=Object.values((typeof fbes!=='undefined'&&fbes)||{}).filter(o=>o&&o.id&&!o.del&&!o.c).length}catch(e){}return {n:st.n,dp:st.dp,miss,fb}}
+function homeNums(){const O=orders,st=dayStats(O),miss=allMissing().length;let fb=0,df=0,da=0,rw=0;try{fb=Object.values((typeof fbes!=='undefined'&&fbes)||{}).filter(o=>o&&o.id&&!o.del&&!o.c).length}catch(e){}
+  try{df=sentList().reduce((s,x)=>s+x.os.filter(o=>!isAnul(o)&&!prog.f[o.nr]).length,0);da=O.filter(o=>isF(o)&&!isA(o)&&!isAnul(o)).length;rw=Object.values((typeof rets!=='undefined'&&rets)||{}).filter(r=>r&&!r.s).length}catch(e){}return {n:st.n,dp:st.dp,miss,fb,df,da,rw}}
+const homeSt=x=>({verif:x.df?`${x.df} de facturat`:'',pick:x.dp?`${x.dp} de pickuit`:'',amb:x.da?`${x.da} de ambalat`:'',fbe:x.fb?`${x.fb} ${x.fb===1?'deschisă':'deschise'}`:'',ret:x.rw?`${x.rw} în așteptare`:'',inv:''});
 function phoneHome(){const x=homeNums();
-  const c=k=>`<div class="hmc" data-go="${k}" role="link" tabindex="0">${hIco(k)}<b>${esc(HOME_T[k][0])}</b></div>`;
+  const st=homeSt(x),c=k=>`<div class="hmc" data-go="${k}" role="link" tabindex="0">${hIco(k)}<b>${esc(HOME_T[k][0])}<span class="hms" id="hs-${k}">${esc(st[k]||'')}</span></b></div>`;
   return `<div class="hm">
   <div class="hmd" data-go="dash" role="link" tabindex="0"><div class="hmd-top">${hIco('dash')}<div class="hmt"><b>Dashboard</b><small>Sumar activitate și status comenzi</small></div><span class="hmarr">›</span></div>
     <div class="hmk"><div class="hkfb" data-go="fbe" role="link" tabindex="0" title="Deschide FBE"><b class="k4${x.fb?'':' zero'}" id="hk4">${x.fb}</b><span>Comenzi FBE</span></div><div><b class="k1" id="hk1">${x.n}</b><span>Total comenzi</span></div><div><b class="k2" id="hk2">${x.dp}</b><span>De pickuit</span></div><div><b class="k3${x.miss?' bad':''}" id="hk3">${x.miss}</b><span>Fără locație</span></div></div></div>
   <div class="hmg">${['verif','pick','amb','fbe','inv','ret'].map(c).join('')}</div>
   <div class="hmc wide" data-go="gest" role="link" tabindex="0">${hIco('gest')}<div class="hmt"><b>${esc(HOME_T.gest[0])}</b><small>Produse, specificații, coduri EAN</small></div><span class="hmarr">›</span></div>
 </div>`}
-function homeNumsUpd(){const mo=$('mOut');if(mo)mo.hidden=!$('logout')||$('userBox').classList.contains('hidden');const a=$('hk1');if(!a)return;const x=homeNums();a.textContent=x.n;$('hk2').textContent=x.dp;const m=$('hk3');m.textContent=x.miss;m.classList.toggle('bad',!!x.miss);const f=$('hk4');if(f){f.textContent=x.fb;f.classList.toggle('zero',!x.fb)}}
+function homeNumsUpd(){const mo=$('mOut');if(mo)mo.hidden=!$('logout')||$('userBox').classList.contains('hidden');const a=$('hk1');if(!a)return;const x=homeNums();a.textContent=x.n;$('hk2').textContent=x.dp;const m=$('hk3');m.textContent=x.miss;m.classList.toggle('bad',!!x.miss);const f=$('hk4');if(f){f.textContent=x.fb;f.classList.toggle('zero',!x.fb)}const st=homeSt(x);for(const k in st){const e=$('hs-'+k);if(e)e.textContent=st[k]}const m4=m.parentNode;if(m4)m4.classList.toggle('bad',!!x.miss)}
 function renderHome(){
   const box=$('homeArt');if(!box)return;
   const keys=['dash','verif','pick','amb','fbe','inv','ret','gest']; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
