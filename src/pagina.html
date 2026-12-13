@@ -1026,6 +1026,9 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 .fbknote{display:flex;flex-wrap:wrap;gap:8px}.fbknote input{flex:1 1 220px;min-width:0;min-height:40px;border-radius:10px;border:1.5px solid #28315f;background:#111836;color:#eef1ff;padding:0 10px;font:500 15px Barlow,sans-serif}
 .fbknote .ghost{min-height:40px}.fbknote .fbkdel.arm{background:#c0261c;border-color:#ff6b7a;color:#fff}
 .actc.ac-fbk{background:#7c4dff;color:#fff}
+.convsoon{max-width:560px;margin:24px auto;padding:36px 24px;border:1px dashed #36407a;border-radius:18px;background:#111836;color:#eef1ff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.convsoon svg{width:64px;height:64px;fill:none;stroke:#fb923c;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.convsoon b{font:800 28px 'Barlow Condensed',sans-serif}.convsoon p{margin:0;color:#a3abd8;font:500 16px Barlow,sans-serif}
 .rfbar{position:fixed;left:0;top:0;height:3px;width:0;background:#00D8F2;box-shadow:0 0 10px rgba(0,216,242,.8);z-index:10050;opacity:0;pointer-events:none;border-radius:0 3px 3px 0}.rfbar.run{opacity:1;width:85%;transition:width 1.6s cubic-bezier(.1,.7,.2,1)}.rfbar.done{opacity:0;width:100%;transition:width .2s ease-out,opacity .3s ease .2s}
 @media (prefers-reduced-motion:reduce){.rfbar.run{transition:none;width:60%}}
 .actcard{background:#111836;color:#eef1ff;border-radius:18px;padding:16px;box-sizing:border-box;max-width:1100px}.actbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.actbar select,.actbar input{font:600 15px Barlow,sans-serif;min-height:42px;border-radius:10px;border:1.5px solid #28315f;background:#18204a;color:#eef1ff;padding:0 10px}.actbar #actQ{flex:1 1 200px;min-width:0}.actbar .ghost{color:#eef1ff;border-color:#36407a;min-height:42px}
@@ -1072,6 +1075,7 @@ html .hn:hover .hr,html .hn:focus-visible .hr{stroke:var(--nc,#22d3ee)}
 html .hn:hover text.ht,html .hn:focus-visible text.ht{fill:var(--nc,#22d3ee)}
 html .hn[data-go=dash]{--nc:#a78bfa}html .hn[data-go=verif]{--nc:#22d3ee}html .hn[data-go=pick]{--nc:#fbbf24}html .hn[data-go=amb]{--nc:#f472b6}
 html .hn[data-go=fbe]{--nc:#a78bfa}html .hn[data-go=inv]{--nc:#60a5fa}html .hn[data-go=ret]{--nc:#fbbf24}html .hn[data-go=gest]{--nc:#34d399}
+html .hn[data-go=conv]{--nc:#fb923c}
 /* Acasă pe telefon / Zebra */
 .hms{display:none}
 html .hms{display:block;font:700 calc(var(--kf,1)*12.5px)/1.15 Barlow,sans-serif;letter-spacing:0;text-transform:none;color:rgb(var(--c));margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1089,6 +1093,7 @@ html .hmk>div:nth-child(4).bad{--c:251,113,133}
 html .hmk span{color:#c4c9ee}
 html .hmc{--c:34,211,238;background:rgba(17,24,64,.72);border-color:rgba(var(--c),.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 16px rgba(var(--c),.12)}
 html .hmc[data-go=pick]{--c:251,191,36}html .hmc[data-go=amb]{--c:236,72,153}html .hmc[data-go=fbe]{--c:167,139,250}html .hmc[data-go=inv]{--c:96,165,250}html .hmc[data-go=ret]{--c:251,191,36}html .hmc[data-go=gest]{--c:52,211,153}
+html .hmc[data-go=conv]{--c:251,146,60}
 html .hmc .hmi{background:rgba(var(--c),.16);border-color:rgba(var(--c),.4);box-shadow:0 0 12px rgba(var(--c),.3)}html .hmc .hmi svg{stroke:rgb(var(--c))}
 html .hmc b{color:#eef1ff;display:block;min-width:0;overflow:hidden}html .hmc.wide small{color:rgb(var(--c))}
 </style>
@@ -1158,6 +1163,7 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
    <button role="tab" id="t-inv" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4zM6 9V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M4 14h16"/></svg></span><span class="mtx">Inventar</span><span class="cnt" id="c-inv"></span><span class="mbd" id="b-inv"></span></button>
   <button role="tab" id="t-ret" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><span class="mtx">Retururi</span><span class="cnt" id="c-ret"></span><span class="mbd" id="b-ret"></span></button>
   <button role="tab" id="t-gest" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg></span><span class="mtx">Gestiune</span><span class="cnt" id="c-gest"></span><span class="mbd" id="b-gest"></span></button>
+  <button role="tab" id="t-conv" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></span><span class="mtx">Conversii</span><span class="cnt" id="c-conv"></span><span class="mbd" id="b-conv"></span></button>
   <div class="lbl mg">Sistem</div>
   <button role="tab" id="t-setari" aria-selected="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="mtx">Setări</span><span class="cnt" id="c-setari"></span><span class="mbd" id="b-setari"></span></button>
   <div class="foot" id="sideFoot"></div>
@@ -1477,6 +1483,10 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
   </section>
 
 
+  <section id="p-conv" class="hidden">
+    <h2 class="ptitle">Conversii</h2>
+    <div class="convsoon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 22h36M38 12l10 10-10 10M54 42H18M26 32L16 42l10 10"/></svg><b>În curând</b><p>Aici vor fi conversiile. Conținutul secțiunii urmează.</p></div>
+  </section>
   <section id="p-gest" class="hidden">
     <h2 class="ptitle">Gestiune</h2>
     <div class="subtabs" role="tablist" aria-label="Gestiune">
@@ -3082,7 +3092,7 @@ $('delBox').onclick=e=>{const b=e.target.closest('button[data-del]');if(b)doDel(
 $('replAdd').onclick=async()=>{if(!pending)return;const P=pending;await append(P.list,P.name);replPlace(false);if(P.src==='es'&&P.es)esDone(P.es.n,P.es.fara)};
 $('part').onchange=()=>{renderStats();renderVerif();renderPick();renderAmb()};
 $('replNo').onclick=()=>{const es=pending&&pending.src==='es';pending=null;$('repl').classList.add('hidden');replPlace(false);if(es)say($('esMsg'),'Lista n-a fost creată; comenzile bifate au rămas bifate.','')};
-const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','gest','setari']; // „Locații produse” a fost mutat în Gestiune (decembrie 2026)
+const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','gest','conv','setari']; // „Locații produse” a fost mutat în Gestiune (decembrie 2026)
 // cu meniul deschis pe telefon, pagina din spate e blocată (altfel derularea trece în fundal, mai ales pe iPhone)
 /* bara de sus de pe telefon copiază titlul secțiunii deschise (și se actualizează când se schimbă data) */
 function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');const m=$('mTitle');m.classList.remove('two');m.innerHTML=t?t.innerHTML:'';
@@ -3380,6 +3390,7 @@ const HOME_T={dash:['Dashboard','<path d="M8 44a24 24 0 0 1 48 0"/><path d="M32 
  inv:['Inventar','<rect x="8" y="34" width="22" height="20" rx="2"/><rect x="34" y="34" width="22" height="20" rx="2"/><rect x="21" y="12" width="22" height="20" rx="2"/><path d="M16 34v7M42 34v7M29 12v7"/><path d="M26 22l4 4 8-8" stroke-width="2.4"/>'],
  ret:['Retururi','<path d="M14 26l18-9 18 9v20L32 55 14 46z"/><path d="M14 26l18 9 18-9M32 35v20"/><path d="M56 30a20 20 0 0 1-8 18"/><path d="M8 34a20 20 0 0 1 8-18"/><path d="M47 44l1 4.5 4.5-1M17 20l-1-4.5-4.5 1"/>'],
  gest:['Gestiune','<rect x="10" y="12" width="44" height="42" rx="5"/><path d="M10 24h44M23 12v42"/><path d="M31 33h15M31 41h11M31 49h7"/><path d="M14 31h5M14 38h5M14 45h5"/>'],
+ conv:['Conversii','<path d="M10 22h36M38 12l10 10-10 10"/><path d="M54 42H18M26 32L16 42l10 10"/>'],
  loc:['Locații produse','<path d="M8 58V30M56 58V30M8 42h48M8 56h48"/><rect x="13" y="47" width="10" height="9"/><rect x="27" y="47" width="10" height="9"/><rect x="41" y="33" width="10" height="9"/><rect x="14" y="33" width="10" height="9"/><path d="M32 30c-6-7-9-11-9-15a9 9 0 0 1 18 0c0 4-3 8-9 15z"/><circle cx="32" cy="15" r="3"/>']};
 const LOGO_URL='__LOGO__';
 const hIco=k=>`<span class="hmi"><svg viewBox="0 0 64 64" aria-hidden="true">${HOME_T[k][1]}</svg></span>`;
@@ -3391,14 +3402,13 @@ function phoneHome(){const x=homeNums();
   return `<div class="hm">
   <div class="hmd" data-go="dash" role="link" tabindex="0"><div class="hmd-top">${hIco('dash')}<div class="hmt"><b>Dashboard</b><small>Sumar activitate și status comenzi</small></div><span class="hmarr">›</span></div>
     <div class="hmk"><div class="hkfb" data-go="fbe" role="link" tabindex="0" title="Deschide FBE"><b class="k4${x.fb?'':' zero'}" id="hk4">${x.fb}</b><span>Comenzi FBE</span></div><div><b class="k1" id="hk1">${x.n}</b><span>Total comenzi</span></div><div><b class="k2" id="hk2">${x.dp}</b><span>De pickuit</span></div><div><b class="k3${x.miss?' bad':''}" id="hk3">${x.miss}</b><span>Fără locație</span></div></div></div>
-  <div class="hmg">${['verif','pick','amb','fbe','inv','ret'].map(c).join('')}</div>
-  <div class="hmc wide" data-go="gest" role="link" tabindex="0">${hIco('gest')}<div class="hmt"><b>${esc(HOME_T.gest[0])}</b><small>Produse, specificații, coduri EAN</small></div><span class="hmarr">›</span></div>
+  <div class="hmg">${['verif','pick','amb','fbe','inv','ret','gest','conv'].map(c).join('')}</div>
 </div>`}
 function homeNumsUpd(){const mo=$('mOut');if(mo)mo.hidden=true; // „Ieși” din dreapta sus a fost înlocuit de butonul de rapoarte (decembrie 2026); ieșirea e jos în meniu și în Setări
 const a=$('hk1');if(!a)return;const x=homeNums();a.textContent=x.n;$('hk2').textContent=x.dp;const m=$('hk3');m.textContent=x.miss;m.classList.toggle('bad',!!x.miss);const f=$('hk4');if(f){f.textContent=x.fb;f.classList.toggle('zero',!x.fb)}const st=homeSt(x);for(const k in st){const e=$('hs-'+k);if(e)e.textContent=st[k]}const m4=m.parentNode;if(m4)m4.classList.toggle('bad',!!x.miss)}
 function renderHome(){
   const box=$('homeArt');if(!box)return;
-  const keys=['dash','verif','pick','amb','fbe','inv','ret','gest']; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
+  const keys=['dash','verif','pick','amb','fbe','inv','ret','gest','conv']; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
   const PH=(box.clientWidth||document.documentElement.clientWidth)<700;
   box.classList.toggle('hmode',PH);
   if(PH){box.innerHTML=phoneHome();homeNumsUpd();box.dataset.ph='true';const hm=box.querySelector('.hm'),bw=box.clientWidth||390,bh=box.clientHeight||700;const k=Math.max(.6,Math.min(1.45,bw/390,bh/700));hm.style.setProperty('--k',k.toFixed(3));hm.style.setProperty('--kf',Math.max(.82,Math.min(1.4,bw/390,bh/700*1.12)).toFixed(3));if(hm.scrollHeight>bh+1)hm.style.setProperty('--kf',Math.max(.7,k).toFixed(3));return} // telefon: carduri (modelul trimis de utilizator); desenul SVG rămâne pe calculator
