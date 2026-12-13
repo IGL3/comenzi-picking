@@ -82,6 +82,12 @@ service cloud.firestore {
       allow write: if poate('loc') || poate('prod');
     }
 
+    // Rapoarte și sugestii (butonul din dreapta sus): oricine din echipă trimite (u = emailul lui); le citesc, le schimbă starea și le șterg doar administratorii.
+    match /firma/quasar/feedback/{doc} {
+      allow read, update, delete: if admin();
+      allow create: if membru() && request.resource.data.u == mail();
+    }
+
     // Jurnalul de activitate (Setări → Activitate): fiecare cont scrie doar în documentul lui pe zi (<zi>_<email cu „,”>)
     // și doar adaugă rânduri noi (nu poate schimba sau șterge ce a scris); îl citesc și îl curăță (după 90 de zile) doar administratorii.
     match /firma/quasar/jurnal/{doc} {
