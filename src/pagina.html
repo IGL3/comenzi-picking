@@ -2253,12 +2253,12 @@ function renderAmb(){$('aAnul').innerHTML=anulBar();setTimeout(()=>{try{awbAuto(
   if(!L.length){$('aBody').innerHTML=`<div class="empty">${all.length?'Toate comenzile facturate sunt ambalate și trimise.':'Încă nu e nicio comandă facturată în ziua asta.'}</div>`;return}
   const allOn=L.every(isA);
   if(isPhone()){$('aBody').innerHTML=`<div class="pcards">${L.map(o=>{const d=isA(o),v=prog.a[o.nr],sh=o.lines.some(l=>pq(o.nr,l)<l.qty);return `<div class="pcard${d?' done':''}${yel(o)?' mp':''}" data-amb="${o.nr}" role="button" tabindex="0" aria-pressed="${d}">
-    <div class="pc-row"><span class="pc-nr">${o.nr}</span><span class="pc-sku" style="font-size:16px">${esc(o.id)}</span>${d?'<span class="chip green" style="margin-left:auto">Ambalată</span>':''}</div>
+    <div class="pc-row"><span class="pc-nr">${o.nr}</span><span class="pc-sku" style="font-size:16px">${esc(o.id)}</span>${d?`<span class="chip green" style="margin-left:auto">Ambalată${aScd(o)?' · scanat':''}</span>`:''}</div>
     ${awbTag(o)}<div class="pc-name" style="margin-top:4px">${esc(o.client)}</div>${o.tel?`<div class="pc-tel">☎ ${esc(o.tel)}</div>`:''}
     ${(()=>{const ln=(l,pq0)=>{const q=pq0!=null?pq0:pq(o.nr,l);return `<div class="pc-line"><span class="pc-q">${pq0==null&&q<l.qty?`<span class="qx">${q} <s>${l.qty}</s></span>`:q>=2?`<span class="qb">${q}</span>`:`<b>${q}</b>`}</span><span class="pc-x"> × </span><span class="pc-sku">${esc(l.sku)}</span>${l.add?' <span class="rza">Adăugat</span>':''} <span class="pc-name">${esc(l.prod)}</span></div>`};
-      const sp=awbSp(o);if(!sp)return allL(o).map(ln).join('');const LL=allL(o);
-      return sp.map((p,i)=>{const ok=spDone(o,p),key=spKey(o,p);return `<div class="spblk${ok?' ok':''}" data-akp="${esc(key)}" role="button" tabindex="0" aria-pressed="${ok}"><div class="sptag"><span class="spc${ok?' ok':''}">${ok?'✓ ':''}Colet ${i+1}/${sp.length}</span>${p.a?`<a href="#" class="awbl" data-awbnr="${o.nr}" data-awbk="${i}">AWB ${esc(p.a)}</a>`:''}</div>${spPL(o,p,LL).map(([l,q])=>ln(l,q)).join('')}</div>`}).join('')+LL.filter(l=>!spOf(o,l.sku).length).map(l=>ln(l)).join('')})()}
-    ${sh?`<div class="pc-who" style="color:#ff6b7a">Atenție: are produse lipsă${RZ(o)?' · '+RZN[RZ(o).k]:''}</div>`:''}${v?`<div class="pc-who">✓ Ambalată de ${esc(v.n||'cineva')} · ${hhmm(v.t)}</div>`:''}</div>`}).join('')}</div>`;return}
+      const sp=awbSp(o);if(!sp)return allL(o).map(l=>ln(l)).join('');const LL=allL(o);
+      return sp.map((p,i)=>{const ok=spDone(o,p),key=spKey(o,p);return `<div class="spblk${ok?' ok':''}" data-akp="${esc(key)}" role="button" tabindex="0" aria-pressed="${ok}"><div class="sptag"><span class="spc${ok?' ok':''}">${ok?'✓ ':''}Colet ${i+1}/${sp.length}${ok&&((prog.k||{})[key]||{}).sc?' · scanat':''}</span>${p.a?`<a href="#" class="awbl" data-awbnr="${o.nr}" data-awbk="${i}">AWB ${esc(p.a)}</a>`:''}</div>${spPL(o,p,LL).map(([l,q])=>ln(l,q)).join('')}</div>`}).join('')+LL.filter(l=>!spOf(o,l.sku).length).map(l=>ln(l)).join('')})()}
+    ${sh?`<div class="pc-who" style="color:#ff6b7a">Atenție: are produse lipsă${RZ(o)?' · '+RZN[RZ(o).k]:''}</div>`:''}${v?`<div class="pc-who">✓ Ambalată de ${esc(v.n||'cineva')} · ${hhmm(v.t)}${v.sc?' · scanat':''}</div>`:''}</div>`}).join('')}</div>`;return}
   $('aBody').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>${isAdmin?`<label class="ck" title="Bifează toate comenzile din listă"><input type="checkbox" id="aAllCk" ${allOn?'checked':''} aria-label="Toate comenzile trimise"> Toate</label>`:'Trimis'}</th><th class="n">Nr.</th><th>Id comandă</th><th>Nume client</th><th>Produse</th><th>Denumire produse</th></tr></thead><tbody>${L.map(o=>{const cl=`${isA(o)?' done':''}${yel(o)?' mp':''}`,LL=allL(o),n=LL.length; // câte un rând pe produs (cantitate × cod în dreptul denumirii); bifa, Nr., Id și clientul o singură dată, pe mijlocul comenzii
     const sp=awbSp(o);
     // comandă împărțită: câte un rând pe colet și produs (cu bucățile din colet), bifa coletului o singură dată pe colet
@@ -2385,7 +2385,7 @@ async function tick(k,key,on,extra){
     if(sp){const kv={};for(const p of sp)kv[spKey(o,p)]=val;return setProg({a:{[key]:val},k:kv})}}
   if(k==='k'){const nr=key.split('_')[0],o=orders.find(x=>String(x.nr)===nr),sp=o&&awbSp(o);
     if(sp){const kk={...(prog.k||{}),[key]:val},all=sp.every(p=>kk[spKey(o,p)]);
-      if(all!==!!prog.a[nr])return setProg({k:{[key]:val},a:{[nr]:all?{n:me(),t:Date.now()}:null}})}}
+      if(all!==!!prog.a[nr])return setProg({k:{[key]:val},a:{[nr]:all?{n:me(),t:Date.now(),...(sp.every(p=>(kk[spKey(o,p)]||{}).sc)?{sc:1}:{})}:null}})}}
   jrBife({[k]:{[key]:val}},prog);prog={...prog,[k]:{...prog[k],[key]:val}};renderAll();
   if(!store||!meta)return;
   try{await merge(store.col('bife').doc(meta.listId),{[k]:{[key]:val}})}catch(e){say($('msg'),'Bifa nu s-a salvat: '+(e.message||e.code),'err')}
@@ -4319,9 +4319,9 @@ document.body.appendChild($('aDlg'));document.body.appendChild($('aToast')); // 
 function aClose(){aCur=null;$('aDlg').classList.add('hidden');setTimeout(()=>{try{pFocus();fFocus();ipFocus()}catch(e){}},60)}
 function aCheck(o){const L=aLines(o,aCur.pi);if(!L.every(x=>(aCur.sc[x.k]||0)>=x.q))return;
   aCur.done=true;aRender();
-  if(aCur.pi!=null){const sp=awbSp(o),key=spKey(o,sp[aCur.pi]);tick('k',key,true);const rest=sp.filter(p=>!spDone(o,p)&&spKey(o,p)!==key).length;
+  if(aCur.pi!=null){const sp=awbSp(o),key=spKey(o,sp[aCur.pi]);tick('k',key,true,{sc:1});const rest=sp.filter(p=>!spDone(o,p)&&spKey(o,p)!==key).length;
     aSay(rest?`✓ Colet ${aCur.pi+1}/${sp.length} al comenzii ${o.nr} ambalat · ${rest===1?'mai e 1 colet':`mai sunt ${rest} colete`}`:`✓ Comanda ${o.nr} ambalată (${sp.length}/${sp.length} colete).`,'ok')}
-  else{tick('a',String(o.nr),true);aSay(`✓ Comanda ${o.nr} (${o.id}) ambalată.`,'ok')}scBeep(true);const nr=o.nr;setTimeout(()=>{if(aCur&&aCur.nr===nr)aClose()},1000)}
+  else{tick('a',String(o.nr),true,{sc:1});aSay(`✓ Comanda ${o.nr} (${o.id}) ambalată.`,'ok')}scBeep(true);const nr=o.nr;setTimeout(()=>{if(aCur&&aCur.nr===nr)aClose()},1000)}
 function aScanProd(code){const o=orders.find(x=>x.nr===aCur.nr);if(!o||aCur.done)return;const L=aLines(o,aCur.pi);
   const C=[code];if(/^\d{12}$/.test(code))C.push('0'+code);if(/^0\d{12}$/.test(code))C.push(code.slice(1));
   let sku=null;const byE=L.find(x=>x.ean&&C.includes(String(x.ean)));if(byE)sku=byE.sku;
@@ -4563,8 +4563,13 @@ $('eanDl').onclick=()=>{const all=Object.entries(eanDb).filter(([,v])=>v).sort((
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet([['SKU','EAN','Nume','Sursă'],...all.map(([e,v])=>[v.s,e,v.d||'',v.src==='scan'?'învățat la scanare':'import'])],[12,16,80,18]),'EAN');save(`coduri_ean_${stamp()}.xlsx`,xbuf(wb))};
 {let T=0;window.addEventListener('resize',()=>{clearTimeout(T);T=setTimeout(()=>{if(!$('p-home').classList.contains('hidden'))renderHome()},120)})}
 {let wasPhone=isPhone();window.addEventListener('resize',()=>{if(isPhone()!==wasPhone){wasPhone=isPhone();renderVerif();renderFact();renderPick();renderAmb();renderRet();renderAmbInv()}})}
-$('aBody').addEventListener('click',e=>{if(e.target.closest('button,a,input'))return;const sb=e.target.closest('[data-akp]');if(sb){const k=sb.dataset.akp;tick('k',k,!(prog.k||{})[k]);return}const c=e.target.closest('.pcard[data-amb]');if(c){const n=c.dataset.amb;tick('a',n,!prog.a[n])}});
-$('aBody').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.pcard[data-amb]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tick('a',c.dataset.amb,!prog.a[c.dataset.amb])}});
+/* comenzile/coletele închise prin scanarea AWB-ului nu se pot deselecta manual de pe telefon/Zebra (decembrie 2026, la cererea utilizatorului; pe calculator da) */
+function aScd(o){const a=prog.a[o.nr];if(a&&a.sc)return true;const sp=awbSp(o);return !!(sp&&sp.some(p=>((prog.k||{})[spKey(o,p)]||{}).sc))}
+let aLkT=0;function aLockMsg(t){const el=$('roToast');el.textContent=t;el.classList.add('on');clearTimeout(aLkT);clearTimeout(roT);aLkT=setTimeout(()=>el.classList.remove('on'),3600);try{scBeep(false)}catch(e){}}
+function aTapA(n){const o=orders.find(x=>String(x.nr)===String(n));if(prog.a[n]&&o&&isPhone()&&aScd(o))return aLockMsg(`Comanda ${n} a fost închisă prin scanarea AWB-ului și nu se poate deselecta de aici.`);tick('a',n,!prog.a[n])}
+function aTapK(k){const v=(prog.k||{})[k];if(v&&v.sc&&isPhone())return aLockMsg(`Coletul a fost închis prin scanarea AWB-ului și nu se poate deselecta de aici.`);tick('k',k,!v)}
+$('aBody').addEventListener('click',e=>{if(e.target.closest('button,a,input'))return;const sb=e.target.closest('[data-akp]');if(sb){aTapK(sb.dataset.akp);return}const c=e.target.closest('.pcard[data-amb]');if(c)aTapA(c.dataset.amb)});
+$('aBody').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const sb=e.target.closest&&e.target.closest('[data-akp]');if(sb){e.preventDefault();aTapK(sb.dataset.akp);return}const c=e.target.closest&&e.target.closest('.pcard[data-amb]');if(c){e.preventDefault();aTapA(c.dataset.amb)}});
 $('dlF').onclick=()=>{const L=sentList();if(!L.length)return;const idx=new Map(batches().map(b=>[bkey(b),b.idx]));const aoa=[['Calup','Nr.','Canal','Id comandă','Nume client','SKU','Comandat','Cules','Denumire produs','Facturat']];
   for(const x of L)for(const o of x.os)for(const l of o.lines)aoa.push([`${idx.get(x.k)||''} (${x.from}-${x.to})`,o.nr,o.canal,o.id,o.client,l.sku,l.qty,pq(o.nr,l),l.prod,prog.f[o.nr]?'da':'']);
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(aoa,[12,6,14,24,28,12,10,8,60,9]),'Facturare');save(`facturare_${curDay}.xlsx`,xbuf(wb))};
