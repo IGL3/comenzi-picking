@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* tema aleasă pe acest dispozitiv (butonul de sub cel de rapoarte): implicit închisă, „light” = luminoasă (clasa lt pe <html>) */try{if(localStorage.getItem('ui_theme')==='light')document.documentElement.classList.add('lt')}catch(e){}</script>
 <script>/* mărimea textului aleasă în Setări (per dispozitiv), aplicată înainte de afișare */try{(function(){var z=parseFloat(localStorage.getItem('ui_zoom'))||1,r=document.documentElement.style;if(z!==1)r.zoom=z;r.setProperty('--z',z);r.setProperty('--vh100',innerHeight/z+'px');r.setProperty('--vw100',innerWidth/z+'px')})()}catch(e){}</script>
 <script>/* dacă pornim pe Acasă (sesiune nouă, #acasa sau ultima secțiune = Acasă), marcăm din <head>, ca meniul din stânga să nu apară o clipă la refresh */try{(function(){var d=document.documentElement,h=location.hash,sec=localStorage.getItem('sectiune');d.classList.add('boot');var t=new Date(),z=function(n){return(n<10?'0':'')+n},td=t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());if(/github\.io$/.test(location.hostname)&&localStorage.getItem('login_day')!==td)d.classList.add('authwait');if(h==='#acasa'||h==='#dashboard'||!sessionStorage.getItem('deschis')||!sec||sec==='home')d.classList.add('homed')})()}catch(e){}</script>
 <title>Quasar &amp; Co. · EcomFlow</title>
@@ -1144,6 +1145,19 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
 .rzc.part{background:#fb923c;color:#070b1f}
 .sptag .spc{background:#00D8F2;color:#070b1f}
 .sptag .spc.ok{background:#3ecf7a;color:#070b1f}
+
+/* butonul de temă (decembrie 2026): pe calculator sub butonul de rapoarte, pe telefon în bara de sus, în stânga lui; soare = trece pe luminoasă, lună = trece pe închisă */
+.thmb{display:none}
+@media (min-width:861px){.thmb{display:grid;place-items:center;position:fixed;top:74px;right:18px;z-index:40;width:52px;height:48px;padding:0;background:rgba(6,9,26,.9);border:1px solid #36407a;border-radius:12px;color:#eef1ff;cursor:pointer}
+.thmb:hover{border-color:#a78bfa;color:#c4b5fd}
+.fbkb[hidden]+.thmb{top:18px}}
+.mbar .thmm{display:none}
+@media (max-width:860px){.mbar .thmm{display:grid;place-items:center;flex:none;margin-left:auto;width:38px;min-width:0;height:40px;min-height:0;padding:0;border:1.5px solid #36407a;border-radius:12px;background:rgba(17,24,64,.6);color:#eef1ff;cursor:pointer}
+.mbar .thmm~.fbkm:not([hidden]){margin-left:-4px;width:38px;min-width:0}}
+@media (max-width:360px){.mbar .mlogo{display:none}.mbar .mtitle{font-size:24px}} /* Zebra: cu cele două butoane din dreapta, sigla din bară lasă loc titlului (Acasă rămâne în meniul ☰) */
+.thmb svg,.mbar .thmm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.thmb .thmoon,.thmm .thmoon{display:none}
+html.lt .thmb .thmoon,html.lt .thmm .thmoon{display:block}html.lt .thmb .thsun,html.lt .thmm .thsun{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1182,7 +1196,7 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
   <div id="aWait" class="hidden"><p id="aWaitTxt"></p><div class="alinks"><button id="aCheck">Am confirmat</button><button class="ghost sm" id="aResend">Retrimite emailul</button><button class="ghost sm" id="aOut1">Ieși din cont</button></div></div>
   <div id="aNoAcc" class="hidden"><p id="aNoTxt"></p><div class="alinks"><button id="aRetry">Verifică din nou</button><button class="ghost sm" id="aBoot">Sunt administratorul: creează echipa</button><button class="ghost sm" id="aOut2">Ieși din cont</button></div></div>
 </div></div>
-<div class="mbar" id="mbar"><button id="menuBtn" aria-label="Deschide meniul" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="mlogo" id="brand2" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a><div class="mtitle ptitle" id="mTitle"></div><button class="mout" id="mOut" hidden aria-label="Ieși din cont"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Ieși</button><button class="fbkm" id="fbkM" type="button" hidden aria-label="Raportează o problemă sau o sugestie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/></svg><span class="fbkn" id="fbkMn" hidden></span></button></div>
+<div class="mbar" id="mbar"><button id="menuBtn" aria-label="Deschide meniul" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="mlogo" id="brand2" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a><div class="mtitle ptitle" id="mTitle"></div><button class="mout" id="mOut" hidden aria-label="Ieși din cont"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Ieși</button><button class="thmm" id="thmM" type="button" aria-label="Schimbă tema"><svg class="thsun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="thmoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button><button class="fbkm" id="fbkM" type="button" hidden aria-label="Raportează o problemă sau o sugestie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/></svg><span class="fbkn" id="fbkMn" hidden></span></button></div>
 <div class="mback" id="mback"></div>
 <div class="shell">
 <aside class="side" id="side" role="tablist" aria-label="Secțiuni">
@@ -1208,6 +1222,7 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
 </aside>
 <div class="content">
 <button class="fbkb" id="fbkD" type="button" hidden aria-label="Raportează o problemă sau o sugestie" title="Raportează o problemă sau o sugestie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/></svg><span class="fbkn" id="fbkDn" hidden></span></button>
+<button class="thmb" id="thmD" type="button" aria-label="Schimbă tema" title="Schimbă tema"><svg class="thsun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="thmoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
 <button class="hmenu" id="hMenu" aria-label="Deschide meniul cu taburi" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <button class="hout" id="hOut" hidden aria-label="Ieși din cont"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Ieși</span></button>
 <div class="rotoast" id="roToast" role="status" aria-live="polite"></div>
@@ -2891,6 +2906,10 @@ async function fbkSend(){if(fbkBusy)return;const txt=$('fbkTxt').value.trim(),m=
     m.className='fbkmsg ok';m.textContent=`✓ Mulțumim! ${fbkK==='bug'?'Problema':'Sugestia'} a ajuns la administratori.`;fbkPics=[];$('fbkTxt').value='';fbkDraw();setTimeout(()=>{if(!$('fbkDlg').classList.contains('hidden')&&/Mulțumim/.test(m.textContent))fbkClose()},1800)}
   catch(e){m.className='fbkmsg err';m.textContent='Nu s-a putut trimite: '+(e.message||e.code||e)+(String(e.code||e.message).includes('permission')?' (administratorul trebuie să copieze regulile noi în Firebase)':'')}
   finally{fbkBusy=false;$('fbkGo').disabled=false}}
+/* tema închisă / luminoasă, pe dispozitiv (localStorage ui_theme; implicit închisă) */
+function thmSync(){const lt=document.documentElement.classList.contains('lt');for(const id of ['thmD','thmM']){const b=$(id);if(b){const t=lt?'Treci pe tema închisă':'Treci pe tema luminoasă';b.title=t;b.setAttribute('aria-label',t)}}}
+function thmToggle(){const lt=!document.documentElement.classList.contains('lt');document.documentElement.classList.toggle('lt',lt);try{lt?localStorage.setItem('ui_theme','light'):localStorage.removeItem('ui_theme')}catch(e){}thmSync();try{renderHome()}catch(e){}}
+$('thmD').onclick=thmToggle;$('thmM').onclick=thmToggle;thmSync();
 $('fbkD').onclick=fbkOpen;$('fbkM').onclick=fbkOpen;$('fbkX').onclick=fbkClose;$('fbkNo').onclick=fbkClose;$('fbkGo').onclick=fbkSend;
 $('fbkAdd').onclick=()=>$('fbkFile').click();$('fbkFile').onchange=async()=>{await fbkAddFiles($('fbkFile').files);$('fbkFile').value=''};
 $('fbkDlg').addEventListener('click',e=>{const k=e.target.closest('[data-fbkk]');if(k){fbkK=k.dataset.fbkk;fbkDraw();return}const x=e.target.closest('[data-fbkx]');if(x){fbkPics.splice(+x.dataset.fbkx,1);fbkDraw();return}if(e.target===$('fbkDlg'))fbkClose()});
