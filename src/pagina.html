@@ -4102,7 +4102,7 @@ function awbGlobal(code){if(!canEdit('amb')||!orders.length)return false;const c
     if(sp){const i=sp.findIndex(p=>eq(p.a)||eq(p.b));if(i>=0){hit={o,pi:i};break}const w=(prog.w||{})[o.nr]||{};if(eq(w.a)||eq(o.awb)||eq(w.b)||eq(o.awbb)){hit={o,old:1};break}}
     else if(eq(awbOf(o))||eq(awbBar(o))){hit={o};break}}
   if(!hit)return false;const cn=c,raw=cn!==String(code).toUpperCase()?code:'';
-  if(hit.old){aSay(`AWB ${cn} e ANULAT — comanda ${hit.o.nr} a fost împărțită de Trendyol în ${awbSp(hit.o).length} colete. Scanează AWB-urile noi.`,'err',raw);scBeep(false);return true}
+  if(hit.old){aSay(`AWB ${cn} ANULAT`,'err',raw);scBeep(false);return true}
   try{const a=document.activeElement;if(a&&a.blur&&!/^(pScan|fbScan|ipScan)$/.test(a.id))a.blur()}catch(e){}
   aScanAwb2(hit.o,cn,raw,hit.pi);return true}
 // cât e deschisă fereastra peste altă secțiune, codurile scanate (din câmpurile ascunse de la Picking/FBE/Inventar) merg la ea
@@ -4113,7 +4113,7 @@ function aLines(o,pi){const sp=pi!=null&&awbSp(o);if(sp&&sp[pi]){const LL=allL(o
 // AWB-ul unui colet (comandă împărțită) sau AWB-ul vechi, anulat la împărțire
 function aFindSp(code){const c=awbN(code);if(!c)return null;const hit=v=>String(v||'').split(/[,\s]+/).filter(Boolean).some(a=>awbHit(a,c));
   for(const o of orders){const sp=awbSp(o);if(!sp)continue;const i=sp.findIndex(p=>hit(p.a)||hit(p.b));if(i>=0)return {o,pi:i}}
-  for(const o of orders){const sp=awbSp(o);if(!sp)continue;const w=(prog.w||{})[o.nr]||{};if(hit(w.a)||hit(o.awb)||hit(w.b)||hit(o.awbb))return {o,old:1}}
+  for(const o of orders){const sp=awbSp(o);if(!sp)continue;const w=(prog.w||{})[o.nr]||{};if(hit(w.a)||hit(o.awb)||hit(w.b)||hit(o.awbb)||hit((w.spo||[]).join(' ')))return {o,old:1}}
   return null}
 /* Scanarea AWB la Ambalare caută doar în aplicație (decembrie 2026, la cererea utilizatorului): numărul AWB și codul de bare,
    salvate la crearea listei din easySales sau aduse în fundal de „Sincronizează AWB” / sincronizarea automată de la Ambalare. */
@@ -4123,7 +4123,7 @@ async function aScanAwb(code){
   if(!canEdit('amb')){aSay('Doar vizualizare: nu ai acces la Ambalare.','err');scBeep(false);return}
   const cn=awbN(code)||code,raw=cn!==String(code).toUpperCase()?code:'';
   let o,sp=null;try{sp=aFindSp(code);o=sp?sp.o:aFind(code)}catch(e){o={err:'Eroare: '+(e&&e.message||e)}}
-  if(sp&&sp.old){aSay(`AWB ${cn} e ANULAT — comanda ${o.nr} a fost împărțită de Trendyol în ${awbSp(o).length} colete. Scanează AWB-urile noi.`,'err',raw);scBeep(false);return}
+  if(sp&&sp.old){aSay(`AWB ${cn} ANULAT`,'err',raw);scBeep(false);return}
   try{aScanAwb2(o,cn,raw,sp?sp.pi:null)}catch(e){aSay('Eroare: '+(e&&e.message||e),'err',raw);scBeep(false)}}
 function aScanAwb2(o,cn,raw,pi){
   if(!o){aSay(`Cod necunoscut: ${cn} — nu e AWB-ul sau codul de bare al niciunei comenzi din listă. Dacă e o comandă nouă sau o etichetă fără cod în easySales (ex. Pepita), apasă „Sincronizează AWB” în Lista comenzi: aduce AWB-ul și citește codul de bare din PDF.`,'err',raw);scBeep(false);return}
@@ -4150,22 +4150,25 @@ async function tySplit(o,x){if(!x)return null;const pre=tyPre(o.id),dt=String(x.
   const seen=new Set();P=P.filter(z=>{const n=esNr(z);if(seen.has(n))return false;seen.add(n);return true}).sort((a,b)=>esNr(a).localeCompare(esNr(b)));
   if(!P.length)return null;
   return P.map(z=>{const r=esRow(z);return {id:esNr(z),a:String(r.awb||''),u:r.au||'',b:r.ab||'',P:(Array.isArray(z.products)?z.products:[]).map(y=>({s:String(y.sku||(y.product_data||{}).sku||''),q:+y.quantity||1}))}})}
-// comenzile Trendyol facturate și neambalate se reverifică (împărțirea se face la facturare)
-const tyCand=o=>isTy(o)&&!isAnul(o)&&!isA(o)&&!!prog.f[o.nr]&&!spFull(o);
+// comenzile Trendyol facturate și neambalate se reverifică (împărțirea se face la facturare); cele deja împărțite se reverifică până la ambalare,
+// fiindcă Trendyol poate anula un colet și îl poate împărți din nou (decembrie 2026, la cererea utilizatorului; ritmul îl dau awbBgT / awbTried)
+const tyCand=o=>isTy(o)&&!isAnul(o)&&!isA(o)&&!!prog.f[o.nr]&&(!spFull(o)||!!awbSp(o));
 let spNew=[];
 async function awbSync(L,cb){if(awbBusy||!L.length)return null;awbBusy=true;let i=0,done=0,found=0,split=0,err='';const upd={};spNew=[];
   const one=async o=>{const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000);
     const A=esList(j),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x),a=r&&r.awb;
     if(isTy(o)&&esCanc(x)){const sp=await tySplit(o,x),old=awbSp(o);
-      if(sp&&(!old||sp.length!==old.length||sp.some((p,k)=>p.a!==(old[k]||{}).a))){const w0=(prog.w||{})[o.nr]||{};
-        upd[o.nr]={a:String(w0.a||o.awb||a||''),u:w0.u||o.awbu||r.au||'',b:w0.b||o.awbb||r.ab||'',sp,t:Date.now(),n:me()};split++;found++;spNew.push([o.nr,sp.length]);return}
+      if(sp&&(!old||sp.length!==old.length||sp.some((p,k)=>p.a!==(old[k]||{}).a||p.id!==(old[k]||{}).id))){const w0=(prog.w||{})[o.nr]||{};
+        // AWB-urile coletelor care nu mai există (anulate de Trendyol) rămân ținute minte, ca scanarea lor să spună „AWB … ANULAT”
+        const nw=new Set(sp.flatMap(p=>[p.a,p.b]).filter(Boolean)),spo=[...new Set([...(w0.spo||[]),...(old||[]).flatMap(p=>[p.a,p.b])].filter(v=>v&&!nw.has(v)))];
+        upd[o.nr]={a:String(w0.a||o.awb||a||''),u:w0.u||o.awbu||r.au||'',b:w0.b||o.awbb||r.ab||'',sp,...(spo.length?{spo}:{}),t:Date.now(),n:me()};split++;found++;spNew.push([o.nr,sp.length,!!old]);return}
       if(sp||old)return}
     if(a&&!awbOf(o)){upd[o.nr]={a:String(a),u:r.au||'',b:r.ab||'',t:Date.now(),n:me()};found++}};
   const worker=async()=>{while(i<L.length){const o=L[i++];try{await one(o)}catch(e){err=e&&e.message||String(e)}done++;try{cb&&cb(done,L.length,found)}catch(e){}}};
   try{await Promise.all([worker(),worker(),worker(),worker()]);if(found)await setProg({w:upd})}finally{awbBusy=false}
   if(split)spToast(spNew);
   return {found,split,total:L.length,err}}
-function spToast(N){const t=$('spToast');if(!t||!N.length)return;t.textContent=N.length===1?`↻ Comanda ${N[0][0]} a fost împărțită de Trendyol în ${N[0][1]} colete — AWB-urile noi au fost aduse`:`↻ ${N.length} comenzi au fost împărțite de Trendyol în colete — AWB-urile noi au fost aduse (${N.map(x=>x[0]).join(', ')})`;
+function spToast(N){const t=$('spToast');if(!t||!N.length)return;t.textContent=N.length===1?`↻ Comanda ${N[0][0]} a fost împărțită${N[0][2]?' din nou':''} de Trendyol în ${N[0][1]} colete — AWB-urile noi au fost aduse`:`↻ ${N.length} comenzi au fost împărțite de Trendyol în colete — AWB-urile noi au fost aduse (${N.map(x=>x[0]).join(', ')})`;
   t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),9000)}
 /* Clic pe „AWB …” (Lista comenzi, Ambalare) → eticheta AWB în PDF, din linkul dat de easySales (shipments[].awb_url).
    Fără link salvat: se cere comanda la easySales. Doar linkuri de pe serverele easySales. Dacă descărcarea directă e blocată, PDF-ul se deschide în tab nou. */
