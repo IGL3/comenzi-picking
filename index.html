@@ -4232,7 +4232,9 @@ async function awbPdf(o,el,pk){if(awbDlBusy)return;const sp=awbSp(o),pp=sp&&pk!=
     if(!u)throw new Error('easySales nu are încă PDF pentru acest AWB.');
     if(!AWB_HOST.test(u))throw awbHostErr(u,src);
     set('AWB '+a+' · se descarcă…');const nm='AWB_'+String(a).replace(/[^\w-]+/g,'_')+'.pdf';
-    let ok=false;try{const r=await fetch(u);if(r.ok){await save(nm,new Uint8Array(await r.arrayBuffer()));ok=true}}catch(e){}
+    let ok=false;try{const c=await pdfcGet(u);if(c){await save(nm,c);ok=true}}catch(e){}
+    if(!ok)try{const r=await fetch(u);if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(isPdf(b))pdfcPut(u,b);await save(nm,b);ok=true}}catch(e){}
+    if(!ok&&/^https:\/\/secure\.bocp\.eu\//i.test(u)&&bcReady())try{const b=await awbBytes(u,src);if(isPdf(b)){await save(nm,b);ok=true}}catch(e){}
     if(!ok){const w=window.open(u,'_blank');if(w){try{w.opener=null}catch(e){}}
       else{el.href=u;el.target='_blank';el.rel='noopener';el.dataset.direct='1';set('AWB '+a+' · apasă din nou ca să deschizi PDF-ul');setTimeout(()=>{set(old);el.removeAttribute('href');el.href='#';delete el.dataset.direct},15000);return}}
     set(old)}
@@ -4276,7 +4278,17 @@ async function awbUrlGet(o){let u=awbUrl(o);if(u)return u;
   const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000),d=j.data||{},A=Array.isArray(d)?d:(d.data||d.orders||[]),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x);
   u=r&&r.au||'';if(u&&AWB_HOST.test(u))setProg({w:{[o.nr]:{a:String(r.awb||awbOf(o)),u,b:r.ab||awbBar(o),t:Date.now(),n:me()}}});return u}
 // PDF-ul unui AWB: întâi direct de la easySales; dacă browserul e oprit (CORS), prin intermediarul Apps Script (acțiunea „awbpdf”)
-async function awbBytes(u,src){if(!AWB_HOST.test(u))throw awbHostErr(u,src);
+/* Copia PDF-urilor AWB pe acest dispozitiv (decembrie 2026, la cererea utilizatorului): IndexedDB „awbpdf”, cheia = linkul, păstrată 3 zile (doar în browser, nu în baza de date);
+   numărul AWB, linkul și codul de bare rămân salvate în comandă (w[nr]) pentru totdeauna. */
+const PDFC_DAYS=3;let pdfcP=null;
+function pdfcDb(){if(!pdfcP)pdfcP=new Promise(res=>{try{const r=indexedDB.open('awbpdf',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('p')}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return pdfcP}
+async function pdfcGet(u){const db=await pdfcDb();if(!db)return null;return new Promise(res=>{try{const q=db.transaction('p').objectStore('p').get(u);q.onsuccess=()=>{const v=q.result;res(v&&v.b&&Date.now()-v.t<PDFC_DAYS*864e5?new Uint8Array(v.b):null)};q.onerror=()=>res(null)}catch(e){res(null)}})}
+async function pdfcPut(u,b){const db=await pdfcDb();if(!db||!b||b.length<5)return;try{db.transaction('p','readwrite').objectStore('p').put({b:b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),t:Date.now()},u)}catch(e){}}
+async function pdfcClean(){const db=await pdfcDb();if(!db)return;try{const st=db.transaction('p','readwrite').objectStore('p'),q=st.openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return;if(!c.value||Date.now()-c.value.t>PDFC_DAYS*864e5)c.delete();c.continue()}}catch(e){}}
+setTimeout(pdfcClean,20000);
+const isPdf=b=>!!(b&&b.length>4&&b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46);
+async function awbBytes(u,src){if(!AWB_HOST.test(u))throw awbHostErr(u,src);const c=await pdfcGet(u);if(c)return c;const b=await awbBytes0(u);if(isPdf(b))pdfcPut(u,b);return b}
+async function awbBytes0(u){
   try{const r=await fetch(u);if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b.length>4)return b}}catch(e){}
   if(/^https:\/\/secure\.bocp\.eu\//i.test(u)&&bcReady()){try{const k=await bcCall({action:'pdf',url:u},45000);if(k.b64){const t=atob(k.b64),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b}}catch(e){if(!esCfg().k)throw e}}
   const j=await esCall({action:'awbpdf',url:u},45000);if(!j.b64)throw new Error('intermediarul n-a dat PDF-ul');
@@ -4316,7 +4328,7 @@ async function vAwbAll(prt){if(vAwbBusy)return;const L=orders.filter(o=>vSel.has
   vAwbBusy=true;$('vSelAwb').disabled=true;$('vSelAwbP').disabled=true;const res=new Array(W.length),bad=[];let i=0,done=0,lastErr='';
   try{const PL=pdfLib();PL.catch(()=>{});say(`Aduc AWB-urile… 0/${W.length}`);
     const worker=async()=>{while(i<W.length){const k=i++,o=W[k];try{const [u0,s0]=o._sp?['','']:awbUrlSrc(o),u=o._sp?await spUrl(o._sp):(u0||await awbUrlGet(o)),src=o._sp?'coletul din easySales':(u0?s0:'easySales');if(!u)throw new Error(`comanda ${o.nr} nu are încă PDF la AWB în easySales`);res[k]=await awbBytes(u,src)}catch(e){bad.push(o.nr);lastErr=e&&e.message||String(e)}done++;say(`Aduc AWB-urile… ${done}/${W.length}`)}};
-    await Promise.all([worker(),worker(),worker()]);
+    await Promise.all([worker(),worker(),worker(),worker()]);
     if(!res.some(Boolean))throw new Error(lastErr||'Niciun PDF adus.');
     say('Pun AWB-urile într-un singur PDF…');const {PDFDocument}=await PL,out=await PDFDocument.create();let nOk=0;
     for(const [k,b] of res.entries()){if(!b)continue;try{const src=await PDFDocument.load(b,{ignoreEncryption:true}),pg=await out.copyPages(src,src.getPageIndices());pg.forEach(x=>out.addPage(x));nOk++}catch(e){bad.push(W[k].nr);lastErr='PDF stricat'}}
@@ -4404,6 +4416,12 @@ const bcBgOk=()=>bcReady()&&canEdit('fact')&&!document.hidden&&!window.claude;
 function bcBg(){if(!bcBgOk()||!orders.length||bcBusy||Date.now()-bcLast<BC_EVERY)return;
   bcRun(false).then(r=>{if(r&&r.n)awbSay('awbMsg',`AWB din bocp la ${r.n} ${r.n===1?'comandă':'comenzi'} · ${hhmm(Date.now())}`)}).catch(()=>{})}
 setInterval(bcBg,30000);setTimeout(bcBg,15000);
+// etichetele din bocp se descarcă o dată în fundal (PDF-ul trece prin intermediar, e mai lent) și stau 3 zile pe acest dispozitiv → printare rapidă
+const bcPreT={};let bcPreBusy=false;
+async function bcPre(){if(!bcBgOk()||bcPreBusy||!orders.length)return;const now=Date.now();
+  const L=orders.filter(o=>{const w=(prog.w||{})[o.nr];return w&&w.src==='bocp'&&w.u&&!isAnul(o)&&!(prog.a&&prog.a[o.nr])&&now-(bcPreT[w.u]||0)>600000}).slice(0,8);if(!L.length)return;
+  bcPreBusy=true;try{let i=0;const run=async()=>{while(i<L.length){const o=L[i++],u=prog.w[o.nr].u;bcPreT[u]=Date.now();try{if(!(await pdfcGet(u)))await awbBytes(u,'bocp')}catch(e){}}};await Promise.all([run(),run()])}finally{bcPreBusy=false}}
+setInterval(bcPre,60000);setTimeout(bcPre,25000);
 $('awbSync').onclick=async()=>{if(!canEdit('fact')){roMsg();return}const b=$('awbSync');if(b.disabled)return;
   if(esCfg().k||!bcReady())await awbSyncEs();if(!bcReady())return;
   const m0=esCfg().k?$('awbMsg').textContent:'';b.disabled=true;awbSay('awbMsg',(m0?m0+' · ':'')+'Citesc AWB-urile din bocp…');
