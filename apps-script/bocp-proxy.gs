@@ -1,6 +1,7 @@
 /**
  * Intermediar bocp pentru aplicația Comenzi și picking / EcomFlow (Quasar Comex).
- * DOAR CITIRE: comenzile din marketplace-uri importate în bocp, cu AWB-urile lor (GET /marketplace/orders/list/), și PDF-ul unui AWB de pe secure.bocp.eu.
+ * DOAR CITIRE: comenzile din marketplace-uri importate în bocp, cu AWB-urile lor (GET /marketplace/orders/list/), lista de AWB-uri (GET /awb/list/;
+ * numărul comenzii se ia din „order_source”, ex. „Online:Emag (emag.ro) 586517582 14/12/2026”) și PDF-ul unui AWB de pe secure.bocp.eu.
  * Nu face nicio cerere POST / PATCH / PUT / DELETE către bocp, deci nu poate modifica nimic acolo.
  * Aplicația îl folosește doar ca să completeze AWB-ul la comenzile la care easySales nu dă AWB.
  *
@@ -32,8 +33,9 @@ function doGet(e) {
   try {
     if (action === 'ping') return out_(ping_(cfg));
     if (action === 'orders') return out_(orders_(cfg, p));
+    if (action === 'awbs') return out_(awbs_(cfg, p));
     if (action === 'pdf') return out_(pdf_(cfg, p.url));
-    return out_({ ok: false, error: 'Acțiune necunoscută (doar citire: ping, orders, pdf).' });
+    return out_({ ok: false, error: 'Acțiune necunoscută (doar citire: ping, orders, awbs, pdf).' });
   } catch (err) {
     return out_({ ok: false, error: 'Nu am putut contacta bocp: ' + String(err) });
   }
@@ -125,6 +127,31 @@ function orders_(cfg, p) {
     // doar numele câmpurilor primei comenzi (fără valori), ca să vedem forma răspunsului la prima folosire
     keys: Object.keys(first), awbKeys: Array.isArray(first.awbs) && first.awbs[0] ? Object.keys(first.awbs[0]) : []
   };
+}
+
+/** Sursa comenzii din AWB („Online:Emag&nbsp;(emag.ro)   586517582 14/12/2026”) → { src: „Online:Emag (emag.ro)”, e: „586517582” }. */
+function src_(v) {
+  var t = String(v || '').replace(/&nbsp;/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/\s*\d{2}\/\d{2}\/\d{4}(\s+\d{1,2}:\d{2}(:\d{2})?)?\s*$/, '').trim(); // data comenzii, lipită sau nu de număr
+  var m = t.match(/^(.*?)\s*([A-Za-z0-9][A-Za-z0-9._-]{3,})$/);
+  return m ? { src: m[1].slice(0, 80), e: m[2] } : { src: t.slice(0, 80), e: '' };
+}
+
+/** Un AWB din /awb/list/, fără datele clientului (fără nume, adresă, telefon, email). */
+function slimAwb_(w) {
+  var d = Array.isArray(w.documents) ? w.documents : [], so = src_(w.order_source);
+  return { n: str_(w.doc_nr), t: str_(w.awb_type), sid: str_(w.sale_id), sd: str_(w.sale_date), e: so.e, src: so.src,
+    u: str_(d[0] || ''), nd: d.length, ts: str_(w.record_ts), m: str_(w.last_modified_ts), col: str_(w.nr_colete) };
+}
+
+/** O pagină din lista de AWB-uri (cele mai noi întâi), cu numărul comenzii scos din sursa comenzii. */
+function awbs_(cfg, p) {
+  var s = segs_(p).filter(function (v) { return !/^(connector_id|order_external_id):/.test(v); });
+  if (!s.some(function (v) { return /^(datefrom|modifiedafter):/.test(v); })) return { ok: false, error: 'Lipsește perioada (datefrom / modifiedafter).' };
+  var x = parse_(get_(cfg, '/awb/list/' + s.join('/') + '/'));
+  if (x.code === 404) return { ok: true, data: [], next: false };
+  if (x.code < 200 || x.code >= 300 || !x.j || x.j.is_error) return { ok: false, error: err_(x) };
+  return { ok: true, data: list_(x.j).map(slimAwb_), next: yes_(x.j.data_next_page_exists) };
 }
 
 /** PDF-ul unui AWB de pe secure.bocp.eu (cu autentificarea API, dacă linkul o cere), întors ca base64. */
@@ -220,7 +247,7 @@ function cautaComanda() {
   }
   Logger.log('AWB-uri citite din ' + from3 + ': ' + tot + (prim ? ' · câmpurile unui AWB: ' + Object.keys(prim).join(', ') : ''));
   leg.forEach(function (w) {
-    var o = {}; Object.keys(w).forEach(function (k) { if (!/name|nume|adr|addr|phone|tel|email|client|contact|person|city|oras|judet|county|street/i.test(k)) o[k] = w[k]; });
-    Logger.log('  AWB legat de comandă/bon: ' + JSON.stringify(o));
+    var o = {}; Object.keys(w).forEach(function (k) { if (!/name|nume|adr|addr|phone|tel|email|client|contact|pers|city|oras|judet|county|street|strad|localit|postal|numar|bloc|scara|etaj|apart|tara|instructiuni|date_personale|documents/i.test(k)) o[k] = w[k]; });
+    Logger.log('  AWB legat de comandă/bon: ' + JSON.stringify(o) + ' · cum îl vede aplicația: ' + JSON.stringify(slimAwb_(w)).replace(/"u":"[^"]*"/, '"u":"(link)"'));
   });
 }
