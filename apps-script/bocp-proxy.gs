@@ -70,6 +70,7 @@ function err_(x) {
   var m = x.j && (x.j.messages || x.j.message || x.j.error);
   if (m && typeof m !== 'string') { try { m = JSON.stringify(m); } catch (y) { m = ''; } }
   var why = m ? ': ' + String(m).slice(0, 300) : '';
+  if (/not allowed to access this endpoint/i.test(String(m || ''))) return 'Utilizatorul API nu are drept pe acest modul în bocp' + why + '. În bocp (Integrări → BOCP REST API) dă-i drept de citire pe Marketplace.';
   if (x.code === 401) return 'bocp a refuzat utilizatorul/parola API (401)' + why + '. Verifică BOCP_USER și BOCP_PASS (și că IP-ul e permis). Nu reîncerca des: bocp blochează IP-ul după mai multe încercări greșite.';
   if (x.code === 403) return 'bocp nu permite accesul (403)' + why + '. Verifică IP-urile permise la utilizatorul API.';
   return 'bocp a răspuns cu codul ' + x.code + why;
@@ -171,4 +172,55 @@ function verifica() {
   var cu = o.data.filter(function (x) { return x.a.some(function (w) { return w.n && !w.x && !w.r; }); }).length;
   Logger.log('Comenzi pe prima pagină: ' + o.data.length + ' · cu AWB: ' + cu + ' · încă pagini: ' + o.next);
   Logger.log('Câmpurile unei comenzi: ' + o.keys.join(', ') + ' · ale unui AWB: ' + o.awbKeys.join(', '));
+}
+
+/**
+ * Verificare pentru o singură comandă (rulează din editor, nu trebuie Deploy nou): scrie numărul comenzii mai jos, apasă Save, apoi Run.
+ * Arată ce are bocp la comanda aceea: cu ce număr e salvată, conectorul, bonurile, facturile și AWB-urile legate de comandă,
+ * apoi caută comanda și în lista de AWB-uri (/awb/list/), ca să vedem dacă AWB-ul e legat doar de bon. Doar citire, fără date de client.
+ */
+function cautaComanda() {
+  var NR = '586517582';   // ← numărul comenzii (cum apare în aplicație)
+  var ZILE = 10;          // câte zile în urmă caută
+  var cfg = cfg_();
+  if (cfg.err) { Logger.log(cfg.err); return; }
+  var from = Utilities.formatDate(new Date(Date.now() - ZILE * 864e5), 'Europe/Bucharest', 'yyyy-MM-dd');
+  var gasit = [], citite = 0, bonuri = [];
+  for (var pg = 1; pg <= 20; pg++) {
+    var x = parse_(get_(cfg, '/marketplace/orders/list/datefrom:' + from + '/' + (pg > 1 ? 'page:' + pg + '/' : '')));
+    if (x.code === 404) break;
+    if (x.code < 200 || x.code >= 300 || !x.j) { Logger.log('Marketplace: ' + err_(x)); break; }
+    var L = list_(x.j); citite += L.length;
+    L.forEach(function (o) {
+      var e = String(o.external_id || '');
+      if (e && (e.indexOf(NR) >= 0 || NR.indexOf(e) >= 0)) gasit.push(o);
+    });
+    if (!yes_(x.j.data_next_page_exists)) break;
+  }
+  Logger.log('Comenzi marketplace citite din ' + from + ': ' + citite + ' · potriviri pentru ' + NR + ': ' + gasit.length);
+  gasit.forEach(function (o) {
+    var c = o.connector || {};
+    Logger.log('external_id="' + o.external_id + '" · rec_id=' + o.rec_id + ' · conector=' + (c.name || '') + ' (' + (c.connector_id || '') + ') · status=' + o.status + ' · data=' + o.order_date + ' · modificată=' + o.last_changed_ts + ' · ștearsă=' + o.deleted);
+    Logger.log('  bonuri: ' + JSON.stringify((o.sales || []).map(function (s) { bonuri.push(String(s.nr || '')); return { series: s.series, nr: s.nr, date: s.date, cancelled: s.cancelled, keys: Object.keys(s) }; })));
+    Logger.log('  facturi: ' + JSON.stringify((o.invoices || []).map(function (s) { return { seria: s.seria, nr: s.nr, date: s.date }; })));
+    Logger.log('  AWB-uri la comandă: ' + JSON.stringify(o.awbs || []));
+  });
+  // lista de AWB-uri din ultimele 3 zile: numele câmpurilor + AWB-urile care pomenesc comanda sau bonul ei
+  var from3 = Utilities.formatDate(new Date(Date.now() - 3 * 864e5), 'Europe/Bucharest', 'yyyy-MM-dd'), tot = 0, prim = null, leg = [];
+  for (var p2 = 1; p2 <= 10; p2++) {
+    var y = parse_(get_(cfg, '/awb/list/datefrom:' + from3 + '/' + (p2 > 1 ? 'page:' + p2 + '/' : '')));
+    if (y.code === 404) break;
+    if (y.code < 200 || y.code >= 300 || !y.j) { Logger.log('AWB: ' + err_(y)); break; }
+    var A = list_(y.j); tot += A.length; if (!prim && A[0]) prim = A[0];
+    A.forEach(function (w) {
+      var s = JSON.stringify(w);
+      if (s.indexOf(NR) >= 0 || bonuri.some(function (b) { return b && s.indexOf('"' + b + '"') >= 0; })) leg.push(w);
+    });
+    if (!yes_(y.j.data_next_page_exists)) break;
+  }
+  Logger.log('AWB-uri citite din ' + from3 + ': ' + tot + (prim ? ' · câmpurile unui AWB: ' + Object.keys(prim).join(', ') : ''));
+  leg.forEach(function (w) {
+    var o = {}; Object.keys(w).forEach(function (k) { if (!/name|nume|adr|addr|phone|tel|email|client|contact|person|city|oras|judet|county|street/i.test(k)) o[k] = w[k]; });
+    Logger.log('  AWB legat de comandă/bon: ' + JSON.stringify(o));
+  });
 }
