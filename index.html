@@ -907,7 +907,7 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 @media(max-width:700px){#ipBody .ipacts .bfoot{gap:8px;padding:10px}#ipBody .ipacts button{flex:1 1 40%;margin:0;padding:9px 6px;font-size:13px}#ipBody .ipacts .grow{display:none}#ipBody .ipacts .bfoot>span:last-child{flex:1 1 100%;font-size:13px}}
 #p-amb .ascan.warn{background:#30280e;color:#f5c84b;font-weight:700}
 #setD .sdtabs{display:flex;gap:8px;margin:0 0 16px}#setD .sdtabs button{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#eef1ff;font:700 15px Barlow,sans-serif;cursor:default}#setD .sdtabs button.on{border-color:#00D8F2;color:#00D8F2}
-#setD .escfg{max-width:760px}#setD .escfg h3,#smInt .escfg h3{display:none}#smInt .escfg{padding:14px;border-radius:14px}#smInt .escfg #esUrl,#smInt .escfg #esKey{width:100%;box-sizing:border-box}#smInt .escfg .esrow label{flex:1 1 100%}#smInt .escfg #esSave{width:100%;min-height:46px}
+#setD .escfg{max-width:760px}#setD .sdtabs button{cursor:pointer}#sdIntBody .intoff{display:none}#smInt .escfg+.escfg{margin-top:14px}.awbsrc{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:#2a3466;color:#a3abd8;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}#bcStat{margin-top:8px;font-size:13px;color:#a3abd8}#setD .escfg h3{display:none}#smInt .escfg h3{display:block;margin:0 0 8px}#smInt .escfg{padding:14px;border-radius:14px}#smInt .escfg #esUrl,#smInt .escfg #esKey{width:100%;box-sizing:border-box}#smInt .escfg .esrow label{flex:1 1 100%}#smInt .escfg #esSave{width:100%;min-height:46px}#smInt .escfg #bcSave{width:100%;min-height:46px}#smInt .escfg #bcUrl,#smInt .escfg #bcKey{width:100%;box-sizing:border-box}
 #esNoCfg{margin-bottom:12px}#esNoCfg a{color:#4fdcef;font-weight:700}
 .vselbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#111836;color:#eef1ff;border-radius:12px;padding:10px 14px;margin:0 0 12px;position:sticky;top:8px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.35)}.vselbar #vSelN{font-size:16px;font-weight:800}.vselbar button{background:#070b1f;color:#eef1ff;border:2px solid #36407a;min-height:40px;padding:0 14px;border-radius:10px;font-weight:700}.vselbar button:hover{background:#1b2452}.vselbar button:disabled{opacity:.6}.vselbar #vSelClr{background:transparent;color:#eef1ff}.vselbar .vselmsg{font-size:14px;font-weight:700;color:#6fe0a0}.vselbar .vselmsg.err{color:#ff6b7a}.vselbar .vselmsg:empty{display:none}
 @media(max-width:860px){.vselbar{top:calc(var(--mbh,56px) + 6px)}}@media(max-width:700px){.vselbar{gap:8px}.vselbar button{flex:1 1 40%}.vselbar #vSelN{flex:1 1 100%}}
@@ -1364,12 +1364,13 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
         <div class="smcard">
           <div class="smrow nt" style="flex-wrap:wrap"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-16 6 16M6.5 14h7M17 20l2.5-7 2.5 7"/></svg></span><span class="smtx"><span class="smt">Mărimea textului</span><span class="sms">Doar pe acest telefon</span></span>
             <span class="smstep"><button type="button" class="smsq" id="smZm" aria-label="Text mai mic" style="font-size:15px">A</button><b id="smZv" style="width:52px">100%</b><button type="button" class="smsq" id="smZp" aria-label="Text mai mare" style="font-size:23px">A</button></span></div>
+          <label class="smrow nt"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="smtx"><span class="smt">Sunet și vibrație la scanare</span><span class="sms">Bip și vibrație la Picking, FBE, Ambalare</span></span><input type="checkbox" class="smsw" id="smSnd"></label>
         </div>
         <div class="smlbl">Picking</div>
         <div class="smcard"><div class="smrow nt" style="flex-wrap:wrap"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg></span><span class="smtx"><span class="smt">Comenzi pe calup</span><span class="sms">Pentru toată echipa</span></span>
           <span class="smstep"><button type="button" class="smsq" id="smBm" aria-label="Mai puține comenzi pe calup">−</button><b id="smBv" style="width:34px;font-size:19px">20</b><button type="button" class="smsq" id="smBp" aria-label="Mai multe comenzi pe calup">+</button></span></div></div>
         <div id="smIntBox" class="hidden"><div class="smlbl">Integrări</div>
-        <div class="smcard"><button type="button" class="smrow" data-smgo="int"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v5"/></svg></span><span class="smtx"><span class="smt">easySales</span><span class="sms">Legătura cu intermediarul (doar citire)</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6470" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+        <div class="smcard"><button type="button" class="smrow" data-smgo="int"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v5"/></svg></span><span class="smtx"><span class="smt">easySales · bocp</span><span class="sms">Legătura cu intermediarul (doar citire)</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6470" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
         <div id="smFbkBox" class="hidden"><div class="smlbl">Rapoarte · doar administratori</div>
         <div class="smcard"><button type="button" class="smrow" data-smgo="fbk"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/></svg></span><span class="smtx"><span class="smt">Rapoarte și sugestii <b class="sdfbkn" id="smFbkN" hidden></b></span><span class="sms">Probleme și sugestii de la echipă</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6470" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
         <div id="smActBox" class="hidden"><div class="smlbl">Activitate · doar administratori</div>
@@ -1410,7 +1411,7 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
         <div id="smActBody" style="margin-top:14px"></div>
       </div>
       <div id="smInt" class="smscr hidden">
-        <div class="smhead"><button type="button" class="smback" data-smgo="main" aria-label="Înapoi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button><div class="smhtx"><b>easySales</b><span>Integrări · doar citire</span></div></div>
+        <div class="smhead"><button type="button" class="smback" data-smgo="main" aria-label="Înapoi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg></button><div class="smhtx"><b>easySales · bocp</b><span>Integrări · doar citire</span></div></div>
         <div id="smIntBody" style="margin-top:14px"></div>
       </div>
       <div id="smPerm" class="smscr hidden">
@@ -1427,7 +1428,7 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
 
     <!-- Setări pe calculator (peste 700px; decembrie 2026, după preview-ul aprobat de utilizator, adaptat din modelul lui); folosesc controalele vechi de mai jos (#me, zoom, #bsize, #memBody, #memForm) -->
     <div id="setD" class="setd">
-      <nav class="sdnav" aria-label="Setări"><button type="button" data-sdsec="team" id="sdN-team"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z M9 12l2 2 4-4"/></svg><span>Echipă și permisiuni<small>Doar administratori</small></span></button><button type="button" data-sdsec="acc" id="sdN-acc"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Contul meu<small>Nume, email, ieșire</small></span></button><button type="button" data-sdsec="dev" id="sdN-dev"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H4z M9 20h6 M12 16v4"/></svg><span>Pe acest dispozitiv<small>Text, sunet la scanare</small></span></button><button type="button" data-sdsec="pick" id="sdN-pick"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M4 12h10 M4 17h6 M17 14l3 3-3 3"/></svg><span>Picking<small>Comenzi pe calup</small></span></button><button type="button" data-sdsec="int" id="sdN-int"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v5"/></svg><span>Integrări<small>easySales</small></span></button><button type="button" data-sdsec="act" id="sdN-act" class="hidden"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2 M3 12a9 9 0 1 0 3-6.7 M3 4v4h4"/></svg><span>Activitate<small>Cine ce a făcut · 90 de zile</small></span></button><button type="button" data-sdsec="fbk" id="sdN-fbk" class="hidden"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/></svg><span>Rapoarte și sugestii<small>De la echipă <b class="sdfbkn" id="sdFbkN" hidden></b></small></span></button></nav>
+      <nav class="sdnav" aria-label="Setări"><button type="button" data-sdsec="team" id="sdN-team"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z M9 12l2 2 4-4"/></svg><span>Echipă și permisiuni<small>Doar administratori</small></span></button><button type="button" data-sdsec="acc" id="sdN-acc"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Contul meu<small>Nume, email, ieșire</small></span></button><button type="button" data-sdsec="dev" id="sdN-dev"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H4z M9 20h6 M12 16v4"/></svg><span>Pe acest dispozitiv<small>Text, sunet la scanare</small></span></button><button type="button" data-sdsec="pick" id="sdN-pick"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M4 12h10 M4 17h6 M17 14l3 3-3 3"/></svg><span>Picking<small>Comenzi pe calup</small></span></button><button type="button" data-sdsec="int" id="sdN-int"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v5"/></svg><span>Integrări<small>easySales, bocp</small></span></button><button type="button" data-sdsec="act" id="sdN-act" class="hidden"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2 M3 12a9 9 0 1 0 3-6.7 M3 4v4h4"/></svg><span>Activitate<small>Cine ce a făcut · 90 de zile</small></span></button><button type="button" data-sdsec="fbk" id="sdN-fbk" class="hidden"><svg class="sdic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/></svg><span>Rapoarte și sugestii<small>De la echipă <b class="sdfbkn" id="sdFbkN" hidden></b></small></span></button></nav>
       <div class="sdmain">
         <div class="sdp" data-sdp="team">
           <div class="sdhead"><div><h3>Echipă și permisiuni</h3><p class="sdd">Toată lumea vede toate secțiunile. Comutatoarele decid cine poate modifica. Se salvează pe loc.</p></div>
@@ -1480,7 +1481,7 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
         </div>
         <div class="sdp" data-sdp="int">
           <h3>Integrări</h3><p class="sdd">Legături cu alte programe. Doar citire; adresa și cheia rămân doar pe acest dispozitiv.</p>
-          <div class="sdtabs" role="tablist"><button type="button" role="tab" aria-selected="true" class="on">easySales</button></div>
+          <div class="sdtabs" role="tablist"><button type="button" role="tab" aria-selected="true" class="on" data-intt="es">easySales</button><button type="button" role="tab" aria-selected="false" data-intt="bc">bocp</button></div>
           <div id="sdIntBody">
             <div class="tcard escfg" id="esCfgCard"><h3>easySales API · legătura</h3>
         <p class="muted">Doar citire: intermediarul din Google Apps Script poate doar să citească comenzi, nu modifică nimic în easySales. Adresa și cheia de acces rămân doar pe acest dispozitiv. Merge doar pe GitHub (igl3.github.io).</p>
@@ -1488,6 +1489,13 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
           <label>Cheia de acces<input id="esKey" type="password" autocomplete="off" spellcheck="false" placeholder="TEST_KEY din Apps Script"></label>
           <button id="esSave">Salvează și verifică</button></div>
         <div class="msg" id="esCfgMsg"></div>
+      </div>
+            <div class="tcard escfg bccfg intoff" id="bcCfgCard"><h3>bocp API · legătura</h3>
+        <p class="muted">Completează AWB-ul la comenzile la care easySales nu dă AWB (doar citire: intermediarul din Google Apps Script citește comenzile din marketplace-uri și AWB-urile lor din bocp; nu modifică nimic în bocp). Adresa și cheia rămân doar pe acest dispozitiv. Merge doar pe GitHub (igl3.github.io).</p>
+        <div class="esrow"><label>Adresa intermediarului bocp<input id="bcUrl" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+          <label>Cheia de acces<input id="bcKey" type="password" autocomplete="off" spellcheck="false" placeholder="APP_KEY din Apps Script"></label>
+          <button id="bcSave">Salvează și verifică</button></div>
+        <div class="msg" id="bcCfgMsg"></div><div id="bcStat"></div>
       </div>
                 </div>
         </div>
@@ -1710,7 +1718,8 @@ function awbCodes(o){return [awbOf(o),awbBar(o)].join(',').split(/[,\s]+/).filte
 function awbUrl(o){if(awbSp(o))return '';const w=prog.w&&prog.w[o.nr];return (w&&w.u)||o.awbu||''}
 function awbTag(o){const sp=awbSp(o);
   if(sp){const old=awbOld(o);return `${old?`<div class="awbt"><span class="awbx" title="AWB anulat la împărțirea comenzii">AWB ${esc(old)} · anulat</span></div>`:''}<span class="spchip">Împărțită · ${sp.length} colete</span>`}
-  const a=awbOf(o);return a?`<div class="awbt"><a href="#" class="awbl" data-awbnr="${o.nr}" title="Descarcă AWB-ul (PDF)">AWB ${esc(a)}</a></div>`:''}
+  const a=awbOf(o);return a?`<div class="awbt"><a href="#" class="awbl" data-awbnr="${o.nr}" title="Descarcă AWB-ul (PDF)">AWB ${esc(a)}</a>${bcSrc(o)?'<span class="awbsrc" title="AWB adus din bocp (easySales nu l-a dat)">din bocp</span>':''}</div>`:''}
+const bcSrc=o=>{const w=prog.w&&prog.w[o.nr];return !!(w&&w.src==='bocp')};
 // eticheta coletului lângă produs: „Colet 1/2 · AWB …” (link spre PDF); dn = arată și dacă e ambalat
 function spTag(o,sku,dn){const sp=awbSp(o);if(!sp)return '';const R=spOf(o,sku);if(!R.length)return '';
   return R.map(({i,p,q})=>spTag1(o,i,p,dn,R.length>1?q:0)).join('')}
@@ -3162,7 +3171,7 @@ function smRender(){try{sdRender()}catch(e){console.warn(e)}if(!$('setM'))return
   ['smOut','smOut2'].forEach(id=>$(id).classList.toggle('hidden',!mail));
   if(document.activeElement!==$('smNameIn'))$('smNameIn').value=nm;
   $('smZv').textContent=$('zVal').textContent;$('smZm').disabled=$('zMinus').disabled;$('smZp').disabled=$('zPlus').disabled;
-  $('smBv').textContent=bsize();$('smSnd').checked=sndOn();
+  $('smBv').textContent=bsize();{const sn=$('smSnd');if(sn)sn.checked=sndOn()}
   const team=!!(T&&T.adm);$('smTeamBox').classList.toggle('hidden',!team);$('smIntBox').classList.toggle('hidden',!canInt());$('smActBox').classList.toggle('hidden',!actOk());$('smFbkBox').classList.toggle('hidden',!fbkAdm());if(smScr==='int'&&!canInt())smGo('main');esCfgPlace();
   if(!team){if(smScr==='echipa'||smScr==='perm')smGo('main');return}
   const na=T.admini.length,sum=`${T.emails.length} ${T.emails.length===1?'cont':'conturi'} · ${na} ${na===1?'administrator':'administratori'}`;
@@ -4072,7 +4081,7 @@ async function esLoad(){if(esBusy)return;const m=$('esMsg'),S=ES_STO.filter(k=>e
 {const c=esCfg();$('esUrl').value=c.u;$('esKey').value=c.k;renderEsSt();esNoCfgUpd()}
 function esNoCfgUpd(){const n=$('esNoCfg');if(!n)return;n.classList.toggle('hidden',!!esCfg().k);let ci=true;try{ci=canInt()}catch(e){}n.querySelector('p').innerHTML=ci?'Legătura cu easySales nu e completată pe acest dispozitiv. Completeaz-o în <a href="#" id="esGoCfg">Setări → Integrări → easySales</a>.':'Legătura cu easySales nu e completată pe acest dispozitiv. Cere unui administrator s-o completeze (Setări → Integrări → easySales).';const g=$('esGoCfg');if(g)g.onclick=esGoCfgClick}
 // cardul de legătură stă în Setări → Integrări → easySales: pe calculator în panoul din dreapta, pe telefon în ecranul „easySales”
-function esCfgPlace(){const c=$('esCfgCard');if(!c)return;const ph=matchMedia('(max-width:700px)').matches,box=$(ph?'smIntBody':'sdIntBody');if(box&&c.parentElement!==box)box.appendChild(c)}
+function esCfgPlace(){const ph=matchMedia('(max-width:700px)').matches,box=$(ph?'smIntBody':'sdIntBody');for(const id of ['esCfgCard','bcCfgCard']){const c=$(id);if(c&&box&&c.parentElement!==box)box.appendChild(c)}}
 window.addEventListener('resize',()=>{try{esCfgPlace()}catch(e){}});esCfgPlace();
 function esGoCfgClick(e){e.preventDefault();sdSec='int';ls.set('set_sec','int');show('setari');setTimeout(()=>{esCfgPlace();if(matchMedia('(max-width:700px)').matches)smGo('int');else sdRender()},0)}
 {const g=$('esGoCfg');if(g)g.onclick=esGoCfgClick}
@@ -4192,7 +4201,7 @@ async function tySplit(o,x){if(!x)return null;const pre=tyPre(o.id),dt=String(x.
 const tyCand=o=>isTy(o)&&!isAnul(o)&&!isA(o)&&!!prog.f[o.nr]&&(!spFull(o)||!!awbSp(o));
 let spNew=[];
 async function awbSync(L,cb){if(awbBusy||!L.length)return null;awbBusy=true;let i=0,done=0,found=0,split=0,err='';const upd={};spNew=[];
-  const one=async o=>{const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000);
+  const one=async o=>{esSeen[o.nr]=Date.now();const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000);
     const A=esList(j),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x),a=r&&r.awb;
     if(isTy(o)&&esCanc(x)){const sp=await tySplit(o,x),old=awbSp(o);
       if(sp&&(!old||sp.length!==old.length||sp.some((p,k)=>p.a!==(old[k]||{}).a||p.id!==(old[k]||{}).id))){const w0=(prog.w||{})[o.nr]||{};
@@ -4269,6 +4278,7 @@ async function awbUrlGet(o){let u=awbUrl(o);if(u)return u;
 // PDF-ul unui AWB: întâi direct de la easySales; dacă browserul e oprit (CORS), prin intermediarul Apps Script (acțiunea „awbpdf”)
 async function awbBytes(u,src){if(!AWB_HOST.test(u))throw awbHostErr(u,src);
   try{const r=await fetch(u);if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b.length>4)return b}}catch(e){}
+  if(/^https:\/\/secure\.bocp\.eu\//i.test(u)&&bcReady()){try{const k=await bcCall({action:'pdf',url:u},45000);if(k.b64){const t=atob(k.b64),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b}}catch(e){if(!esCfg().k)throw e}}
   const j=await esCall({action:'awbpdf',url:u},45000);if(!j.b64)throw new Error('intermediarul n-a dat PDF-ul');
   const t=atob(j.b64),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b}
 /* Codul de bare de pe eticheta AWB, când easySales nu-l dă (decembrie 2026, la cererea utilizatorului — comenzile Pepita / Express One prin Sameday-Pactic):
@@ -4317,7 +4327,7 @@ async function vAwbAll(prt){if(vAwbBusy)return;const L=orders.filter(o=>vSel.has
   finally{vAwbBusy=false;$('vSelAwb').disabled=false;$('vSelAwbP').disabled=false}}
 const awbRes=r=>(r.found?`AWB găsit la ${r.found} ${r.found===1?'comandă':'comenzi'}`+(r.split?` (${r.split} ${r.split===1?'împărțită':'împărțite'} în colete)`:''):'Niciun AWB nou')+(r.total-r.found?` · ${r.total-r.found} încă fără AWB`:'')+(r.err&&!r.found?' · '+r.err:'');
 function awbSay(id,t,err){const m=$(id);if(m){m.textContent=t||'';m.classList.toggle('err',!!err)}}
-$('awbSync').onclick=async()=>{if(!canEdit('fact')){roMsg();return}const b0=$('awbSync');if(b0.disabled)return;
+const awbSyncEs=async()=>{if(!canEdit('fact')){roMsg();return}const b0=$('awbSync');if(b0.disabled)return;
   if(awbBusy){b0.disabled=true;awbSay('awbMsg','Aștept să termine căutarea automată…');for(let i=0;i<90&&awbBusy;i++)await new Promise(r=>setTimeout(r,500));b0.disabled=false;if(awbBusy){awbSay('awbMsg','Sincronizarea e deja în curs…');return}}
   const L=orders.filter(o=>(!awbOf(o)&&!isAnul(o))||tyCand(o));
   const lbl=async(t0,e0)=>{const C=orders.filter(lblNeed);if(!C.length){if(t0)awbSay('awbMsg',t0,e0);else awbSay('awbMsg','Toate comenzile din listă au deja AWB.');return}
@@ -4347,6 +4357,58 @@ function awbSoon(N){const N2=[...new Set(N.map(Number))];
     const L=orders.filter(o=>N2.includes(o.nr)&&((!awbOf(o)&&!isAnul(o))||tyCand(o)));if(!L.length)return;const now=Date.now();L.forEach(o=>awbBgT[o.nr]=now);
     awbSync(L).then(awbBgSay).catch(()=>{})};
   for(const d of [30000,120000,300000])setTimeout(()=>run(0),d)}
+/* bocp (decembrie 2026, la cererea utilizatorului): completează AWB-ul la comenzile la care easySales nu dă AWB.
+   Intermediarul apps-script/bocp-proxy.gs citește din bocp comenzile din marketplace-uri (GET /marketplace/orders/list/) cu AWB-urile lor;
+   aplicația le potrivește după numărul comenzii (external_id = Id-ul din listă; la Id-urile „N-M” și după N) și salvează în w[nr] {a,u,src:'bocp'}.
+   Doar comenzile fără AWB, neîmpărțite, neanulate, neambalate, pe care easySales le-a căutat deja (esSeen) — sau toate, dacă pe dispozitiv nu e legătura easySales.
+   În fundal la 3 min (citire incrementală „modifiedafter”, completă la 15 min sau la „Sincronizează AWB”), doar pe dispozitivul cu legătura bocp și acces `fact`. */
+const esSeen={},BC_EVERY=180000,BC_FULL=900000;let bcBusy=false,bcSince=0,bcFullAt=0,bcLast=0,bcErr='',bcInfo=null;const bcMap=new Map();
+const bcCfg=()=>({u:(ls.get('bc_proxy')||'').trim(),k:(ls.get('bc_key')||'').trim()});
+const bcReady=()=>{const c=bcCfg();return !!(c.u&&c.k)};
+async function bcCall(params,ms){ms=ms||45000;const {u,k}=bcCfg();if(!u||!k)throw new Error('Legătura cu bocp nu e completată pe acest dispozitiv (Setări → Integrări → bocp).');
+  if(window.claude)throw new Error('În pagina Claude conexiunile către alte site-uri sunt blocate — deschide aplicația de pe GitHub (igl3.github.io).');
+  const q=new URLSearchParams({key:k,...params}),ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>{if(ac)ac.abort()},ms);let r,j;
+  try{try{r=await fetch(u+(u.includes('?')?'&':'?')+q.toString(),{redirect:'follow',signal:ac?ac.signal:undefined})}catch(e){if(e&&e.name==='AbortError')throw new Error(`bocp nu a răspuns în ${Math.round(ms/1000)} s — încearcă din nou.`);throw new Error('Nu ajung la intermediarul bocp (internet sau adresă greșită).')}
+    try{j=await r.json()}catch(e){throw new Error('Intermediarul bocp n-a răspuns cu date (verifică adresa /exec și publicarea ca Web app, acces „Anyone”).')}}finally{clearTimeout(tm)}
+  if(!j.ok)throw new Error(j.error||'bocp a răspuns cu o eroare.');return j}
+const bcN=s=>String(s||'').trim().toUpperCase();
+const bcD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+async function bcPull(full){const start=Date.now();let f;
+  if(full||!bcSince){const d0=new Date(curDay+'T12:00:00');d0.setDate(d0.getDate()-5);f={datefrom:bcD(d0)}}else f={modifiedafter:esFmt(new Date(bcSince-120000))};
+  let n=0;for(let pg=1;pg<=12;pg++){const j=await bcCall({action:'orders',...f,page:String(pg)},45000);
+    for(const x of j.data||[]){if(x&&x.e){bcMap.set(bcN(x.e),x);n++}}
+    if(j.keys&&j.keys.length)bcInfo={keys:j.keys,awbKeys:j.awbKeys||[]};if(!j.next)break}
+  bcSince=start;if(full||f.datefrom)bcFullAt=start;return n}
+function bcFind(o){const id=bcN(o.id);let x=bcMap.get(id);if(!x&&id.includes('-'))x=bcMap.get(id.split('-')[0]);if(!x||x.x)return null;
+  const A=(x.a||[]).filter(w=>w&&w.n&&!w.x&&!w.r);return A.length?{x,A}:null}
+const bcNeed=o=>!awbOf(o)&&!awbSp(o)&&!isAnul(o)&&!(prog.a&&prog.a[o.nr])&&(!esCfg().k||!!esSeen[o.nr]);
+async function bcRun(full,force){if(bcBusy)return null;const r={n:0,got:0,miss:0,err:''};
+  if(!force&&!orders.some(bcNeed))return r;bcBusy=true;
+  try{r.got=await bcPull(full||Date.now()-bcFullAt>BC_FULL);const upd={};
+    for(const o of orders.filter(bcNeed)){const h=bcFind(o);if(!h)continue;
+      upd[o.nr]={a:h.A.map(w=>w.n).join(', '),u:(h.A.find(w=>w.u)||{}).u||'',src:'bocp',ty:h.A[0].t||'',t:Date.now(),n:me()};r.n++}
+    if(r.n)await setProg({w:upd});r.miss=orders.filter(bcNeed).length;bcErr=''}
+  catch(e){r.err=bcErr=e&&e.message||String(e)}finally{bcBusy=false;bcLast=Date.now();bcStatUpd()}return r}
+const bcRes=r=>!r?'bocp: citirea e deja în curs':r.err?'bocp: '+r.err:(r.n?`din bocp: AWB la ${r.n} ${r.n===1?'comandă':'comenzi'}`:'bocp: niciun AWB nou')+(r.miss?` · ${r.miss} încă fără AWB`:'');
+function bcStatUpd(){const el=$('bcStat');if(!el)return;if(!bcReady()){el.textContent='';return}
+  el.textContent=bcErr?'Ultima citire: eroare — '+bcErr:bcLast?`Ultima citire din bocp: ${hhmm(bcLast)} · ${bcMap.size} comenzi citite`+(bcInfo?'':''):'Citirea din bocp pornește singură când lipsesc AWB-uri (la 3 minute).';el.classList.toggle('err',!!bcErr)}
+const bcBgOk=()=>bcReady()&&canEdit('fact')&&!document.hidden&&!window.claude;
+function bcBg(){if(!bcBgOk()||!orders.length||bcBusy||Date.now()-bcLast<BC_EVERY)return;
+  bcRun(false).then(r=>{if(r&&r.n)awbSay('awbMsg',`AWB din bocp la ${r.n} ${r.n===1?'comandă':'comenzi'} · ${hhmm(Date.now())}`)}).catch(()=>{})}
+setInterval(bcBg,30000);setTimeout(bcBg,15000);
+$('awbSync').onclick=async()=>{if(!canEdit('fact')){roMsg();return}const b=$('awbSync');if(b.disabled)return;
+  if(esCfg().k||!bcReady())await awbSyncEs();if(!bcReady())return;
+  const m0=esCfg().k?$('awbMsg').textContent:'';b.disabled=true;awbSay('awbMsg',(m0?m0+' · ':'')+'Citesc AWB-urile din bocp…');
+  try{const r=await bcRun(true,true);awbSay('awbMsg',(m0?m0+' · ':'')+bcRes(r),!!(r&&r.err&&!r.n))}finally{b.disabled=false}};
+{const c=bcCfg();$('bcUrl').value=c.u;$('bcKey').value=c.k;bcStatUpd()}
+$('bcSave').onclick=async()=>{ls.set('bc_proxy',$('bcUrl').value.trim()||null);ls.set('bc_key',$('bcKey').value.trim()||null);const m=$('bcCfgMsg');
+  if(!bcReady()){say(m,'Completează adresa și cheia.','err');bcStatUpd();return}
+  try{say(m,'Verific legătura cu bocp…','');const j=await bcCall({action:'ping'},30000);const C=(j.connectors||[]).map(c=>c.name||c.type).filter(Boolean);
+    say(m,'Legătura merge: bocp a acceptat datele de acces.'+(C.length?` Conectori: ${C.join(', ')}.`:''),'ok');bcLast=0;bcFullAt=0;bcSince=0}
+  catch(e){say(m,e.message||String(e),'err')}bcStatUpd()};
+$('setD').addEventListener('click',e=>{const t=e.target.closest('[data-intt]');if(!t)return;const k=t.dataset.intt;
+  document.querySelectorAll('[data-intt]').forEach(b=>{const on=b.dataset.intt===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $('esCfgCard').classList.toggle('intoff',k!=='es');$('bcCfgCard').classList.toggle('intoff',k!=='bc')});
 function aRender(){if(!aCur)return;const o=orders.find(x=>x.nr===aCur.nr);if(!o){aClose();return}const L=aLines(o,aCur.pi),sp=aCur.pi!=null&&awbSp(o),pp=sp&&sp[aCur.pi];
   const aw=pp?pp.a:awbOf(o); // sub Id: AWB-ul (din easySales), apoi clientul (decembrie 2026, la cererea utilizatorului)
   let h=`<div class="tpord"><span>Comanda</span><b>${o.nr}</b></div>${pp?`<div class="aspc">Colet ${aCur.pi+1}/${sp.length}</div>`:''}<div class="aid">${esc(pp?pp.id:o.id)}</div>${aw?`<div class="aawb">AWB ${esc(aw)}</div>`:''}${o.client?`<div class="acl">${esc(o.client)}</div>`:''}`;
