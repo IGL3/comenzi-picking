@@ -1110,15 +1110,24 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
 
 /* EVIDENȚIERI în Lista comenzi, Ambalare și pe cardurile de telefon (decembrie 2026, la cererea utilizatorului: pe paleta închisă nu se mai vedeau).
    Fundal colorat mai puternic + linie colorată deasupra și dedesubtul comenzii (fără bară în stânga). Prioritate: anulată > facturată/ambalată > lipsă > colete > 2+ bucăți. */
-#vBody tr.mp>td,#aBody tr.mp>td{background:#3f310b}
 #vBody tr.spl>td,#aBody tr.spl>td{background:#0b3346}
+/* 2+ bucăți: galben deschis cu text închis (varianta C aleasă de utilizator, decembrie 2026) */
+#vBody tr.mp:not(.done):not(.short):not(.anul):not(.spl)>td,#aBody tr.mp:not(.done):not(.short):not(.anul):not(.spl)>td{background:#f4df92;color:#1e1806}
+#vBody tr.mp:not(.done):not(.short):not(.anul):not(.spl) td *:not(.qbox):not(.rzc),#aBody tr.mp:not(.done):not(.short):not(.anul):not(.spl) td *:not(.qbox):not(.rzc){color:#1e1806}
+#vBody tr.mp:not(.done):not(.short):not(.anul):not(.spl) button.ghost,#vBody tr.mp:not(.done):not(.short):not(.anul):not(.spl) .rzan,#aBody tr.mp:not(.done):not(.short):not(.anul):not(.spl) button.ghost{border-color:#8a6d10;color:#1e1806;background:transparent}
+#vBody tr.mp:not(.done):not(.short):not(.anul):not(.spl) a.awbl{text-decoration-color:rgba(30,24,6,.45)}
+#vBody tr.mp:not(.done):not(.short):not(.anul):not(.spl).fo>td,#aBody tr.mp:not(.done):not(.short):not(.anul):not(.spl).fo>td{border-top-color:#c99a00}
+#vBody tr.mp:not(.done):not(.short):not(.anul):not(.spl).lst>td,#vBody tr.mp:not(.done):not(.short):not(.anul):not(.spl).fo>td[rowspan],#aBody tr.mp:not(.done):not(.short):not(.anul):not(.spl).lst>td,#aBody tr.mp:not(.done):not(.short):not(.anul):not(.spl).fo>td[rowspan]{border-bottom:2px solid #c99a00}
+.pcard.mp:not(.done):not(.short):not(.anul):not(.spl){background:#f4df92;border-color:#c99a00;color:#1e1806}
+.pcard.mp:not(.done):not(.short):not(.anul):not(.spl) *:not(.qbox):not(.rzc){color:#1e1806}
+.pcard.mp:not(.done):not(.short):not(.anul):not(.spl) button.ghost,.pcard.mp:not(.done):not(.short):not(.anul):not(.spl) .rzan{border-color:#8a6d10;color:#1e1806;background:transparent}
+#vBody .pcard.mp:not(.done):not(.short):not(.anul):not(.spl) .rzan,#vBody .pcard.mp:not(.done):not(.short):not(.anul):not(.spl) button.ghost{border-color:#8a6d10;color:#1e1806;background:transparent}
+#vBody tr.mp:not(.done):not(.short):not(.anul):not(.spl).asub>td,#aBody tr.mp:not(.done):not(.short):not(.anul):not(.spl).asub>td{border-top-color:rgba(138,109,16,.5)}
 #vBody tr.short>td,#aBody tr.short>td{background:#4d1628!important}
 #vBody tr.done>td,#aBody tr.done>td{background:#0f4a33!important;color:#d9f7e6}
 #vBody tr.anul>td,#vBody tr.anul.mp>td{background:repeating-linear-gradient(135deg,#151b3d 0 9px,#1d2550 9px 18px)!important;color:#8089b8}
 #vBody tr.anul>td:not(.vsel){text-decoration:line-through;text-decoration-color:rgba(163,171,216,.55)}
 #vBody tr.fo>td,#aBody tr.fo>td{border-top:2px solid transparent}
-#vBody tr.mp.fo>td,#aBody tr.mp.fo>td{border-top-color:#f5c84b}
-#vBody tr.mp.lst>td,#vBody tr.mp.fo>td[rowspan],#aBody tr.mp.lst>td,#aBody tr.mp.fo>td[rowspan]{border-bottom:2px solid #f5c84b}
 #vBody tr.spl.fo>td,#aBody tr.spl.fo>td{border-top-color:#00D8F2}
 #vBody tr.spl.lst>td,#vBody tr.spl.fo>td[rowspan],#aBody tr.spl.lst>td,#aBody tr.spl.fo>td[rowspan]{border-bottom:2px solid #00D8F2}
 #vBody tr.short.fo>td,#aBody tr.short.fo>td{border-top-color:#ff6b7a}
@@ -1127,7 +1136,6 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
 #vBody tr.done.lst>td,#vBody tr.done.fo>td[rowspan],#aBody tr.done.lst>td,#aBody tr.done.fo>td[rowspan]{border-bottom:2px solid #3ecf7a}
 #vBody tr.anul.fo>td{border-top-color:#5a6496}
 #vBody tr.anul.lst>td,#vBody tr.anul.fo>td[rowspan]{border-bottom:2px solid #5a6496}
-.pcard.mp:not(.done):not(.short):not(.anul){background:#3f310b;border-color:#f5c84b}
 .pcard.spl:not(.done):not(.short):not(.anul){background:#0b3346;border-color:#00D8F2}
 .pcard.short{background:#4d1628;border-color:#ff6b7a}
 .pcard.done{background:#0f4a33;border-color:#3ecf7a}
