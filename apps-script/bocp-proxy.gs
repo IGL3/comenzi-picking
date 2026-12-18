@@ -139,9 +139,16 @@ function src_(v) {
 
 /** Un AWB din /awb/list/, fără datele clientului (fără nume, adresă, telefon, email). */
 function slimAwb_(w) {
-  var d = Array.isArray(w.documents) ? w.documents : [], so = src_(w.order_source);
+  var d = docs_(w), so = src_(w.order_source);
   return { n: str_(w.doc_nr), t: str_(w.awb_type), sid: str_(w.sale_id), sd: str_(w.sale_date), e: so.e, src: so.src,
-    u: str_(d[0] || ''), nd: d.length, ts: str_(w.record_ts), m: str_(w.last_modified_ts), col: str_(w.nr_colete) };
+    u: d[0] || '', us: d.length > 1 ? d : undefined, nd: d.length, ts: str_(w.record_ts), m: str_(w.last_modified_ts), col: str_(w.nr_colete) };
+}
+
+/** Toate PDF-urile unui AWB (decembrie 2026: la AWB-urile cu mai multe colete bocp poate ține câte o etichetă pe colet). */
+function docs_(w) {
+  var d = Array.isArray(w.documents) ? w.documents : (w.documents && typeof w.documents === 'object' ? Object.keys(w.documents).map(function (k) { return w.documents[k]; }) : []);
+  return d.map(function (x) { return x && typeof x === 'object' ? str_(x.url || x.link || x.pdf || x.href || '') : str_(x); })
+    .filter(Boolean).slice(0, 10);
 }
 
 /** O pagină din lista de AWB-uri (cele mai noi întâi), cu numărul comenzii scos din sursa comenzii. */
@@ -207,7 +214,7 @@ function verifica() {
  * apoi caută comanda și în lista de AWB-uri (/awb/list/), ca să vedem dacă AWB-ul e legat doar de bon. Doar citire, fără date de client.
  */
 function cautaComanda() {
-  var NR = '586517582';   // ← numărul comenzii (cum apare în aplicație)
+  var NR = '587090618';   // ← numărul comenzii (cum apare în aplicație)
   var ZILE = 10;          // câte zile în urmă caută
   var cfg = cfg_();
   if (cfg.err) { Logger.log(cfg.err); return; }
@@ -248,6 +255,12 @@ function cautaComanda() {
   Logger.log('AWB-uri citite din ' + from3 + ': ' + tot + (prim ? ' · câmpurile unui AWB: ' + Object.keys(prim).join(', ') : ''));
   leg.forEach(function (w) {
     var o = {}; Object.keys(w).forEach(function (k) { if (!/name|nume|adr|addr|phone|tel|email|client|contact|pers|city|oras|judet|county|street|strad|localit|postal|numar|bloc|scara|etaj|apart|tara|instructiuni|date_personale|documents/i.test(k)) o[k] = w[k]; });
-    Logger.log('  AWB legat de comandă/bon: ' + JSON.stringify(o) + ' · cum îl vede aplicația: ' + JSON.stringify(slimAwb_(w)).replace(/"u":"[^"]*"/, '"u":"(link)"'));
+    var D = Array.isArray(w.documents) ? w.documents : (w.documents ? [w.documents] : []);
+    Logger.log('  AWB legat de comandă/bon: ' + JSON.stringify(o));
+    Logger.log('  documente (PDF-uri) la acest AWB: ' + D.length + ' · ' + JSON.stringify(D.map(function (x, i) {
+      return typeof x === 'object' ? { nr: i + 1, tip: 'obiect', campuri: Object.keys(x || {}) } : { nr: i + 1, tip: /\/pdf\//.test(String(x)) ? 'pdf' : /\/html\//.test(String(x)) ? 'html' : 'alt', lungime: String(x).length };
+    })));
+    var sl = slimAwb_(w); sl.u = sl.u ? '(link)' : ''; if (sl.us) sl.us = sl.us.map(function () { return '(link)'; });
+    Logger.log('  cum îl vede aplicația: ' + JSON.stringify(sl));
   });
 }
