@@ -1779,7 +1779,7 @@ function readBook(file){return file.arrayBuffer().then(b=>{const wb=XLSX.read(b,
 function parse(rows){
   const h=(rows[0]||[]).map(norm);
   const at=(n,o=0)=>{let k=-1;for(let i=0;i<h.length;i++)if(h[i]===n&&++k===o)return i;return -1};
-  const C={id:at('id comanda'),canal:at('canal'),prod:at('nume',0),sku:at('sku'),ean:at('ean'),qty:at('cantitate'),client:at('nume',1),firma:at('nume companie'),cf:at('cod fiscal'),deleg:at('nume',2),tel:at('telefon'),awb:at('awb'),awbu:at('awb pdf'),awbb:at('awb cod')};
+  const C={id:at('id comanda'),canal:at('canal'),prod:at('nume',0),sku:at('sku'),ean:at('ean'),qty:at('cantitate'),client:at('nume',1),firma:at('nume companie'),cf:at('cod fiscal'),deleg:at('nume',2),tel:at('telefon'),awb:at('awb'),awbu:at('awb pdf'),awbb:at('awb cod'),cc:at('tara')};
   const lipsa=['id','sku','qty'].filter(k=>C[k]<0);
   if(lipsa.length)throw new Error('Nu găsesc coloanele: '+lipsa.map(k=>({id:'ID comandă',sku:'SKU',qty:'Cantitate'}[k])).join(', '));
   const g=(r,k)=>C[k]<0?'':clean(r[C[k]]);
@@ -1788,7 +1788,7 @@ function parse(rows){
     const id=g(r,'id');if(!id)continue;
     let o=map.get(id);
     if(!o){o={nr:out.length+1,id,canal:g(r,'canal'),cf:g(r,'cf'),client:g(r,'client'),tel:g(r,'tel'),firma:g(r,'firma'),deleg:g(r,'deleg'),lines:[]};map.set(id,o);out.push(o)}
-    if(!o.awb&&g(r,'awb'))o.awb=g(r,'awb');if(!o.awbu&&g(r,'awbu'))o.awbu=g(r,'awbu');if(!o.awbb&&g(r,'awbb'))o.awbb=g(r,'awbb');
+    if(!o.cc&&g(r,'cc'))o.cc=g(r,'cc').toUpperCase().slice(0,2);if(!o.awb&&g(r,'awb'))o.awb=g(r,'awb');if(!o.awbu&&g(r,'awbu'))o.awbu=g(r,'awbu');if(!o.awbb&&g(r,'awbb'))o.awbb=g(r,'awbb');
     for(const k of ['cf','tel','firma','deleg','client'])if(!o[k])o[k]=g(r,k);
     const sku=g(r,'sku'),qty=Number(String(g(r,'qty')).replace(',','.'))||0,prod=g(r,'prod'),ean=g(r,'ean').replace(/\D/g,'');
     const ex=o.lines.find(l=>l.sku===sku);
@@ -1865,7 +1865,7 @@ function applyDay(m,list){
   const changed=(meta?.listId||null)!==(m?.listId||null);
   meta=m||null;orders=list||[];
   if(changed){if(bifeOff){bifeOff();bifeOff=null}prog=P0();
-    if(store&&m)bifeOff=store.col('bife').doc(m.listId).onSnapshot(b=>{const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{},r:x.r||{},w:x.w||{},k:x.k||{}};renderAll()},()=>{})}
+    if(store&&m)bifeOff=store.col('bife').doc(m.listId).onSnapshot(b=>{const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{},r:x.r||{},w:x.w||{},k:x.k||{},c:x.c||{}};renderAll()},()=>{})}
   if(m?.bsize&&document.activeElement!==$('bsize'))$('bsize').value=m.bsize;
   renderAll();
 }
@@ -1896,7 +1896,7 @@ function daySnap(d){return s=>{
 let rfBusy=false,rfLast=0;
 function netState(ok){$('offBar').classList.toggle('hidden',!!ok)}
 function resubDay(){if(!store)return;const d=curDay;if(dayOff)dayOff();dayOff=store.col('zi').where('day','==',SD(d)).onSnapshot(daySnap(d),()=>{});
-  if(bifeOff&&meta){const id=meta.listId;bifeOff();bifeOff=store.col('bife').doc(id).onSnapshot(b=>{if(!meta||meta.listId!==id)return;const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{},r:x.r||{},w:x.w||{},k:x.k||{}};renderAll()},()=>{})}}
+  if(bifeOff&&meta){const id=meta.listId;bifeOff();bifeOff=store.col('bife').doc(id).onSnapshot(b=>{if(!meta||meta.listId!==id)return;const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{},r:x.r||{},w:x.w||{},k:x.k||{},c:x.c||{}};renderAll()},()=>{})}}
 /* bara turcoaz de sus (decembrie 2026, la cererea utilizatorului): la schimbarea tabului se vede ca un refresh cât se reiau datele de pe server */
 function rfBarStart(){const b=$('rfBar');if(!b)return;clearTimeout(b._t);b.className='rfbar';void b.offsetWidth;b.className='rfbar run';b._s=Date.now()}
 function rfBarDone(){const b=$('rfBar');if(!b||!b.classList.contains('run'))return;clearTimeout(b._t);b._t=setTimeout(()=>{b.className='rfbar done';b._t=setTimeout(()=>{b.className='rfbar'},500)},Math.max(0,450-(Date.now()-(b._s||0))))}
@@ -2183,7 +2183,7 @@ function renderPick(){$('pAnul').innerHTML=anulBar();
 const TARA={pepitahu:'HU',emaghu:'HU',emagbg:'BG',trendyolbg:'BG',fashiondaysbg:'BG',trendyolgr:'EL',skroutz:'EL'};
 const TNUME={HU:'Ungaria',BG:'Bulgaria',EL:'Grecia'};
 function vatOf(o){
-  const cc=TARA[norm(o.canal).replace(/[^a-z]/g,'')];if(!cc||!clean(o.cf))return null;
+  const cc=TARA[norm(o.canal).replace(/[^a-z]/g,'')]||{HU:'HU',BG:'BG',GR:'EL',EL:'EL'}[o.cc||''];if(!cc||!clean(o.cf))return null;
   let n=String(o.cf).toUpperCase().replace(/[\s.\-\/]/g,'').replace(/^(EL|GR|BG|HU)/,'');
   if(cc==='HU')n=String(o.cf).replace(/\D/g,'').slice(0,8);
   n=n.replace(/[^0-9A-Z]/g,'');return n?{cc,n,k:cc+n}:null;
@@ -2427,7 +2427,9 @@ async function lfSave(){
   if(c!==''){await putLoc(sku,c,a);done.push('locație salvată')}else if(ren&&L0)await putLoc(sku,L0.c,L0.a);
   if(ren){if(extra.has(old))await delLoc(old);await prodPut(old,{del:1,to:sku});done.push(`SKU schimbat din ${old} în ${sku}`)}
   return done.length?`${sku}: ${done.join(', ')}.`:`${sku}: nimic de schimbat.`}
-function renderAll(){try{if(esOrders.length)renderEs()}catch(e){}setTimeout(()=>{try{menuBadges()}catch(e){}},0); // esOrders e declarat mai jos (let): înainte de declarare intră în catch
+// CUI / firmă / țară aduse ulterior din easySales pentru listele făcute înainte de decembrie 2026 (bife c[nr] = {cf,f,cc}); lista în sine nu se modifică
+function ciApply(){const C=prog.c||{};for(const o of orders){const c=C[o.nr];if(!c)continue;if(!o.cf&&c.cf)o.cf=c.cf;if(!o.firma&&c.f)o.firma=c.f;if(!o.cc&&c.cc)o.cc=c.cc}}
+function renderAll(){try{ciApply()}catch(e){}try{if(esOrders.length)renderEs()}catch(e){}setTimeout(()=>{try{menuBadges()}catch(e){}},0); // esOrders e declarat mai jos (let): înainte de declarare intră în catch
   setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan();homeNumsUpd();if(typeof renderFbe==='function')renderFbe();if(typeof renderGest==='function')renderGest()}
 
 /* ---------- bife ---------- */
@@ -4064,12 +4066,18 @@ function esCol(z){const n=esNr(z);if(!/^\d+-\d+$/.test(n)||orders.some(o=>String
 function esMakeBtn(){const n=esOrders.filter(o=>esPick.has(esId(o))&&!esLock(o)).length,bt=$('esMake');bt.disabled=!n;bt.textContent=`✓ Creează lista de comenzi (${n})`}
 // comanda easySales → rândurile exportului Excel (aceleași coloane pe care le citește parse(): ID comandă, Canal, Nume produs, SKU, Cantitate, Nume client, Nume companie, Cod fiscal, Nume livrare, Telefon, EAN)
 function esPickF(o,keys){for(const k of keys){const v=k.split('.').reduce((a,x)=>a&&a[x],o);if(v!=null&&v!==''&&typeof v!=='object')return String(v).trim()}return ''}
-function esToRows(list){const R=[['ID comandă','Canal','Nume','SKU','Cantitate','Nume','Nume companie','Cod fiscal','Nume','Telefon','EAN','AWB','AWB PDF','AWB COD']];
+// firmă, cod fiscal și țară din comanda easySales (decembrie 2026, după datele reale Pepita: customer.vat_id, customer.company_name, billing_address.country.iso_code2;
+// structura e aceeași pe toate platformele din easySales, dar se caută și în câmpurile alternative)
+function esCo(o){const B=o.billing_address||{},S=o.shipping_address||{},C=o.customer||{},V=['vat_id','vat_number','vat','fiscal_code','cui','cif','tax_id'];
+  const cf=esPickF(C,V)||esPickF(B,V),f=esPickF(C,['company_name','company','legal_name'])||esPickF(B,['company','company_name','legal_name']);
+  const cc=(esPickF(B,['country.iso_code2','country_code','country.code'])||esPickF(S,['country.iso_code2','country_code','country.code'])||esPickF(C,['country.iso_code2','country_code'])).toUpperCase().slice(0,2);
+  return {cf,f,cc}}
+function esToRows(list){const R=[['ID comandă','Canal','Nume','SKU','Cantitate','Nume','Nume companie','Cod fiscal','Nume','Telefon','EAN','AWB','AWB PDF','AWB COD','Țara']];
   for(const o of list){const B=o.billing_address||{},S=o.shipping_address||{},C=o.customer||{},nm=x=>esPickF(x,['name','full_name','contact_name'])||[x.first_name,x.last_name].filter(Boolean).join(' ');
-    const client=nm(B)||nm(C)||nm(S),firma=esPickF(B,['company','company_name','legal_name'])||esPickF(C,['company','company_name']),cf=esPickF(B,['vat_number','vat','fiscal_code','cui','cif','tax_id','registration_number'])||esPickF(C,['vat_number','fiscal_code','cui','cif']);
+    const client=nm(B)||nm(C)||nm(S),co=esCo(o),firma=co.f,cf=co.cf;
     const deleg=nm(S)||client,tel=esPickF(S,['phone','phone_number','telephone'])||esPickF(B,['phone','phone_number'])||esPickF(C,['phone','phone_number']);
     for(const x of (Array.isArray(o.products)?o.products:[])){const pd=x.product_data||{};
-      R.push([esNr(o),esPlat(o),x.name||pd.name||'',x.sku||pd.sku||'',String(x.quantity||1),client,firma,cf,deleg,tel,String(pd.ean||x.ean||''),esRow(o).awb||'',esRow(o).au||'',esRow(o).ab||''])}}
+      R.push([esNr(o),esPlat(o),x.name||pd.name||'',x.sku||pd.sku||'',String(x.quantity||1),client,firma,cf,deleg,tel,String(pd.ean||x.ean||''),esRow(o).awb||'',esRow(o).au||'',esRow(o).ab||'',co.cc])}}
   return R}
 async function esMake(){const sel=esOrders.filter(o=>esPick.has(esId(o))&&!esLock(o));if(!sel.length)return;const m=$('esMsg');
   if(!canEdit('verif'))return roMsg();
@@ -4223,7 +4231,7 @@ const tyCand=o=>isTy(o)&&!isAnul(o)&&!isA(o)&&!!prog.f[o.nr]&&(!spFull(o)||!!awb
 let spNew=[];
 async function awbSync(L,cb){if(awbBusy||!L.length)return null;awbBusy=true;let i=0,done=0,found=0,split=0,err='';const upd={};spNew=[];
   const one=async o=>{esSeen[o.nr]=Date.now();const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000);
-    const A=esList(j),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x),a=r&&r.awb;
+    const A=esList(j),x=A.find(z=>esNr(z)===String(o.id)),r=x&&esRow(x),a=r&&r.awb;if(x&&ciNeed(o)){const co=esCo(x);ciUpd[o.nr]={cf:co.cf,f:co.f,cc:co.cc,t:Date.now()}}
     if(isTy(o)&&esCanc(x)){const sp=await tySplit(o,x),old=awbSp(o);
       if(sp&&(!old||sp.length!==old.length||sp.some((p,k)=>p.a!==(old[k]||{}).a||p.id!==(old[k]||{}).id))){const w0=(prog.w||{})[o.nr]||{};
         // AWB-urile coletelor care nu mai există (anulate de Trendyol) rămân ținute minte, ca scanarea lor să spună „AWB … ANULAT”
@@ -4232,7 +4240,7 @@ async function awbSync(L,cb){if(awbBusy||!L.length)return null;awbBusy=true;let 
       if(sp||old)return}
     if(a&&!awbOf(o)){upd[o.nr]={a:String(a),u:r.au||'',b:r.ab||'',t:Date.now(),n:me()};found++}};
   const worker=async()=>{while(i<L.length){const o=L[i++];try{await one(o)}catch(e){err=e&&e.message||String(e)}done++;try{cb&&cb(done,L.length,found)}catch(e){}}};
-  try{await Promise.all([worker(),worker(),worker(),worker()]);if(found)await setProg({w:upd})}finally{awbBusy=false}
+  try{await Promise.all([worker(),worker(),worker(),worker()]);if(found)await setProg({w:upd});ciFlush()}finally{awbBusy=false}
   if(split)spToast(spNew);
   return {found,split,total:L.length,err}}
 function spToast(N){const t=$('spToast');if(!t||!N.length)return;t.textContent=N.length===1?`↻ Comanda ${N[0][0]} a fost împărțită${N[0][2]?' din nou':''} de Trendyol în ${N[0][1]} colete — AWB-urile noi au fost aduse`:`↻ ${N.length} comenzi au fost împărțite de Trendyol în colete — AWB-urile noi au fost aduse (${N.map(x=>x[0]).join(', ')})`;
@@ -4385,6 +4393,16 @@ setInterval(awbAuto,15000);
 const awbBgT={};
 const awbBgOk=()=>!!esCfg().k&&canEdit('fact')&&!document.hidden;
 function awbBgSay(r){if(r&&r.found)awbSay('awbMsg',`AWB adus automat la ${r.found} ${r.found===1?'comandă':'comenzi'}${r.split?` · ${r.split} ${r.split===1?'împărțită':'împărțite'} în colete`:''} · ${hhmm(Date.now())}`)}
+// CUI-ul comenzilor din liste făcute din easySales înainte de decembrie 2026 (câmpul vat_id nu era citit): cerut o singură dată pe comandă, câte 4 deodată
+const ciT={};let ciUpd={},ciBusy=false;
+const ciNeed=o=>!clean(o.cf)&&!(prog.c&&prog.c[o.nr])&&!isAnul(o);
+function ciFlush(){const u=ciUpd;ciUpd={};if(Object.keys(u).length)return setProg({c:u})}
+async function ciBg(){if(!awbBgOk()||awbBusy||ciBusy||!orders.length||!store)return;const now=Date.now();
+  const L=orders.filter(o=>ciNeed(o)&&!(ciT[o.nr]>now-1800000)).slice(0,20);if(!L.length)return;L.forEach(o=>ciT[o.nr]=now);ciBusy=true;let i=0;
+  try{const w=async()=>{while(i<L.length){const o=L[i++];try{const j=await esCall({action:'orders',order_display_id:String(o.id),per_page:'10'},30000),x=esList(j).find(z=>esNr(z)===String(o.id));
+      if(x&&ciNeed(o)){const co=esCo(x);ciUpd[o.nr]={cf:co.cf,f:co.f,cc:co.cc,t:Date.now()}}}catch(e){}}};
+    await Promise.all([w(),w(),w(),w()]);await ciFlush()}finally{ciBusy=false}}
+setInterval(ciBg,30000);setTimeout(ciBg,12000);
 function awbBg(){if(!awbBgOk()||awbBusy||!orders.length)return;const now=Date.now();
   const L=orders.filter(o=>((!awbOf(o)&&!isAnul(o))||tyCand(o))&&!(awbBgT[o.nr]>now-120000)).slice(0,40);if(!L.length)return;L.forEach(o=>awbBgT[o.nr]=now);
   awbSync(L).then(awbBgSay).catch(()=>{})}
