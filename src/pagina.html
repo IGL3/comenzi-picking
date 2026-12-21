@@ -1772,7 +1772,11 @@ try{const v=sessionStorage.getItem('pick_open');if(v){const i=v.indexOf('|');ope
 const loc=sku=>extra.get(sku)||base.get(sku)||null;
 const tag=l=>l?`<span class="tag">R ${esc(l.c)} · A ${esc(l.a)}</span>`:'<span class="miss">fără locație</span>';
 const docId=s=>{let d=s.replace(/[^A-Za-z0-9_\-.~:@+]/g,'_');return d==='.'||d==='..'?'_'+d:d};
-const say=(el,t,k)=>{el.textContent=t;el.className='msg'+(k?' '+k:'')};
+// banda de sus (#msg, vizibilă în toate secțiunile; decembrie 2026, la cererea utilizatorului): fără mesaje verzi; textele „în curs” rămân doar cât durează operația,
+// iar erorile roșii dispar după 20 s sau la următoarea operație reușită
+let msgT=0;
+const say=(el,t,k)=>{if(el&&el.id==='msg'){clearTimeout(msgT);if(k==='ok')t='';if(k==='err'&&t)msgT=setTimeout(()=>{el.textContent='';el.className='msg'},20000)}
+  el.textContent=t;el.className='msg'+(k&&t?' '+k:'')};
 const me=()=>clean($('me').value);
 const hhmm=t=>t?new Date(t).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}):'';
 const team=(t,live)=>{setTimeout(()=>{try{smRender()}catch(e){}},0);$('teamTxt').textContent=t;$('team').classList.toggle('live',!!live);$('sideFoot').textContent=live?`● Conectat${me()?' ca '+me():''}`:'● Neconectat';$('c-setari').textContent=live?'cont și conexiune':'neconectat'};
