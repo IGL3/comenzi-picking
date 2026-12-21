@@ -4495,10 +4495,22 @@ async function bcPre(){if(!bcBgOk()||bcPreBusy||!orders.length)return;const now=
   const L=orders.filter(o=>{const w=(prog.w||{})[o.nr];return w&&w.src==='bocp'&&w.u&&!isAnul(o)&&!(prog.a&&prog.a[o.nr])}).flatMap(o=>{const w=prog.w[o.nr];return Array.isArray(w.us)&&w.us.length>1?w.us:[w.u]}).filter(u=>now-(bcPreT[u]||0)>600000).slice(0,8);if(!L.length)return;
   bcPreBusy=true;try{let i=0;const run=async()=>{while(i<L.length){const u=L[i++];bcPreT[u]=Date.now();try{if(!(await pdfcGet(u)))await awbBytes(u,'bocp')}catch(e){}}};await Promise.all([run(),run()])}finally{bcPreBusy=false}}
 setInterval(bcPre,60000);setTimeout(bcPre,25000);
+/* Pepita cu AWB din bocp (decembrie 2026, la cererea utilizatorului): eticheta e Express One, iar codul ei de bare nu e numărul AWB-ului.
+   Codul se citește din PDF (lblRun) și pe dispozitivul cu legătura bocp fără easySales, și imediat după pasul bocp din „Sincronizează AWB”.
+   Doar comenzile Pepita; celelalte canale rămân neschimbate. Pe dispozitivul cu easySales lblBg le prinde deja, deci lblBgBc nu rulează acolo. */
+const isPep=o=>/^pepita/i.test(String(o.canal||'').trim());
+const lblPep=o=>isPep(o)&&lblNeed(o)&&((prog.w||{})[o.nr]||{}).src==='bocp';
+async function lblBc(force){const C=orders.filter(lblPep);if(!C.length)return {n:0,err:'',c:0};
+  if(force)for(let i=0;i<60&&lblBusy;i++)await new Promise(r=>setTimeout(r,500));
+  const q=await lblRun(force?C:C.slice(0,5),force);return {...q,c:C.length}}
+function lblBgBc(){if(!bcBgOk()||awbBgOk()||bcBusy||lblBusy||!orders.length)return;
+  lblBc(false).then(r=>{if(r.n)awbSay('awbMsg',`Cod de bare Pepita citit din PDF la ${r.n} ${r.n===1?'comandă':'comenzi'} · ${hhmm(Date.now())}`)}).catch(()=>{})}
+setInterval(lblBgBc,25000);setTimeout(lblBgBc,20000);
 $('awbSync').onclick=async()=>{if(!canEdit('fact')){roMsg();return}const b=$('awbSync');if(b.disabled)return;
   if(esCfg().k||!bcReady())await awbSyncEs();if(!bcReady())return;
   const m0=esCfg().k?$('awbMsg').textContent:'';b.disabled=true;awbSay('awbMsg',(m0?m0+' · ':'')+'Citesc AWB-urile din bocp…');
-  try{const r=await bcRun(true,true);awbSay('awbMsg',(m0?m0+' · ':'')+bcRes(r),!!(r&&r.err&&!r.n))}finally{b.disabled=false}};
+  try{const r=await bcRun(true,true),t=(m0?m0+' · ':'')+bcRes(r),e=!!(r&&r.err&&!r.n);awbSay('awbMsg',t,e);
+    const q=await lblBc(true);if(q.c)awbSay('awbMsg',t+' · '+(q.n?`cod de bare Pepita citit din PDF la ${q.n} ${q.n===1?'comandă':'comenzi'}`:'')+(q.c-q.n?`${q.n?' · ':''}${q.c-q.n} Pepita fără cod de bare citit${q.err?' ('+q.err+')':''}`:''),e||(!q.n&&!!q.err))}finally{b.disabled=false}};
 {const c=bcCfg();$('bcUrl').value=c.u;$('bcKey').value=c.k;bcStatUpd()}
 $('bcSave').onclick=async()=>{ls.set('bc_proxy',$('bcUrl').value.trim()||null);ls.set('bc_key',$('bcKey').value.trim()||null);const m=$('bcCfgMsg');
   if(!bcReady()){say(m,'Completează adresa și cheia.','err');bcStatUpd();return}
