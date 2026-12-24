@@ -1095,9 +1095,8 @@ html .hmk>div:nth-child(4).bad{--c:251,113,133}
 html .hmk span{color:#c4c9ee}
 html .hmc{--c:34,211,238;background:rgba(17,24,64,.72);border-color:rgba(var(--c),.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 16px rgba(var(--c),.12)}
 html .hmc[data-go=pick]{--c:251,191,36}html .hmc[data-go=amb]{--c:236,72,153}html .hmc[data-go=fbe]{--c:167,139,250}html .hmc[data-go=inv]{--c:96,165,250}html .hmc[data-go=ret]{--c:251,191,36}html .hmc[data-go=gest]{--c:52,211,153}
-html .hmc[data-go=conv]{--c:251,146,60}html .hmc[data-go=dep]{--c:163,230,53;grid-column:1/-1}html .hmg{grid-template-rows:repeat(5,1fr)}
-@media(max-height:700px){html .hmd{flex:0 0 auto}html .hms{margin-top:1px}}
-@media(max-height:440px){html .hmg{gap:4px 8px}html .hms{margin-top:0;line-height:1.05}html .hmc b{line-height:1}html .hmc .hmi{width:26px;height:26px;border-radius:8px}}
+html .hmc[data-go=conv]{--c:251,146,60}
+@media(max-width:860px){#t-dep{display:none!important}} /* Depozit: doar pe calculator (la cererea utilizatorului) */
 html .hmc .hmi{background:rgba(var(--c),.16);border-color:rgba(var(--c),.4);box-shadow:0 0 12px rgba(var(--c),.3)}html .hmc .hmi svg{stroke:rgb(var(--c))}
 html .hmc b{color:#eef1ff;display:block;min-width:0;overflow:hidden}html .hmc.wide small{color:rgb(var(--c))}
 </style>
@@ -3379,6 +3378,7 @@ function applyAccess(list){
   try{smRender()}catch(e){} // Setări → Integrări depinde de bifa „int”
 }
 function show(t){dashSub=null;if(t==='test')t='verif'; // secțiunea Teste a fost scoasă (decembrie 2026): funcțiile ei sunt acum în Lista comenzi
+  if(t==='dep'&&matchMedia('(max-width:860px)').matches)t='home'; // Depozit: doar pe calculator
   if(t==='loc'){t='gest';gestSub('miss')} // vechiul tab Locații → Gestiune → Produse fără locație
   if(t==='dash')setTimeout(renderDash,0);setTimeout(syncVF,0);if(t==='setari'){try{smGo('main')}catch(e){}}if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();if(x==='fbe'&&fOpen)fCloseOrd();show(x);try{window.scrollTo(0,0)}catch(e){}softRefresh(true);if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80);if(x==='fbe')setTimeout(fFocus,80)};
@@ -3504,13 +3504,16 @@ function phoneHome(){const x=homeNums();
   return `<div class="hm">
   <div class="hmd" data-go="dash" role="link" tabindex="0"><div class="hmd-top">${hIco('dash')}<div class="hmt"><b>Dashboard</b><small>Sumar activitate și status comenzi</small></div><span class="hmarr">›</span></div>
     <div class="hmk"><div class="hkfb" data-go="fbe" role="link" tabindex="0" title="Deschide FBE"><b class="k4${x.fb?'':' zero'}" id="hk4">${x.fb}</b><span>Comenzi FBE</span></div><div><b class="k1" id="hk1">${x.n}</b><span>Total comenzi</span></div><div><b class="k2" id="hk2">${x.dp}</b><span>De pickuit</span></div><div><b class="k3${x.miss?' bad':''}" id="hk3">${x.miss}</b><span>Fără locație</span></div></div></div>
-  <div class="hmg">${['verif','pick','amb','fbe','inv','ret','gest','conv','dep'].map(c).join('')}</div>
+  <div class="hmg">${['verif','pick','amb','fbe','inv','ret','gest','conv'].map(c).join('')}</div>
 </div>`}
 function homeNumsUpd(){const mo=$('mOut');if(mo)mo.hidden=true; // „Ieși” din dreapta sus a fost înlocuit de butonul de rapoarte (decembrie 2026); ieșirea e jos în meniu și în Setări
 const a=$('hk1');if(!a)return;const x=homeNums();a.textContent=x.n;$('hk2').textContent=x.dp;const m=$('hk3');m.textContent=x.miss;m.classList.toggle('bad',!!x.miss);const f=$('hk4');if(f){f.textContent=x.fb;f.classList.toggle('zero',!x.fb)}const st=homeSt(x);for(const k in st){const e=$('hs-'+k);if(e)e.textContent=st[k]}const m4=m.parentNode;if(m4)m4.classList.toggle('bad',!!x.miss)}
+// Depozit există doar pe calculator (≥ 861px); dacă ecranul se îngustează cât e deschis, se trece pe Acasă
+const depOk=()=>!matchMedia('(max-width:860px)').matches;
+matchMedia('(max-width:860px)').addEventListener('change',()=>{if(!depOk()&&!$('p-dep').classList.contains('hidden'))show('home')});
 function renderHome(){
   const box=$('homeArt');if(!box)return;
-  const keys=['dash','verif','pick','amb','fbe','inv','ret','gest','conv','dep']; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
+  const keys=['dash','verif','pick','amb','fbe','inv','ret','gest','conv',...(depOk()?['dep']:[])]; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
   const PH=(box.clientWidth||document.documentElement.clientWidth)<700;
   box.classList.toggle('hmode',PH);
   if(PH){box.innerHTML=phoneHome();homeNumsUpd();box.dataset.ph='true';const hm=box.querySelector('.hm'),bw=box.clientWidth||390,bh=box.clientHeight||700;const k=Math.max(.6,Math.min(1.45,bw/390,bh/700));hm.style.setProperty('--k',k.toFixed(3));hm.style.setProperty('--kf',Math.max(.82,Math.min(1.4,bw/390,bh/700*1.12)).toFixed(3));if(hm.scrollHeight>bh+1)hm.style.setProperty('--kf',Math.max(.7,k).toFixed(3));return} // telefon: carduri (modelul trimis de utilizator); desenul SVG rămâne pe calculator
