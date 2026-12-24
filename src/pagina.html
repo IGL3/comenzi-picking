@@ -1096,6 +1096,7 @@ html .hmk span{color:#c4c9ee}
 html .hmc{--c:34,211,238;background:rgba(17,24,64,.72);border-color:rgba(var(--c),.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 16px rgba(var(--c),.12)}
 html .hmc[data-go=pick]{--c:251,191,36}html .hmc[data-go=amb]{--c:236,72,153}html .hmc[data-go=fbe]{--c:167,139,250}html .hmc[data-go=inv]{--c:96,165,250}html .hmc[data-go=ret]{--c:251,191,36}html .hmc[data-go=gest]{--c:52,211,153}
 html .hmc[data-go=conv]{--c:251,146,60}
+#depF{position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:5;background:#070b1f}body.depon{overflow:hidden}body.depon #thmD{display:none!important}
 @media(max-width:860px){#t-dep{display:none!important}} /* Depozit: doar pe calculator (la cererea utilizatorului) */
 html .hmc .hmi{background:rgba(var(--c),.16);border-color:rgba(var(--c),.4);box-shadow:0 0 12px rgba(var(--c),.3)}html .hmc .hmi svg{stroke:rgb(var(--c))}
 html .hmc b{color:#eef1ff;display:block;min-width:0;overflow:hidden}html .hmc.wide small{color:rgb(var(--c))}
@@ -1553,7 +1554,7 @@ html.lt .thmb .thmoon,html.lt .thmm .thmoon{display:block}html.lt .thmb .thsun,h
   </section>
   <section id="p-dep" class="hidden">
     <h2 class="ptitle">Depozit</h2>
-    <div class="convsoon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 56V24L32 10l24 14v32"/><path d="M18 56V34h28v22M18 45h28M32 45v11"/></svg><b>În curând</b><p>Aici va fi depozitul. Conținutul secțiunii urmează.</p></div>
+    <div id="depMsg" class="convsoon"><b>Depozit 3D</b><p>Se încarcă…</p></div>
   </section>
   <section id="p-gest" class="hidden">
     <h2 class="ptitle">Gestiune</h2>
@@ -2456,7 +2457,7 @@ async function lfSave(){
   return done.length?`${sku}: ${done.join(', ')}.`:`${sku}: nimic de schimbat.`}
 // CUI / firmă / țară aduse ulterior din easySales pentru listele făcute înainte de decembrie 2026 (bife c[nr] = {cf,f,cc}); lista în sine nu se modifică
 function ciApply(){const C=prog.c||{};for(const o of orders){const c=C[o.nr];if(!c)continue;if(!o.cf&&c.cf)o.cf=c.cf;if(!o.firma&&c.f)o.firma=c.f;if(!o.cc&&c.cc)o.cc=c.cc}}
-function renderAll(){try{ciApply()}catch(e){}try{if(esOrders.length)renderEs()}catch(e){}setTimeout(()=>{try{menuBadges()}catch(e){}},0); // esOrders e declarat mai jos (let): înainte de declarare intră în catch
+function renderAll(){depSoon();try{ciApply()}catch(e){}try{if(esOrders.length)renderEs()}catch(e){}setTimeout(()=>{try{menuBadges()}catch(e){}},0); // esOrders e declarat mai jos (let): înainte de declarare intră în catch
   setTimeout(viesRun,300);saveLocalDay();renderDay();renderParts();renderStats();renderVerif();renderPick();renderFact();renderAmb();renderDash();renderMiss();renderLoc();renderEan();homeNumsUpd();if(typeof renderFbe==='function')renderFbe();if(typeof renderGest==='function')renderGest()}
 
 /* ---------- bife ---------- */
@@ -3141,7 +3142,7 @@ function rbOpenFile(){if(rtBusy)return;const i=document.createElement('input');i
       j._f=f.name;rbData=j;await rbScan();rtRender()}
     catch(e){rbData=null;rtRender('Nu am putut citi backup-ul: '+(e.message||e),'err')}finally{rtBusy=false}};
   i.click()}
-const RB_LBL=k=>k.startsWith('fbe_')?'Comanda FBE':k.startsWith('ip_')?'Inventar produse':/^ret_\d+$/.test(k)?'Retururi '+k.slice(4):({ean:'Coduri EAN',produse:'Denumiri produse',specs:'Specificații produse',pnk:'PNK / ID ofertă FBE',invamb:'Inventar ambalaje'})[k]||k;
+const RB_LBL=k=>k.startsWith('fbe_')?'Comanda FBE':k.startsWith('ip_')?'Inventar produse':/^ret_\d+$/.test(k)?'Retururi '+k.slice(4):({ean:'Coduri EAN',produse:'Denumiri produse',specs:'Specificații produse',stoc:'Stocul din Depozit',pnk:'PNK / ID ofertă FBE',invamb:'Inventar ambalaje'})[k]||k;
 async function rbScan(){const Z=rbData.colectii.zi||{},B=rbData.colectii.bife||{},L=rbData.colectii.locatii||{},cur={};for(const r of rtReal)cur[r.d]=r.m;
   rbRows=Object.keys(Z).filter(k=>/^m_\d{4}-\d\d-\d\d$/.test(k)).map(k=>{const d=k.slice(2),T=Z[k],to=[];
     for(let i=0;i<(T.parts||0);i++){const p=Z[`p_${d}_${i}`];if(p&&p.listId===T.listId)to.push(...(p.orders||[]))}
@@ -3380,7 +3381,7 @@ function applyAccess(list){
 function show(t){dashSub=null;if(t==='test')t='verif'; // secțiunea Teste a fost scoasă (decembrie 2026): funcțiile ei sunt acum în Lista comenzi
   if(t==='dep'&&matchMedia('(max-width:860px)').matches)t='home'; // Depozit: doar pe calculator
   if(t==='loc'){t='gest';gestSub('miss')} // vechiul tab Locații → Gestiune → Produse fără locație
-  if(t==='dash')setTimeout(renderDash,0);setTimeout(syncVF,0);if(t==='setari'){try{smGo('main')}catch(e){}}if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
+  if(t==='dash')setTimeout(renderDash,0);setTimeout(syncVF,0);if(t==='setari'){try{smGo('main')}catch(e){}}if(t==='fact'){if(canSee('fact')){$('vFact').checked=true;t='verif';setTimeout(renderVerif,0)}else t='dash'}if(!canSee(t))t='dash';document.body.classList.toggle('homed',t==='home');document.documentElement.classList.toggle('homed',t==='home');document.body.classList.toggle('widepg',t==='verif'||t==='amb');document.body.classList.toggle('pickpg',t==='pick');document.body.classList.toggle('depon',t==='dep');if(t==='dep')setTimeout(depOpen,0);if(t==='verif'||t==='amb')setTimeout(()=>hsbSync(t==='verif'?'vBody':'aBody'),0);if(t==='home')setTimeout(renderHome,0);placeDay(t);menu(false);for(const x of tabs){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).classList.toggle('hidden',x!==t)}syncTitle();syncVF();ls.set('sectiune',t);const m=document.querySelector('main');if(window.scrollY>m.offsetTop)window.scrollTo({top:m.offsetTop})}
 for(const x of tabs)$('t-'+x).onclick=()=>{if(x==='pick'&&openB)closeBatch();if(x==='fbe'&&fOpen)fCloseOrd();show(x);try{window.scrollTo(0,0)}catch(e){}softRefresh(true);if(x==='inv')ambScrollEnd();if(x==='pick')setTimeout(pFocus,80);if(x==='fbe')setTimeout(fFocus,80)};
 if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');if(ls.get('sectiune')==='loc'){ls.set('sectiune','gest');ls.set('gest_sub','miss')}// #dashboard (din tab nou, cu rotița/Ctrl pe siglă) deschide Dashboard o singură dată; apoi scoatem #dashboard din adresă, ca refresh-ul să rămână în tabul curent
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
@@ -4668,6 +4669,44 @@ $('gDl').onclick=()=>{const all=gSorted(gProducts());
   const rows=[['SKU','EAN','Denumire','Rând','Alveolă','Greutate (kg)','Lungime (cm)','Lățime (cm)','Înălțime (cm)'],...all.map(p=>[/^\d+$/.test(p.s)?Number(p.s):p.s,p.E.join(', '),p.d,p.l?(+p.l.c||p.l.c):'',p.l?(+p.l.a||p.l.a):'',...SPEC_F.map(([k])=>p.sp&&p.sp[k]!=null&&p.sp[k]!==''?+p.sp[k]:'')])];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(rows,[12,16,70,7,8,13,13,13,13]),'Produse');save(`produse_specificatii_${stamp()}.xlsx`,xbuf(wb))};
 gestSub(['miss','prod','ean'].includes(ls.get('gest_sub'))?ls.get('gest_sub'):'prod');
+/* ---------- Depozit 3D (decembrie 2026, la cererea utilizatorului) ----------
+   Scena e un document separat (src/depozit.html, injectat de build ca __DEPOZIT__), pornit într-un iframe doar la prima deschidere a secțiunii.
+   Stocul: `zi/stoc` {tip:'stoc', at, by, n, q, file, j: JSON [[sku, cantitate, ean, denumire], …]}, citit doar cât se folosește secțiunea; local: localStorage stoc_db. */
+var depF=null,depUp=false,depOff=null,depStoc=null,depSig='',depT=0;
+const depVis=()=>!$('p-dep').classList.contains('hidden');
+const depName=x=>{let d=String(x||'').split(/ (?=[A-ZȘȚĂÎ][\w/ ăâîșț]{1,28}(?: cm| litri| ml| kg)?:{1,2} )/)[0];return d.replace(/^Quasar ?& ?Co\.?®?,? ?/,'').replace(/,? ?Quasar ?& ?Co\.?®?,?/g,',').replace(/\s+/g,' ').replace(/ ,/g,',').replace(/^[ ,]+|[ ,]+$/g,'')};
+function depInfo(){const s=depStoc;return{can:canEdit('gest'),at:s&&s.at?new Date(s.at).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'',by:s&&s.by||''}}
+function depRows(){let J=[];try{J=JSON.parse(depStoc&&depStoc.j||'[]')}catch(e){}const C=J.length?catalog():null,num=v=>/^\d+$/.test(String(v==null?'':v).trim())?+v:0;
+  return J.map(([s,q,e,d])=>{const pv=prodDb[s];if(pv&&pv.del&&pv.to)s=String(pv.to);const l=loc(s),x=specOf(s)||{};return[s,e||(C.EM.get(s)||[])[0]||'',d||C.name(s),q,l?num(l.c):0,l?num(l.a):0,+x.L||0,+x.W||0,+x.H||0]})}
+function depSync(){if(!depVis())return;
+  if(store&&!depOff)depOff=store.col('zi').doc('stoc').onSnapshot(d=>{depStoc=d.exists?d.data():null;depSoon()},()=>{});
+  if(!store&&!depStoc)try{depStoc=JSON.parse(ls.get('stoc_db')||'null')}catch(e){}
+  if(!depUp)return;const R=depRows(),i=depInfo(),g=JSON.stringify(R),w=depF.contentWindow;if(g!==depSig){depSig=g;w.setData(R,i)}else w.setInfo(i)}
+function depSoon(){clearTimeout(depT);depT=setTimeout(()=>{if(depVis())depSync()},300)}
+window.depHost={hidden:()=>!depVis(),ready:()=>{depUp=true;depSig='';$('depMsg').style.display='none';depSync()},load:f=>depLoad(f)};
+function depOpen(){if(!depVis())return;
+  if(!depF){depF=document.createElement('iframe');depF.id='depF';depF.title='Depozit 3D';depF.allow='fullscreen';depF.srcdoc=__DEPOZIT__;$('p-dep').appendChild(depF)}
+  depSync();setTimeout(()=>{try{depF.contentWindow.focus()}catch(e){}},200)}
+function depParse(wb){const norm=v=>String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim(),pick=(H,ns)=>{for(const n of ns){const i=H.indexOf(n);if(i>=0)return i}return -1};
+  for(const sn of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+    for(let h=0;h<Math.min(R.length,15);h++){const H=(R[h]||[]).map(norm),iS=pick(H,['cod produs','sku','cod articol','cod']),iQ=pick(H,['stoc','stoc disponibil','cantitate','qty','cant','buc']),iE=pick(H,['cod bare','ean','ean produs']),iD=pick(H,['fisa de magazie','denumire','denumire produs','nume produs','nume']);
+      if(iS<0||iQ<0)continue;const M=new Map();let bad=0;
+      for(const r of R.slice(h+1)){const s=fcStr(r[iS]);if(!s)continue;const v=r[iQ],q=typeof v==='number'?v:v===''?0:Number(String(v).replace(/\s/g,'').replace(',','.'));if(!Number.isFinite(q)){bad++;continue}if(q<=0)continue;
+        const m=M.get(s);if(m)m[1]+=q;else M.set(s,[s,q,iE>=0?fcStr(r[iE]):'',iD>=0?depName(r[iD]):''])}
+      return{L:[...M.values()],bad}}}
+  return null}
+async function depLoad(f){if(!canEdit('gest'))return{ok:false,t:RO_TXT};
+  if(!/\.(xlsx|xls|xlsm|csv)$/i.test(f.name))return{ok:false,t:`„${f.name}” nu e un fișier Excel sau CSV.`};
+  try{const wb=/\.csv$/i.test(f.name)?XLSX.read(await f.text(),{type:'string'}):XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'}),r=depParse(wb);
+    if(!r)return{ok:false,t:'Nu am găsit coloanele „Cod produs” (sau SKU) și „Stoc” (sau Cantitate). Stocul a rămas cel dinainte.'};
+    if(!r.L.length)return{ok:false,t:'Fișierul nu are niciun produs cu stoc. Stocul a rămas cel dinainte.'};
+    let j=JSON.stringify(r.L);if(new Blob([j]).size>9e5)j=JSON.stringify(r.L.map(x=>[x[0],x[1],x[2],x[3].slice(0,90)]));
+    if(new Blob([j]).size>9e5)return{ok:false,t:'Fișierul are prea multe produse ca să fie salvat. Stocul a rămas cel dinainte.'};
+    const q=r.L.reduce((s,x)=>s+x[1],0),doc={tip:'stoc',at:Date.now(),by:me()||'',n:r.L.length,q,file:f.name,j};
+    if(store)await store.col('zi').doc('stoc').set(doc);else ls.set('stoc_db',JSON.stringify(doc));
+    depStoc=doc;depSync();jr('gest',`a încărcat stocul în Depozit: ${r.L.length} produse, ${q} buc. (${f.name})`);
+    return{ok:true,t:`Stoc încărcat: ${r.L.length} produse, ${q.toLocaleString('ro-RO')} buc.${r.bad?` ${r.bad} rânduri fără cantitate corectă au fost sărite.`:''}`}}
+  catch(e){return{ok:false,t:e&&(e.code==='permission-denied'||/permission/i.test(e.message||''))?'Baza de date nu a permis salvarea stocului. Un administrator trebuie să actualizeze regulile în Firebase.':'Nu am putut încărca stocul: '+(e.message||e)}}}
 /* ---------- Rezolvă (call center): comandă culeasă cu cantitate mai mică ---------- */
 let rzCur=null;
 function rzCat(){ // produse cunoscute pentru „Adaugă produs”: coduri EAN, listele zilei, locații

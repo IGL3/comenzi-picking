@@ -54,7 +54,7 @@ service cloud.firestore {
       allow write: if doc == 'ean' && (poate('pick') || poate('amb') || poate('fbe') || poate('loc') || poate('prod'));
       allow write: if doc == 'produse' && (poate('loc') || poate('prod'));
       allow write: if doc == 'pnk' && (poate('fbe') || poate('fbec'));
-      allow write: if doc == 'specs' && poate('gest');
+      allow write: if doc in ['specs', 'stoc'] && poate('gest');  // stoc = stocul din Depozit (Excel din bocp)
       allow write: if doc == 'invamb' && poate('inva');
       allow write: if doc.matches('ret_[0-9]+') && poate('ret');
       allow write: if doc.matches('fbe_.+') && (poate('fbe') || poate('fbec'));
