@@ -4671,19 +4671,46 @@ $('gDl').onclick=()=>{const all=gSorted(gProducts());
 gestSub(['miss','prod','ean'].includes(ls.get('gest_sub'))?ls.get('gest_sub'):'prod');
 /* ---------- Depozit 3D (decembrie 2026, la cererea utilizatorului) ----------
    Scena e un document separat (src/depozit.html, injectat de build ca __DEPOZIT__), pornit într-un iframe doar la prima deschidere a secțiunii.
-   Stocul: `zi/stoc` {tip:'stoc', at, by, n, q, file, j: JSON [[sku, cantitate, ean, denumire], …]}, citit doar cât se folosește secțiunea; local: localStorage stoc_db. */
+   Stocul: `zi/stoc` {tip:'stoc', at, by, n, q, file, j: JSON [[sku, cantitate, ean, denumire], …], m:{<docId(sku)>:{s,q,d?,n,t}}} (m = cantitățile puse manual, au prioritate; Excelul nou le șterge), citit doar cât se folosește secțiunea; local: localStorage stoc_db. */
 var depF=null,depUp=false,depOff=null,depStoc=null,depSig='',depT=0;
 const depVis=()=>!$('p-dep').classList.contains('hidden');
 const depName=x=>{let d=String(x||'').split(/ (?=[A-ZȘȚĂÎ][\w/ ăâîșț]{1,28}(?: cm| litri| ml| kg)?:{1,2} )/)[0];return d.replace(/^Quasar ?& ?Co\.?®?,? ?/,'').replace(/,? ?Quasar ?& ?Co\.?®?,?/g,',').replace(/\s+/g,' ').replace(/ ,/g,',').replace(/^[ ,]+|[ ,]+$/g,'')};
-function depInfo(){const s=depStoc;return{can:canEdit('gest'),at:s&&s.at?new Date(s.at).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'',by:s&&s.by||''}}
-function depRows(){let J=[];try{J=JSON.parse(depStoc&&depStoc.j||'[]')}catch(e){}const C=J.length?catalog():null,num=v=>/^\d+$/.test(String(v==null?'':v).trim())?+v:0;
-  return J.map(([s,q,e,d])=>{const pv=prodDb[s];if(pv&&pv.del&&pv.to)s=String(pv.to);const l=loc(s),x=specOf(s)||{};return[s,e||(C.EM.get(s)||[])[0]||'',d||C.name(s),q,l?num(l.c):0,l?num(l.a):0,+x.L||0,+x.W||0,+x.H||0]})}
+function depInfo(){const s=depStoc;return{can:canEdit('gest'),at:s&&s.at?new Date(s.at).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'',by:s&&s.by||'',man:s&&s.m?Object.values(s.m).filter(Boolean).length:0,loc:canEdit('loc')}}
+const depReal=s=>{s=String(s);const pv=prodDb[s];return pv&&pv.del&&pv.to?String(pv.to):s};
+function depList(){const M=new Map();let J=[];try{J=JSON.parse(depStoc&&depStoc.j||'[]')}catch(e){}
+  for(const [s0,q,e,d] of J){const s=depReal(s0),m=M.get(s);if(m)m.q+=q;else M.set(s,{s,q,e,d,n:'',t:0})}
+  for(const v of Object.values(depStoc&&depStoc.m||{}))if(v&&v.s){const s=depReal(v.s),m=M.get(s)||{s,e:'',d:''};M.set(s,{...m,q:+v.q||0,d:m.d||v.d||'',n:v.n||'—',t:v.t||0})}
+  return M}
+function depRows(){const M=depList(),C=M.size?catalog():null,num=v=>/^\d+$/.test(String(v==null?'':v).trim())?+v:0;
+  return [...M.values()].filter(p=>p.q>0).map(p=>{const l=loc(p.s),x=specOf(p.s)||{};return[p.s,p.e||(C.EM.get(p.s)||[])[0]||'',p.d||C.name(p.s),p.q,l?num(l.c):0,l?num(l.a):0,+x.L||0,+x.W||0,+x.H||0,p.t?`${p.n} · ${new Date(p.t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'']})}
+// un singur produs: căutare (SKU, EAN sau denumire) și salvarea cantității; locația doar dacă lipsește
+function depAll(){const C=catalog(),L=depList(),S=new Set([...C.S,...Object.keys(specDb||{}).filter(k=>specDb[k]),...L.keys()]);return{C,L,S:[...S].filter(s=>!(prodDb[s]&&prodDb[s].del))}}
+function depCard(s,A){const p=A.L.get(s),l=loc(s);return{s,d:(p&&p.d)||A.C.name(s),e:(p&&p.e)||(A.C.EM.get(s)||[])[0]||'',q:p?p.q:0,r:l?String(l.c):'',a:l?String(l.a):'',nou:!A.S.includes(s)}}
+function depFind(code){const c=String(code||'').trim(),A=depAll();if(!c)return null;if(isWebCode(c))return{err:QR_MSG};
+  const x=eanDb[c]||eanDb['0'+c];if(x&&x.s)return depCard(depReal(x.s),A);
+  for(const p of A.L.values())if(p.e&&p.e===c)return depCard(p.s,A);
+  const s=A.S.find(k=>k===c)||A.S.find(k=>k.toLowerCase()===c.toLowerCase());if(s)return depCard(s,A);
+  if(/^\d{12,14}$/.test(c))return{err:`EAN-ul ${c} nu e în aplicație. Scrie SKU-ul produsului.`};return depCard(depReal(c),A)}
+function depSug(q){const n=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),w=n(q).split(/\s+/).filter(Boolean);if(!w.length)return[];const A=depAll(),o=[];
+  for(const s of A.S){const p=A.L.get(s),d=(p&&p.d)||A.C.name(s),h=n([s,d,p&&p.e||'',...(A.C.EM.get(s)||[])].join(' '));if(w.every(k=>h.includes(k)))o.push({s,d,q:p?p.q:0,k:n(s).startsWith(w[0])?0:1})}
+  return o.sort((a,b)=>a.k-b.k||b.q-a.q).slice(0,8)}
+const depErr=e=>e&&(e.code==='permission-denied'||/permission/i.test(e.message||''))?'Baza de date nu a permis salvarea stocului. Un administrator trebuie să actualizeze regulile în Firebase.':'Nu am putut salva stocul: '+(e&&e.message||e);
+async function depSave(x){if(!canEdit('gest'))return{ok:false,t:RO_TXT};const s=String(x.s||'').trim(),q=Number(x.q);
+  if(!s)return{ok:false,t:'Scrie SKU-ul produsului.'};if(!Number.isInteger(q)||q<0||q>999999)return{ok:false,t:'Cantitatea trebuie să fie un număr întreg, de la 0 în sus.'};
+  const old=(depList().get(s)||{}).q||0,L0=loc(s),v={s,q,n:me()||'—',t:Date.now()};if(x.d)v.d=String(x.d).trim().slice(0,250);
+  const wl=!L0&&x.r&&x.a;if(wl&&!canEdit('loc'))return{ok:false,t:'Nu ai drept să salvezi locația.'};
+  try{const k=docId(s),add={tip:'stoc',m:{[k]:v}};if(store)await merge(store.col('zi').doc('stoc'),add);
+    depStoc={...(depStoc||{tip:'stoc'}),m:{...(depStoc&&depStoc.m||{}),[k]:v}};if(!store)ls.set('stoc_db',JSON.stringify(depStoc));
+    jr('gest',`a ${old?'modificat':'adăugat'} stocul din Depozit la ${s}: ${old} → ${q} buc.`)}
+  catch(e){return{ok:false,t:depErr(e)}}
+  let lt='';if(wl)try{await putLoc(s,x.r,x.a);lt=`, locația ${x.r}.${x.a}`}catch(e){lt='. Locația nu s-a salvat: '+(e.message||e)}
+  depSync();return{ok:true,t:q?`${s}: ${old} → ${q} buc.${lt}`:`${s} nu mai are stoc în Depozit.`}}
 function depSync(){if(!depVis())return;
   if(store&&!depOff)depOff=store.col('zi').doc('stoc').onSnapshot(d=>{depStoc=d.exists?d.data():null;depSoon()},()=>{});
   if(!store&&!depStoc)try{depStoc=JSON.parse(ls.get('stoc_db')||'null')}catch(e){}
   if(!depUp)return;const R=depRows(),i=depInfo(),g=JSON.stringify(R),w=depF.contentWindow;if(g!==depSig){depSig=g;w.setData(R,i)}else w.setInfo(i)}
 function depSoon(){clearTimeout(depT);depT=setTimeout(()=>{if(depVis())depSync()},300)}
-window.depHost={hidden:()=>!depVis(),ready:()=>{depUp=true;depSig='';$('depMsg').style.display='none';depSync()},load:f=>depLoad(f)};
+window.depHost={hidden:()=>!depVis(),ready:()=>{depUp=true;depSig='';$('depMsg').style.display='none';depSync()},load:f=>depLoad(f),find:c=>depFind(c),sug:q=>depSug(q),save:x=>depSave(x)};
 function depOpen(){if(!depVis())return;
   if(!depF){depF=document.createElement('iframe');depF.id='depF';depF.title='Depozit 3D';depF.allow='fullscreen';depF.srcdoc=__DEPOZIT__;$('p-dep').appendChild(depF)}
   depSync();setTimeout(()=>{try{depF.contentWindow.focus()}catch(e){}},200)}
@@ -4706,7 +4733,7 @@ async function depLoad(f){if(!canEdit('gest'))return{ok:false,t:RO_TXT};
     if(store)await store.col('zi').doc('stoc').set(doc);else ls.set('stoc_db',JSON.stringify(doc));
     depStoc=doc;depSync();jr('gest',`a încărcat stocul în Depozit: ${r.L.length} produse, ${q} buc. (${f.name})`);
     return{ok:true,t:`Stoc încărcat: ${r.L.length} produse, ${q.toLocaleString('ro-RO')} buc.${r.bad?` ${r.bad} rânduri fără cantitate corectă au fost sărite.`:''}`}}
-  catch(e){return{ok:false,t:e&&(e.code==='permission-denied'||/permission/i.test(e.message||''))?'Baza de date nu a permis salvarea stocului. Un administrator trebuie să actualizeze regulile în Firebase.':'Nu am putut încărca stocul: '+(e.message||e)}}}
+  catch(e){return{ok:false,t:depErr(e)}}}
 /* ---------- Rezolvă (call center): comandă culeasă cu cantitate mai mică ---------- */
 let rzCur=null;
 function rzCat(){ // produse cunoscute pentru „Adaugă produs”: coduri EAN, listele zilei, locații

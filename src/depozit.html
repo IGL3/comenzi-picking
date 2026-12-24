@@ -20,7 +20,14 @@ button:hover{border-color:var(--tq)}:focus-visible{outline:2px solid var(--tq);o
 #res button:hover,#res button.on{background:var(--s2)}#res small{grid-column:1/-1;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#res i{font-style:normal;color:var(--tq)}
 #res p{margin:8px 10px;color:var(--mut)}.sp{flex:1}
 #bS{line-height:1.15;text-align:left}#bS b{display:block}#bS small{color:var(--mut);font-size:13px}#top>button{white-space:nowrap;min-height:46px}
-#ms{position:fixed;left:50%;top:76px;transform:translateX(-50%);max-width:min(560px,90vw);padding:11px 18px;z-index:5}#ms.er{border-color:#ff6b7a;color:#ffc2c9}
+#ms{position:fixed;left:50%;top:76px;transform:translateX(-50%);max-width:min(560px,90vw);padding:11px 18px;z-index:5}#ms{z-index:20}.p button{min-height:36px;padding:0 12px;font-size:14px;margin-top:8px;background:var(--s2)}#pa{margin:0 18px 14px;min-height:44px}
+#dg{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:#070b1fb8;padding:16px}#dg form,#dg section{width:min(500px,100%);max-height:100%;overflow:auto;padding:22px 24px;background:#0f1536}
+#dg h2{font:800 32px/1.05 'Barlow Condensed',sans-serif;margin:0 0 14px}#dg label{display:block;color:var(--mut);font-size:15px;margin:0 0 12px}#dg input{display:block;width:100%;height:48px;margin-top:5px;padding:0 13px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;color:var(--ink);font-size:17px}
+#dg p{margin:0 0 12px;color:var(--mut)}#dg p.er{color:#ffc2c9}#eI{padding:12px 14px;margin:0 0 14px;background:var(--s2);border-radius:10px;font-size:15px;font-weight:500}#eI b{display:block;font-size:18px}
+#eS{margin:-6px 0 14px;border:1px solid var(--ln);border-radius:10px;overflow:hidden}#eS button{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:8px 13px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#eS button:hover{background:var(--s2)}#eS small{color:var(--mut);font-size:14px}
+.qr{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;margin:0 0 6px}.qr button{height:60px;font-size:28px;padding:0}#dg .qr input{height:60px;margin:0;text-align:center;font:800 34px 'Barlow Condensed',sans-serif}
+.l2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.bt button{min-height:50px}.bt .ok{background:linear-gradient(90deg,#7c4dff,#3b82f6);border:0;font-weight:700}.bt button:disabled{opacity:.45;cursor:default}
+#ms.er{border-color:#ff6b7a;color:#ffc2c9}
 #top button.on{background:linear-gradient(90deg,#7c4dff,#3b82f6);border-color:transparent}
 #pn{position:fixed;right:16px;top:74px;width:min(370px,calc(100vw - 32px));max-height:calc(100vh - 100px);display:flex;flex-direction:column}
 #pn header{display:flex;align-items:center;gap:12px;padding:14px 14px 10px 18px}#pn h2{font:800 40px/1 'Barlow Condensed',sans-serif;margin:0}
@@ -39,19 +46,26 @@ button:hover{border-color:var(--tq)}:focus-visible{outline:2px solid var(--tq);o
 #go section{padding:30px 34px;width:min(560px,calc(100vw - 32px));background:rgba(13,18,44,.9)}#go h1{font:800 52px/1 'Barlow Condensed',sans-serif;margin:0 0 8px}#go p{margin:0 0 18px;color:var(--mut)}
 #go dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0 0 22px}#go dt{color:var(--tq)}#go dd{margin:0;font-weight:500}
 #go .b{display:flex;gap:10px;flex-wrap:wrap}#go .b button{flex:1;min-height:52px;white-space:nowrap}#ent{background:linear-gradient(90deg,#7c4dff,#3b82f6);border:0;font-weight:700}
-@media(max-width:1250px){#st{display:none}#top{flex-wrap:wrap}#sr{width:100%}.sp{display:none}#pn,#cf,#ms{top:130px}#pn{max-height:calc(100vh - 146px)}}
+@media(max-width:1420px){#st{display:none}#top{flex-wrap:wrap}#sr{width:100%}.sp{display:none}#pn,#cf,#ms{top:130px}#pn{max-height:calc(100vh - 146px)}}
 </style></head><body>
 <canvas id="v" aria-label="Depozitul în 3D"></canvas>
 <div id="top"><div id="sr"><input id="q" placeholder="Caută SKU, EAN sau denumire…" autocomplete="off" aria-label="Caută produs"><div id="res" class="box" hidden></div></div><span class="sp"></span>
-<button id="bS" hidden><b>Încarcă stocul</b><small id="bSi"></small></button><button id="bT">Vedere de sus</button><button id="bN">Fără loc pe hartă</button><button id="bC">Așezarea alveolelor</button></div>
+<button id="bS" hidden><b>Încarcă stocul</b><small id="bSi"></small></button><button id="bA" hidden>+ Adaugă produs</button><button id="bT">Vedere de sus</button><button id="bN">Fără loc pe hartă</button><button id="bC">Așezarea alveolelor</button></div>
 <input type="file" id="fi" accept=".xlsx,.xls,.xlsm,.csv" hidden><div id="ms" class="box" role="status" hidden></div>
+<div id="dg" hidden><form id="ef" class="box" autocomplete="off"><h2 id="eT"></h2>
+<label id="eCl">SKU, EAN sau denumire (poți și scana)<input id="eC" enterkeyhint="search"></label><div id="eS" hidden></div><div id="eI" hidden></div>
+<div id="eF" hidden><label id="eDl">Denumire (produsul nu e în aplicație)<input id="eD" maxlength="250"></label>
+<div class="l2" id="eL"><label>Raft<input id="eR" inputmode="numeric" maxlength="3"></label><label>Alveolă<input id="eA" inputmode="numeric" maxlength="3"></label></div><p id="eN"></p>
+<p style="margin-bottom:6px">Cantitate (bucăți)</p><div class="qr"><button type="button" id="q1" aria-label="Scade o bucată">−</button><input id="eQ" inputmode="numeric" maxlength="6" aria-label="Cantitate"><button type="button" id="q2" aria-label="Adaugă o bucată">+</button></div><p id="eO"></p></div>
+<p id="eE" class="er" role="alert" hidden></p><div class="bt"><button type="button" id="eX">Renunță</button><button class="ok" id="eK">Salvează</button></div></form>
+<section id="wn" class="box" hidden><h2>Încarci un stoc nou?</h2><p id="wt"></p><div class="bt"><button id="wx">Renunță</button><button class="ok" id="wk">Încarcă Excelul</button></div></section></div>
 <div id="cf" class="box" hidden><p>Cum sunt numerotate alveolele pe un raft?</p>
 <label><input type="radio" name="w" value="1">1–5 jos, 6–10 sus pe o parte; 11–15 jos, 16–20 sus pe cealaltă</label>
 <label><input type="radio" name="w" value="2">Impare jos, pare sus: 1–10 pe o parte, 11–20 pe cealaltă</label>
 <label><input type="radio" name="w" value="3">1–5 pe o parte, 6–10 pe cealaltă, același număr jos și sus (numerele vechi 11–20 sunt puse peste 1–10)</label>
 <p style="margin-top:12px;color:var(--ink)">De unde începe alveola 1?</p>
 <label><input type="radio" name="m" value="0">Din culoarul din stânga</label><label><input type="radio" name="m" value="1">Din culoarul din mijloc</label></div>
-<aside id="pn" class="box" hidden><header><h2 id="pt"></h2><div id="ps"></div><button id="px" aria-label="Închide">✕</button></header><div id="pl"></div></aside>
+<aside id="pn" class="box" hidden><header><h2 id="pt"></h2><div id="ps"></div><button id="px" aria-label="Închide">✕</button></header><div id="pl"></div><button id="pa" hidden>+ Adaugă produs aici</button></aside>
 <div id="mp" class="box"><canvas id="mc" aria-label="Harta depozitului"></canvas><p><i style="background:#2fd07a"></i>15+ buc.<i style="background:#ffb020"></i>1–14<i style="background:#5c6488"></i>gol</p></div>
 <div id="st" class="box"></div><div id="cr" hidden></div><div id="tip" class="box" hidden></div>
 <div id="go"><section class="box"><h1>Depozit 3D</h1><p id="gs">Se încarcă…</p><dl><dt>Mers</dt><dd>W A S D sau săgeți, Shift = alergi</dd><dt>Privit</dt><dd>miști mouse-ul (Esc eliberează mouse-ul)</dd><dt>Doar cu mouse-ul</dt><dd>tragi = te uiți în jur, rotița = mergi, clic pe podea = te duci acolo</dd><dt>Alveolă</dt><dd>clic pe ea = produsele și cantitățile</dd></dl><div class="b"><button id="ent" disabled>Intră în depozit</button><button id="en2" disabled>Doar cu mouse-ul</button></div><button id="gS" hidden style="width:100%;margin-top:10px">Încarcă stocul (Excel din bocp)</button></section></div>
@@ -178,10 +192,10 @@ function goCell(c){const tz=rz(c.r)+(c.f?1:-1)*(PIT-HD-RB-.02),p=route(c.x,tz);s
 function select(c,hit){sel=c;if(!c){sl.visible=beam.visible=false;$('pn').hidden=true;dirty=true;return}
   fit(sl,c);beam.visible=true;const rq=cells.filter(k=>k.r===c.r).reduce((s,k)=>s+k.q,0);
   $('pt').textContent=c.r+'.'+c.a;$('ps').innerHTML=`<b>${buc(c.q)}</b><br>Raftul ${c.r} are ${buc(rq)}`;
-  $('pl').innerHTML=c.it.length?c.it.map(p=>row(p,p===hit,p.a!==c.a?` <em>în aplicație ${p.r}.${p.a}</em>`:'')).join(''):'<div class="p" style="display:block">Niciun produs cu stoc aici.</div>';$('pn').hidden=false;dirty=true}
-const row=(p,h,x='')=>`<div class="p${h?' hit':''}"><strong>${nf(p.q)}<small>buc.</small></strong><div>${esc(p.s)}${x}</div><span>${esc(p.d)}${p.e?`<br><em>EAN ${esc(p.e)}</em>`:''}</span></div>`;
+  $('pl').innerHTML=c.it.length?c.it.map(p=>row(p,p===hit,p.a!==c.a?` <em>în aplicație ${p.r}.${p.a}</em>`:'')).join(''):'<div class="p" style="display:block">Niciun produs cu stoc aici.</div>';$('pa').hidden=!INF.can;$('pn').hidden=false;dirty=true}
+const row=(p,h,x='')=>`<div class="p${h?' hit':''}"><strong>${nf(p.q)}<small>buc.</small></strong><div>${esc(p.s)}${x}</div><span>${esc(p.d)}${p.e?`<br><em>EAN ${esc(p.e)}</em>`:''}${p.m?`<br><em>stoc modificat de ${esc(p.m)}</em>`:''}${INF.can?`<br><button data-mod="${esc(p.s)}">Modifică stocul</button>`:''}</span></div>`;
 function noPlace(){select(null);const A=D.filter(p=>!p.cell).sort((a,b)=>b.r-a.r||b.q-a.q);$('pt').textContent=A.length;$('ps').innerHTML='<b>produse fără loc pe hartă</b><br>'+buc(A.reduce((s,p)=>s+p.q,0));
-  $('pl').innerHTML=A.map(p=>row(p,false,` <em>${p.r?'raftul '+p.r+'.'+p.a:'fără locație'}</em>`)).join('');$('pl').scrollTop=0;$('pn').hidden=false}
+  $('pl').innerHTML=A.map(p=>row(p,false,` <em>${p.r?'raftul '+p.r+'.'+p.a:'fără locație'}</em>`)).join('');$('pl').scrollTop=0;$('pa').hidden=true;$('pn').hidden=false}
 $('px').onclick=()=>select(null);$('bN').onclick=noPlace;
 // ---- căutare
 const nor=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let rs=[],ri=0;
@@ -258,13 +272,38 @@ window.__dep={step,draw:()=>{rn.render(sc,cam);mini()},loop,get pos(){return pos
 const ft=document.fonts?Promise.race([Promise.all(['800 40px "Barlow Condensed"','700 40px "Barlow Condensed"','700 13px Barlow'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>0):Promise.resolve();
 let up=false,msT=0;
 function msg(x,er){$('ms').textContent=x;$('ms').classList.toggle('er',!!er);$('ms').hidden=!x;clearTimeout(msT);if(x)msT=setTimeout(()=>{$('ms').hidden=true},er?15000:7000)}
-function head(){const on=D.filter(p=>p.cell);$('gs').textContent=INF.at?`Rafturile 2–10, cu ${on.length} produse și ${buc(on.reduce((s,p)=>s+p.q,0))} pe hartă. Stoc din ${INF.at}.`:INF.can?'Stocul nu e încărcat încă, deci rafturile sunt goale. Încarcă Excelul din bocp cu „Cod produs” și „Stoc”.':'Stocul nu e încărcat încă, deci rafturile sunt goale. Îl poate încărca un administrator sau cineva cu drept la Gestiune.';
-  $('bS').hidden=!INF.can&&!INF.at;$('bS').disabled=!INF.can;$('bS').firstChild.textContent=INF.can?'Încarcă stocul':'Stoc';$('bSi').textContent=INF.at?INF.at+(INF.by?' · '+INF.by:''):'neîncărcat';$('gS').hidden=!INF.can;$('bN').textContent=`Fără loc pe hartă (${D.length-on.length})`}
-window.setData=(rows,inf)=>{INF=inf;const k=sel&&[sel.r,sel.a];D=rows.map(([s,e,d,q,r,a,L,W,H])=>({s,e,d,q,r,a,L,W,H,h:nor(s+' '+e+' '+d)}));if(!up)return;hov=null;hv.visible=false;build();head();
-  if(k){const c=cells.find(c=>c.r===k[0]&&c.a===k[1]);select(c||null)}else if(!$('pn').hidden)noPlace();if(!$('res').hidden)find()};
+function head(){const on=D.filter(p=>p.cell);$('gs').textContent=D.length?`Rafturile 2–10, cu ${on.length} produse și ${buc(on.reduce((s,p)=>s+p.q,0))} pe hartă. ${INF.at?'Stoc din '+INF.at+(INF.man?`, cu ${INF.man} ${INF.man===1?'produs modificat':'produse modificate'} manual`:'')+'.':'Stoc adăugat manual.'}`:INF.can?'Stocul nu e încărcat încă, deci rafturile sunt goale. Încarcă Excelul din bocp cu „Cod produs” și „Stoc”.':'Stocul nu e încărcat încă, deci rafturile sunt goale. Îl poate încărca un administrator sau cineva cu drept la Gestiune.';
+  $('bS').hidden=!INF.can&&!INF.at;$('bS').disabled=!INF.can;$('bS').firstChild.textContent=INF.can?'Încarcă stocul':'Stoc';$('bSi').textContent=INF.at?INF.at+(INF.by?' · '+INF.by:''):'neîncărcat';$('gS').hidden=!INF.can;$('bA').hidden=!INF.can;$('bN').textContent=`Fără loc pe hartă (${D.length-on.length})`}
+window.setData=(rows,inf)=>{INF=inf;const k=sel&&[sel.r,sel.a];D=rows.map(([s,e,d,q,r,a,L,W,H,m])=>({s,e,d,q,r,a,L,W,H,m,h:nor(s+' '+e+' '+d)}));if(!up)return;hov=null;hv.visible=false;build();head();
+  if(k){const c=cells.find(c=>c.r===k[0]&&c.a===k[1]);select(c||null)}else if(!$('pn').hidden)noPlace();if(!$('res').hidden)find();goNew()};
 window.setInfo=inf=>{INF=inf;if(up)head()};
 $('bS').onclick=$('gS').onclick=()=>{unlock();$('fi').click()};
-$('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;msg('Citesc fișierul…');const r=await host.load(f);msg(r.t,!r.ok)};
+$('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(INF.man){wf=f;$('ef').hidden=true;$('wn').hidden=false;$('dg').hidden=false;$('wt').textContent=(INF.man===1?'Un produs are cantitatea modificată manual.':`${INF.man} produse au cantitatea modificată manual.`)+' Excelul înlocuiește tot stocul, deci aceste modificări se pierd.';$('wk').focus()}else sendF(f)};
+let wf=null,ed=null,newS=null;
+async function sendF(f){msg('Citesc fișierul…');const r=await host.load(f);msg(r.t,!r.ok)}
+const dgClose=()=>{$('dg').hidden=true;ed=wf=null;$('eS').hidden=true;cv.focus&&document.activeElement.blur()};
+$('wx').onclick=dgClose;$('wk').onclick=()=>{const f=wf;dgClose();if(f)sendF(f)};
+// ---- un singur produs: modifică / adaugă
+function dgOpen(s,cell){unlock();for(const k in K)K[k]=0;walk=null;ed={cell:cell||null,p:null};$('wn').hidden=true;$('ef').hidden=false;$('dg').hidden=false;$('eT').textContent=s?'Modifică stocul':'Adaugă produs';$('eCl').hidden=!!s;$('eC').value='';$('eK').disabled=true;eErr('');eShow(null);if(s)pickS(s);else $('eC').focus()}
+const eErr=t=>{$('eE').textContent=t;$('eE').hidden=!t};
+function eShow(p){ed.p=p;$('eS').hidden=true;$('eI').hidden=$('eF').hidden=!p;$('eK').disabled=!p;if(!p)return;
+  $('eI').innerHTML=`<b>${esc(p.s)}</b>${p.nou?'Produs nou, nu e în aplicație':esc(p.d||'fără denumire')}${p.e?`<br><span style="color:var(--mut)">EAN ${esc(p.e)}</span>`:''}`;
+  $('eDl').hidden=!p.nou;$('eD').value='';const has=p.r!==''&&p.a!=='';$('eL').hidden=has||!INF.loc;const c=ed.cell;$('eR').value=!has&&c?c.r:'';$('eA').value=!has&&c?c.a:'';
+  $('eN').textContent=has?`Locația ${p.r}.${p.a}`+(c&&(+p.r!==c.r||(way===3?(+p.a-1)%10+1:+p.a)!==c.a)?`, nu ${c.r}.${c.a}: acolo va apărea pe hartă. Locația se schimbă din Gestiune.`:''):INF.loc?'Locația se salvează în toată aplicația, deci apare și la Picking. O poți lăsa goală.':'Produsul nu are locație, deci va fi la „Fără loc pe hartă”.';
+  $('eO').textContent=p.q?`Acum are ${buc(p.q)}. Cu 0 îl scoți de pe raft.`:'Acum nu are stoc.';$('eQ').value=p.q||'';$('eQ').focus();$('eQ').select()}
+function pickS(s){const p=host.find(s);if(!p)return;if(p.err){eShow(null);eErr(p.err);return}eErr('');$('eC').value=p.s;eShow(p)}
+let sgT=0;$('eC').oninput=()=>{if(ed.p)eShow(null);eErr('');clearTimeout(sgT);sgT=setTimeout(()=>{if(!ed||ed.p)return;const L=host.sug($('eC').value);$('eS').innerHTML=L.map(p=>`<button type="button" data-s="${esc(p.s)}">${esc(p.s)} · ${p.q?nf(p.q)+' buc.':'fără stoc'} <small>${esc(p.d)}</small></button>`).join('');$('eS').hidden=!L.length},180)};
+$('eC').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(sgT);const v=$('eC').value.trim();if(!v)return;const L=/\s/.test(v)?host.sug(v):[];pickS(L.length===1?L[0].s:v)}};
+$('eS').onclick=e=>{const b=e.target.closest('[data-s]');if(b)pickS(b.dataset.s)};
+$('eQ').oninput=()=>{$('eQ').value=$('eQ').value.replace(/\D/g,'')};for(const i of['eR','eA'])$(i).oninput=()=>{$(i).value=$(i).value.replace(/\D/g,'')};
+const qs=d=>{$('eQ').value=Math.max(0,(+$('eQ').value||0)+d)};$('q1').onclick=()=>qs(-1);$('q2').onclick=()=>qs(1);
+$('ef').onsubmit=async e=>{e.preventDefault();if(!ed||!ed.p||$('eK').disabled)return;const p=ed.p,v=$('eQ').value,r=$('eL').hidden?'':$('eR').value,a=$('eL').hidden?'':$('eA').value;
+  if(v==='')return eErr('Scrie cantitatea.');if(v.length>6)return eErr('Cantitatea e prea mare. Ai scanat cumva un cod aici?');if(p.nou&&!$('eD').value.trim()){$('eD').focus();return eErr('Scrie denumirea produsului.')}
+  if(!r!==!a||r==='0'||a==='0')return eErr('Completează și raftul, și alveola, sau lasă-le goale pe amândouă.');eErr('');$('eK').disabled=true;const go=$('eT').textContent!=='Modifică stocul';newS=go&&+v?p.s:null;
+  const x=await host.save({s:p.s,q:+v,d:p.nou?$('eD').value:'',r,a});if(!x.ok){newS=null;$('eK').disabled=false;return eErr(x.t)}dgClose();msg(x.t);goNew()};
+function goNew(){if(!newS||!$('dg').hidden)return;const p=D.find(p=>p.s===newS);if(!p)return;newS=null;start(false);if(p.cell){goCell(p.cell);select(p.cell,p)}else noPlace()}
+$('eX').onclick=dgClose;$('dg').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')dgClose()};$('dg').onpointerdown=e=>{if(e.target===$('dg')&&!$('wn').hidden)dgClose()};
+$('bA').onclick=()=>{start(false);dgOpen()};$('pa').onclick=()=>dgOpen(null,sel);$('pl').onclick=e=>{const b=e.target.closest('[data-mod]');if(b)dgOpen(b.dataset.mod)};
 ft.then(()=>{signs();host.ready();up=true;build();head();$('ent').disabled=$('en2').disabled=false;state();requestAnimationFrame(loop)});
 }
 </script></body></html>
