@@ -51,7 +51,7 @@ service cloud.firestore {
       // listele zilei (și cele din modul Teste: m_T…, p_T…, index_t): Lista comenzi / Facturare
       allow write: if (doc in ['index', 'index_t'] || doc.matches('m_.+') || doc.matches('p_.+')) && poate('verif');
       // coduri EAN: și din scanarea unui cod necunoscut (Picking, Ambalare, FBE) și din Locații
-      allow write: if doc == 'ean' && (poate('pick') || poate('amb') || poate('fbe') || poate('loc') || poate('prod'));
+      allow write: if doc == 'ean' && (poate('pick') || poate('amb') || poate('fbe') || poate('loc') || poate('prod') || poate('cvl'));
       allow write: if doc == 'produse' && (poate('loc') || poate('prod'));
       allow write: if doc == 'pnk' && (poate('fbe') || poate('fbec'));
       allow write: if doc in ['specs', 'stoc'] && poate('gest');  // stoc = stocul din Depozit (Excel din bocp)
@@ -59,6 +59,10 @@ service cloud.firestore {
       allow write: if doc.matches('ret_[0-9]+') && poate('ret');
       allow write: if doc.matches('fbe_.+') && (poate('fbe') || poate('fbec'));
       allow write: if doc.matches('ip_.+') && poate('invp');
+      // fișele de conversie: le creează, trimite și închide biroul (cvb); depozitul (cvl) doar lucrează la cele existente
+      allow write: if doc.matches('cv_.+') && poate('cvb');
+      allow update: if doc.matches('cv_.+') && poate('cvl')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'x', 'st', 'g']);
       // arhiva listelor șterse/înlocuite (arh_<id>, arh_<id>_p<i>, arh_<id>_b): o creează cine poate șterge liste; doar administratorii o modifică
       allow create: if doc.matches('arh_.+') && poate('verif');
       // scrise automat de aplicație pentru oricine: produse fără locație, numele din Echipă,
