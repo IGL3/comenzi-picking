@@ -38,7 +38,7 @@ function doPost(e) {
     var u = cine_(x.idt), E = echipa_();
     if (!u || E.emails.indexOf(u) < 0) return json_({ err: 'Contul nu e în echipă sau logarea a expirat.' });
     var adm = E.admini.indexOf(u) >= 0;
-    if (x.a === 'ping') return json_({ ok: true, v: 1, n: dispozitive_().length });
+    if (x.a === 'ping') return json_({ ok: true, v: 2, n: dispozitive_().length });
     if (x.a === 'reg') return json_(inscrie_(u, x));
     if (x.a === 'unreg') { if (tok_(x.tok)) P_().deleteProperty(cheie_(x.tok)); return json_({ ok: true }); }
     if (x.a === 'proba') return json_(proba_(u, x));
@@ -132,11 +132,12 @@ function echipa_(proaspat) {
   var E = { emails: sir(f.emails), admini: sir(f.admini), acces: acces };
   c.put('echipa', JSON.stringify(E), 120); return E;
 }
-/** Aceeași logică ca în aplicație (canEdit) și ca în regulile Firestore. */
+/** Cine primește: doar cine are bifa pusă explicit în Echipă și permisiuni (la cererea utilizatorului) și administratorii (care aleg singuri ce primesc). */
 function poate_(E, m, k) {
   if (E.admini.indexOf(m) >= 0) return true;
   if (k === 'admin') return false;
   var L = E.acces[m.replace(/\./g, ',')];
-  return !L ? k !== 'prod' && k !== 'int' : L.indexOf(k) >= 0 || (k === 'verif' && L.indexOf('fact') >= 0) || ((k === 'invp' || k === 'inva') && L.indexOf('inv') >= 0);
+  if (!L) return false; // cont fără permisiuni setate: nu primește nimic
+  return L.indexOf(k) >= 0 || (k === 'verif' && L.indexOf('fact') >= 0) || ((k === 'invp' || k === 'inva') && L.indexOf('inv') >= 0);
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
