@@ -1050,6 +1050,9 @@ body.no-invp #ipNew,body.no-invp #ipBody .ipc{display:none!important}
 .cvzw{background:#4d1628;border:2px solid #ff6b7a;border-radius:14px;padding:0 12px 12px;margin:0 0 10px}#cvBody .cvzw .cvzj{background:transparent;border:0;border-radius:0;padding:12px 2px 0;margin:0}.cvzw .cvs{color:#eef1ff}.cvzw .cvack{margin-top:10px}
 #cvGata.arm{background:#c0261c;color:#fff}.cvmore{margin:4px 0 20px}.tpbox input#cvAnM{width:100%;box-sizing:border-box;min-height:52px;font-size:18px;margin-top:14px;padding:0 12px}#cvDlg .tpbtns .cvno{background:#c0261c;color:#fff;border-color:#ff6b7a}
 #cvDFlt{margin-top:0}#p-conv .cvbar button[aria-pressed=true]{border-color:#00D8F2}#cvBody .cvpg{background:rgba(125,135,190,.35)}#cvDFlt.hidden{display:none}
+.ntcard{background:#111836;color:#eef1ff;border:1px solid #28315f;border-radius:14px;padding:16px 18px;margin-top:16px;box-sizing:border-box}.ntcard.hidden{display:none}.ntrow b{color:#eef1ff}#sdNtBody .ntcard{max-width:760px}.ntrow{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;font-size:17px}.ntrow small{display:block;margin-top:3px;color:#a3abd8;font-size:14px;font-weight:500}
+.ntbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ntbtns button{min-height:46px;flex:1 1 200px;padding:0 10px}.ntbtns .ghost{background:#18204a;color:#eef1ff;border:1.5px solid #3a4580}.ntmsg{margin:12px 0 0;font-weight:600;color:#6fe0a0;overflow-wrap:anywhere}.ntmsg:empty{display:none}.ntmsg.err{color:#ff8a95}.ntmsg.w{color:#f5c84b}
+#ntAdm{margin-top:16px;padding-top:14px;border-top:1px solid #28315f}.ntfl{display:block;font-size:14px;color:#a3abd8}.ntfl input{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:46px;border-radius:10px;border:1.5px solid #36407a;background:#0c1230;color:#eef1ff;padding:0 12px;font:500 15px Barlow,sans-serif}.ntdev{padding:8px 0;border-top:1px solid #28315f;font-size:15px}.ntdev small{display:block;color:#a3abd8}
 .actc.ac-conv{background:#fb923c;color:#0b1030}
 .convsoon{max-width:560px;margin:24px auto;padding:36px 24px;border:1px dashed #36407a;border-radius:18px;background:#111836;color:#eef1ff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .convsoon svg{width:64px;height:64px;fill:none;stroke:#fb923c;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1410,6 +1413,7 @@ html.lt .thmb .thmoon,html.lt .thmm .thmoon{display:block}html.lt .thmb .thsun,h
             <span class="smstep"><button type="button" class="smsq" id="smZm" aria-label="Text mai mic" style="font-size:15px">A</button><b id="smZv" style="width:52px">100%</b><button type="button" class="smsq" id="smZp" aria-label="Text mai mare" style="font-size:23px">A</button></span></div>
           <label class="smrow nt"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="smtx"><span class="smt">Sunet și vibrație la scanare</span><span class="sms">Bip și vibrație la Picking, FBE, Ambalare</span></span><input type="checkbox" class="smsw" id="smSnd"></label>
         </div>
+        <div id="smNtBody"></div>
         <div class="smlbl">Picking</div>
         <div class="smcard"><div class="smrow nt" style="flex-wrap:wrap"><span class="smic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg></span><span class="smtx"><span class="smt">Comenzi pe calup</span><span class="sms">Pentru toată echipa</span></span>
           <span class="smstep"><button type="button" class="smsq" id="smBm" aria-label="Mai puține comenzi pe calup">−</button><b id="smBv" style="width:34px;font-size:19px">20</b><button type="button" class="smsq" id="smBp" aria-label="Mai multe comenzi pe calup">+</button></span></div></div>
@@ -1504,6 +1508,14 @@ html.lt .thmb .thmoon,html.lt .thmm .thmoon{display:block}html.lt .thmb .thsun,h
             <div class="sdrow" style="gap:14px"><button type="button" class="sdsq" id="sdZm" aria-label="Text mai mic">A−</button><input type="range" id="sdZr" min="70" max="150" step="5" aria-label="Mărimea textului"><button type="button" class="sdsq" id="sdZp" aria-label="Text mai mare">A+</button></div>
             <div class="sdrow"><span class="sdsub">Mărește sau micșorează tot ce e pe ecran, doar pe acest dispozitiv.</span><button type="button" class="sdlink" id="sdZr0">Revino la 100%</button></div></div>
           <label class="sdbox sdrow" style="margin-top:16px;cursor:pointer"><span><b>Sunet și vibrație la scanare</b><small class="sdsub" style="display:block;margin-top:3px">Bipul de la Picking, Ambalare și FBE</small></span><input type="checkbox" class="sdsw" id="sdSnd" aria-label="Sunet și vibrație la scanare"></label>
+          <div id="sdNtBody"></div>
+          <div class="ntcard hidden" id="ntCard">
+            <label class="ntrow"><span><b>Notificări pe acest dispozitiv</b><small id="ntSt"></small></span><input type="checkbox" class="sdsw" id="ntSw" aria-label="Notificări pe acest dispozitiv"></label>
+            <div class="ntbtns hidden" id="ntTry"><button type="button" class="ghost" data-nt="0">Trimite o probă</button><button type="button" class="ghost" data-nt="20">Probă peste 20 de secunde</button></div>
+            <p class="ntmsg" id="ntMsg" role="status"></p>
+            <div id="ntAdm"><label class="ntfl">Adresa scriptului de notificări (doar administratori)<input type="url" id="ntUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>
+              <div class="ntbtns"><button type="button" id="ntSave">Salvează și verifică</button><button type="button" class="ghost" id="ntList">Cine are notificări</button></div><div id="ntDevs"></div></div>
+          </div>
         </div>
         <div class="sdp" data-sdp="pick">
           <h3>Picking</h3><p class="sdd">Câte comenzi intră într-un calup la Picking (implicit 20).</p>
@@ -3265,7 +3277,7 @@ function smRender(){try{sdRender()}catch(e){console.warn(e)}if(!$('setM'))return
   if(document.activeElement!==$('smNameIn'))$('smNameIn').value=nm;
   $('smZv').textContent=$('zVal').textContent;$('smZm').disabled=$('zMinus').disabled;$('smZp').disabled=$('zPlus').disabled;
   $('smBv').textContent=bsize();{const sn=$('smSnd');if(sn)sn.checked=sndOn()}
-  const team=!!(T&&T.adm);$('smTeamBox').classList.toggle('hidden',!team);$('smIntBox').classList.toggle('hidden',!canInt());$('smActBox').classList.toggle('hidden',!actOk());$('smFbkBox').classList.toggle('hidden',!fbkAdm());if(smScr==='int'&&!canInt())smGo('main');esCfgPlace();
+  const team=!!(T&&T.adm);$('smTeamBox').classList.toggle('hidden',!team);$('smIntBox').classList.toggle('hidden',!canInt());$('smActBox').classList.toggle('hidden',!actOk());$('smFbkBox').classList.toggle('hidden',!fbkAdm());if(smScr==='int'&&!canInt())smGo('main');esCfgPlace();try{ntRender()}catch(e){}
   if(!team){if(smScr==='echipa'||smScr==='perm')smGo('main');return}
   const na=T.admini.length,sum=`${T.emails.length} ${T.emails.length===1?'cont':'conturi'} · ${na} ${na===1?'administrator':'administratori'}`;
   $('smTeamSum').textContent=sum;$('smTeamSum2').textContent=sum;$('smMemLbl').textContent='Membri · '+T.emails.length;
@@ -3429,6 +3441,7 @@ if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');if(ls.get('sectiune
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
 const firstOpen=(()=>{try{if(sessionStorage.getItem('deschis'))return false;sessionStorage.setItem('deschis','1');return true}catch(e){return false}})();
 if(location.hash==='#acasa'||location.hash==='#dashboard'){show('home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+else if(/^#n=\w+$/.test(location.hash)){const k=location.hash.slice(3);show(tabs.includes(k)?k:'home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}} // apăsarea pe o notificare, cu aplicația închisă
 else if(!firstOpen&&tabs.includes(ls.get('sectiune')))show(ls.get('sectiune'));else show('home');
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('boot')));
 // click pe siglă = Acasă + reîncărcarea paginii (ca un refresh); Ctrl/rotița deschid în tab nou
@@ -3926,6 +3939,48 @@ function renderConv(){if(!$('cvTabs'))return;const s=cvSub(),vis=!$('p-conv').cl
   $('cvTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.cvsub===s));$('cvTabs').classList.toggle('hidden',!!ok);$('cvBir').classList.toggle('hidden',s!=='bir');$('cvDep').classList.toggle('hidden',s!=='dep');
   const tt=!ok?'Conversii':o.st==='trim'?CVV[o.k]:cvIsX(o)?'Anulată':'Terminată';if($('cvTitle').textContent!==tt){$('cvTitle').textContent=tt;if(!$('p-conv').classList.contains('hidden'))syncTitle()}
   s==='bir'?cvOffice():cvDepot();const n=cvN();$('c-conv').textContent=n?`${n} de lucrat`:''}
+
+/* ---------- Notificări (decembrie 2026, la cererea utilizatorului): și cu aplicația închisă sau ecranul blocat ----------
+   Aplicația cere, scriptul apps-script/notificari.gs trimite prin Firebase Cloud Messaging; sw.js le afișează. Doar pe GitHub (Firebase).
+   zi/notif {tip:'notif', url, t, n} = adresa scriptului (o scrie doar administratorul). localStorage: nt_tok (codul dispozitivului), nt_on='1', nt_u (contul înscris), nt_t. */
+var ntUrl='',ntBusy=false;
+const NT_RE=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+const ntCan=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const ntFb=()=>!!(store&&store.kind==='fb'&&window.firebase&&firebase.auth&&firebase.auth().currentUser);
+function ntSay(t,c){const m=$('ntMsg');m.textContent=t||'';m.className='ntmsg'+(c?' '+c:'')}
+async function ntCall(a,x){const idt=await firebase.auth().currentUser.getIdToken(),c=new AbortController(),T=setTimeout(()=>c.abort(),90000);
+  try{const r=await fetch(ntUrl,{method:'POST',body:JSON.stringify({a,idt,...x}),signal:c.signal});let j;try{j=await r.json()}catch(e){throw new Error('Scriptul nu a răspuns cum trebuie. Verifică la „Who has access” să fie „Anyone”.')}if(j.err)throw new Error(j.err);return j}
+  catch(e){throw e.name==='AbortError'?new Error('Scriptul nu a răspuns la timp.'):e.name==='TypeError'?new Error('Nu ajung la script. Verifică internetul și adresa.'):e}finally{clearTimeout(T)}}
+async function ntTok(){const reg=await navigator.serviceWorker.register('sw.js',{scope:'./'});await navigator.serviceWorker.ready;
+  if(!firebase.messaging)await new Promise((ok,bad)=>{const t=document.createElement('script');t.src=`https://www.gstatic.com/firebasejs/${firebase.SDK_VERSION}/firebase-messaging-compat.js`;t.onload=ok;t.onerror=()=>bad(new Error('Nu am putut încărca partea de notificări. Verifică internetul.'));document.head.appendChild(t)});
+  const tok=await firebase.messaging().getToken({serviceWorkerRegistration:reg});if(!tok)throw new Error('Browserul nu a dat un cod de notificări.');return tok}
+async function ntReg(){const tok=await ntTok(),v=ls.get('nt_tok'),u=firebase.auth().currentUser.email.toLowerCase();await ntCall('reg',{tok,vechi:v||'',n:me()||'',dev:fbkDev(),off:[]});ls.set('nt_tok',tok);ls.set('nt_u',u);ls.set('nt_t',String(Date.now()));ls.set('nt_on','1')}
+const ntErr=e=>/permission-blocked|denied/i.test((e.code||'')+(e.message||''))?'Notificările sunt blocate în browser. Deblochează-le din setările site-ului (lacătul de lângă adresă) și încearcă din nou.':/push service|AbortError|token-subscribe/i.test((e.name||'')+(e.code||'')+(e.message||''))?'Browserul nu s-a putut lega la serviciul de notificări Google: '+(e.message||e.name):(e.message||String(e));
+async function ntOn(){ntBusy=true;ntSay('Pornesc notificările…','w');ntRender();
+  try{const p=await Notification.requestPermission();if(p!=='granted')throw new Error(p==='denied'?'permission-blocked':'Nu ai apăsat „Permite”, deci notificările au rămas oprite.');await ntReg();ntSay('Notificările sunt pornite. Trimite o probă, ca să vezi că ajung.');jr('echipa',`a pornit notificările pe ${fbkDev()}`)}
+  catch(e){ls.set('nt_on',null);ntSay(ntErr(e),'err')}ntBusy=false;ntRender()}
+async function ntOff(){const tok=ls.get('nt_tok');ls.set('nt_on',null);ls.set('nt_tok',null);ls.set('nt_t',null);ntSay('Notificările sunt oprite pe acest dispozitiv.','w');ntRender();try{if(tok)await ntCall('unreg',{tok})}catch(e){}try{const r=await navigator.serviceWorker.getRegistration('./'),s=r&&await r.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}}
+// la ieșirea din cont dispozitivul nu mai primește nimic; la următoarea logare se înscrie singur (nt_on rămâne)
+window.__ntOut=async()=>{const tok=ls.get('nt_tok');if(!tok||!ntUrl||!ntFb())return;ls.set('nt_t',null);try{await Promise.race([ntCall('unreg',{tok}),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
+async function ntStart(){if(!ntFb())return;try{const d=await store.col('zi').doc('notif').get(),x=(d.exists&&d.data())||{};ntUrl=NT_RE.test(x.url||'')?x.url:''}catch(e){}ntRender();
+  if(!ntUrl||!ntCan())return;
+  const u=firebase.auth().currentUser.email.toLowerCase();if(ls.get('nt_on')==='1'&&Notification.permission==='granted'&&(ls.get('nt_u')!==u||!(Date.now()-(+ls.get('nt_t')||0)<3*864e5)))try{await ntReg()}catch(e){console.warn('notificări',e)}ntRender()}
+function ntRender(){const c=$('ntCard');if(!c)return;const ph=matchMedia('(max-width:700px)').matches,box=$(ph?'smNtBody':'sdNtBody');if(c.parentElement!==box)box.appendChild(c);
+  const vis=ntFb()&&isAdmin;c.classList.toggle('hidden',!vis);if(!vis)return; // deocamdată doar administratorii, până se probează pe Zebra
+  const can=ntCan(),ios=/iPhone|iPad/.test(navigator.userAgent),on=can&&ls.get('nt_on')==='1'&&Notification.permission==='granted';
+  $('ntSw').checked=on;$('ntSw').disabled=ntBusy||!can||!ntUrl;$('ntTry').classList.toggle('hidden',!on);
+  $('ntSt').textContent=!can?(ios?'Pe iPhone: pune întâi aplicația pe ecranul principal (Partajează → Adaugă la ecranul principal) și deschide-o de acolo.':'Browserul de aici nu poate primi notificări.'):!ntUrl?'Lipsește adresa scriptului de notificări.':Notification.permission==='denied'?'Blocate în browser: deblochează-le din setările site-ului.':on?'Pornite, ajung și cu ecranul blocat.':'Oprite. La pornire, browserul te întreabă dacă le permiți.';
+  $('ntAdm').classList.toggle('hidden',!isAdmin);if(document.activeElement!==$('ntUrl')&&!$('ntUrl').dataset.ed)$('ntUrl').value=ntUrl}
+$('ntSw').addEventListener('change',e=>{if(ntBusy)return;e.target.checked?ntOn():ntOff()});
+$('ntUrl').addEventListener('input',e=>{e.target.dataset.ed='1'});
+$('ntTry').addEventListener('click',async e=>{const b=e.target.closest('[data-nt]');if(!b||ntBusy)return;const s=+b.dataset.nt;ntBusy=true;$('ntTry').querySelectorAll('button').forEach(x=>x.disabled=true);
+  ntSay(s?'Blochează acum ecranul. Notificarea pleacă peste 20 de secunde.':'Trimit proba…','w');try{await ntCall('proba',{tok:ls.get('nt_tok'),dupa:s});ntSay('Proba a plecat spre acest dispozitiv.')}catch(x){ntSay(ntErr(x),'err')}
+  ntBusy=false;$('ntTry').querySelectorAll('button').forEach(x=>x.disabled=false);ntRender()});
+$('ntSave').onclick=async()=>{if(!isAdmin||!ntFb())return roMsg();const v=$('ntUrl').value.trim(),old=ntUrl;if(!NT_RE.test(v))return ntSay('Adresa trebuie să fie cea de la Deploy, de forma https://script.google.com/macros/s/…/exec','err');
+  $('ntSave').disabled=true;ntSay('Verific scriptul…','w');ntUrl=v;try{const j=await ntCall('ping',{});await store.col('zi').doc('notif').set({tip:'notif',url:v,t:Date.now(),n:me()||''});delete $('ntUrl').dataset.ed;ntSay(`Legătura merge. ${j.n?`${j.n} ${j.n===1?'dispozitiv are':'dispozitive au'} notificări.`:'Pornește acum notificările pe acest dispozitiv.'}`)}catch(e){ntUrl=old;ntSay(ntErr(e),'err')}$('ntSave').disabled=false;ntRender()};
+$('ntList').onclick=async()=>{if(!ntUrl)return ntSay('Pune întâi adresa scriptului.','err');$('ntDevs').innerHTML='<p class="ntmsg w">Citesc lista…</p>';try{const j=await ntCall('lista',{});$('ntDevs').innerHTML=(j.L||[]).sort((a,b)=>String(a.n).localeCompare(String(b.n),'ro')).map(d=>`<div class="ntdev"><b>${esc(d.n||d.u)}</b><small>${esc(d.dev)} · ${esc(d.u)} · ${fDate(d.t)}</small></div>`).join('')||'<p class="ntmsg w">Niciun dispozitiv încă.</p>'}catch(e){$('ntDevs').innerHTML='';ntSay(ntErr(e),'err')}};
+window.addEventListener('resize',()=>{try{ntRender()}catch(e){}});
+if(ntCan())navigator.serviceWorker.addEventListener('message',e=>{const k=e.data&&e.data.nt;if(k&&tabs.includes(k))$('t-'+k).click()}); // apăsarea pe o notificare, cu aplicația deschisă
 
 /* ---------- FBE (decembrie 2026): comandă FBE (import din Excel / manual) → listă de picking → cules în timp real ---------- */
 // date: zi/fbe_<id> {tip:'fbe', id, nm, at, by, L:[{s,e,d,q}], p:{<cheie SKU>:{q,n,t,sc}|null}, c:{n,t}|null (închisă), del}
@@ -5423,7 +5478,7 @@ if(window.claude){
     function dayExpired(){return !!auth.currentUser&&ls.get('login_day')!==today()}
     async function dailyOut(){if(!dayExpired())return;try{await auth.signOut()}catch(e){}ls.set('login_day_msg','1');location.reload()}
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyOut()});setInterval(dailyOut,5*60*1000);
-    const out=()=>{ls.set('login_day',null);auth.signOut();location.reload()};
+    const out=async()=>{ls.set('login_day',null);try{await window.__ntOut()}catch(e){}try{await auth.signOut()}catch(e){}location.reload()};
     $('logout').onclick=out;$('aOut1').onclick=out;$('aOut2').onclick=out;
     $('aResend').onclick=async()=>{try{await auth.currentUser.sendEmailVerification();$('aWaitTxt').textContent='Am retrimis emailul de confirmare. Verifică și în Spam.'}catch(e){$('aWaitTxt').textContent=em(e)}};
     $('aCheck').onclick=async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);onUser(auth.currentUser)};
@@ -5446,7 +5501,7 @@ if(window.claude){
         $('auth').classList.add('hidden');authDone();
         const isAdm=members.admini.includes(mail);$('p-echipa').classList.toggle('hidden',!isAdm);renderTeam(isAdm);isAdmin=isAdm;applyAccess(isAdm?null:accOf(mail));renderPick();renderAmb();try{renderEs()}catch(e){}
         if(!namesOff)namesOff=fs.doc(`${ROOT}/zi/nume`).onSnapshot(d=>{names=(d.exists&&d.data().items)||{};saveMyName(u);renderTeam(isAdmin)},()=>{});
-        if(!started){started=true;connect({kind:'fb',col:n=>fs.collection(`${ROOT}/${n}`)},`Conectat ca ${nume||u.email}: toată echipa vede aceeași listă și aceleași bife.`)}
+        if(!started){started=true;connect({kind:'fb',col:n=>fs.collection(`${ROOT}/${n}`)},`Conectat ca ${nume||u.email}: toată echipa vede aceeași listă și aceleași bife.`);setTimeout(ntStart,1500)}
       },()=>{$('aNoTxt').textContent=`Contul ${u.email} nu are acces încă. Cere-i administratorului să te adauge. Dacă ești primul care intră (administratorul), creează echipa.`;panel('aNoAcc')});
     }
     const akey=m=>m.replace(/\./g,',');
