@@ -2485,8 +2485,10 @@ function catalog(){
   const EM=new Map();for(const [e,v] of Object.entries(eanDb))if(v&&v.s){const k=String(v.s);if(!EM.has(k))EM.set(k,[]);EM.get(k).push(e)}
   const ON=new Map();for(const o of orders)for(const l of o.lines)if(l.sku&&!ON.has(l.sku))ON.set(l.sku,l.prod||'');
   const S=new Set([...base.keys(),...extra.keys(),...EM.keys(),...ON.keys(),...Object.keys(farLoc||{})]);
+  // codurile din rețete (Conversii) sunt și ele produse ale aplicației, fără să fie scrise separat
+  const RN=new Map();for(const r of Object.values(cvRec||{}))if(r&&r.c)for(const l of [r,...(r.L||[])]){S.add(String(l.c));if(l.p&&l.p!==l.c&&!RN.has(l.c))RN.set(l.c,l.p)}
   for(const [k,v] of Object.entries(prodDb))if(v){if(v.del)S.delete(k);else S.add(k)}
-  const name=k=>{const pv=prodDb[k];if(pv&&pv.d)return pv.d;for(const e of EM.get(k)||[]){const v=eanDb[e];if(v&&v.d)return v.d}return ON.get(k)||((farLoc||{})[k]||{}).p||''};
+  const name=k=>{const pv=prodDb[k];if(pv&&pv.d)return pv.d;for(const e of EM.get(k)||[]){const v=eanDb[e];if(v&&v.d)return v.d}return ON.get(k)||((farLoc||{})[k]||{}).p||RN.get(k)||''};
   return {EM,S,name}}
 function prodInfo(sku,C){C=C||catalog();return {sku,eans:C.EM.get(sku)||[],d:C.name(sku),has:C.S.has(sku)}}
 function renderLoc(){
@@ -3981,9 +3983,9 @@ const cvNm=(C,l)=>C.name(l.c)||l.p||l.c;
 function cvRes(raw){const c=String(raw||'').trim(),C=catalog(),V=[c];if(/^\d{12}$/.test(c))V.push('0'+c);if(/^0\d{12}$/.test(c))V.push(c.slice(1));let s=null;for(const x of V){const e=eanDb[x];if(e&&e.s){s=String(e.s);break}}
   if(!s){const K=[...C.S,...Object.keys(specDb||{}).filter(k=>specDb[k]),...cvRL().map(r=>r.c)].map(String);s=K.find(k=>k===c)||K.find(k=>k.toLowerCase()===c.toLowerCase())||null}
   const r=(cvRec||{})[cvKey(s||c)];return{c:s||c,p:C.name(s||c)||(r&&r.p)||'',nb:!s}}
-async function cvRPut(items,say){const old=cvRec;cvRec={...cvRec,...items};renderConv();
+async function cvRPut(items,say){const old=cvRec;cvRec={...cvRec,...items};renderConv();renderGest();
   try{if(store)await merge(store.col('zi').doc('cv_retete'),{tip:'cvret',items});else ls.set('conv_ret',JSON.stringify(cvRec));return true}
-  catch(e){cvRec=old;renderConv();say(/permission/i.test((e.code||'')+(e.message||''))?'Baza de date nu a permis salvarea rețetei.':'Nu s-a salvat: '+(e.message||e.code));return false}}
+  catch(e){cvRec=old;renderConv();renderGest();say(/permission/i.test((e.code||'')+(e.message||''))?'Baza de date nu a permis salvarea rețetei.':'Nu s-a salvat: '+(e.message||e.code));return false}}
 // calculatorul din „Fișe”
 function cvRFind(q){const w=cvNorm(q).split(/\s+/).filter(Boolean),C=catalog();return cvRL().filter(r=>{const h=cvNorm([r.c,cvNm(C,r),...(C.EM.get(r.c)||[])].join(' '));return w.every(k=>h.includes(k))}).map(r=>({c:r.c,p:cvNm(C,r)}))}
 function cvSgR(box,L,empty){box.innerHTML=L.slice(0,40).map(x=>`<button type="button" data-cvsg="${esc(x.c)}"><b>${esc(x.c)}</b>${x.p&&x.p!==x.c?` · ${esc(x.p)}`:''}</button>`).join('')||(empty?`<p>${empty}</p>`:'');box.classList.toggle('hidden',!box.innerHTML)}
@@ -4018,8 +4020,8 @@ $('cvTdl').onclick=()=>{const C=catalog(),A=[['Cod produs','Denumire produs','Co
 function cvTOpen(r){if(!canEdit('cvb'))return roMsg();const C=catalog();cvTD={k0:r?cvKey(r.c):null,t0:r?r.t:0,L:r?r.L.map(l=>({...l,p:cvNm(C,l),nb:0})):[]};$('cvTH').textContent=r?'Modifică rețeta':'Rețetă nouă';$('cvTc').value=r?r.c:'';$('cvTp').value=r?cvNm(C,r):'';$('cvTk').value='';$('cvTn').value='1';cvTErr('');cvTRows();$('cvTDlg').classList.remove('hidden');if(!r&&!matchMedia('(max-width:860px)').matches)$('cvTc').focus()}
 function cvTClose(){cvTD=null;$('cvTDlg').classList.add('hidden')}
 const cvTErr=t=>{$('cvTE').textContent=t||''};
-function cvTRows(){$('cvTr').innerHTML=cvTD.L.map((l,i)=>`<div class="cvtr"><div><strong>${esc(l.p||l.c)}</strong><small class="${l.nb?'nb':''}">${esc(l.c)}${l.nb?' · codul nu e în aplicație':''}</small></div><input inputmode="numeric" autocomplete="off" data-cvtq="${i}" value="${esc(l.q)}" aria-label="Câte ${esc(l.c)} pentru o bucată"><button data-cvtx="${i}" aria-label="Scoate ${esc(l.c)}">✕</button></div>`).join('')||'<p class="cvs">Nicio componentă încă.</p>'}
-function cvTFin(raw){const v=String(raw).trim();if(!v)return;if(isWebCode(v)){$('cvTc').value='';cvTErr(QR_MSG);return}const x=cvRes(v);$('cvTc').value=x.c;if(x.p)$('cvTp').value=x.p;cvTErr(x.nb?`Codul ${x.c} nu e în aplicație. Îl poți folosi, dar verifică-l.`:'')}
+function cvTRows(){$('cvTr').innerHTML=cvTD.L.map((l,i)=>`<div class="cvtr"><div><strong>${esc(l.p||l.c)}</strong><small class="${l.nb?'nb':''}">${esc(l.c)}${l.nb?' · cod nou, intră în aplicație la salvare':''}</small></div><input inputmode="numeric" autocomplete="off" data-cvtq="${i}" value="${esc(l.q)}" aria-label="Câte ${esc(l.c)} pentru o bucată"><button data-cvtx="${i}" aria-label="Scoate ${esc(l.c)}">✕</button></div>`).join('')||'<p class="cvs">Nicio componentă încă.</p>'}
+function cvTFin(raw){const v=String(raw).trim();if(!v)return;if(isWebCode(v)){$('cvTc').value='';cvTErr(QR_MSG);return}const x=cvRes(v);$('cvTc').value=x.c;if(x.p)$('cvTp').value=x.p;cvTErr(x.nb?`Codul ${x.c} e nou. Intră în aplicație când salvezi rețeta, verifică să fie scris corect.`:'')}
 function cvTAdd(raw){const v=String(raw).trim(),q=cvInt($('cvTn').value);$('cvTks').classList.add('hidden');if(!v){cvTErr('Scrie codul componentei.');return false}if(isWebCode(v)){$('cvTk').value='';cvTErr(QR_MSG);return false}if(!q){cvTErr('Cantitatea trebuie să fie un număr întreg, de la 1 în sus.');return false}
   const x=cvRes(v);if(cvKey(x.c)===cvKey($('cvTc').value.trim())){cvTErr('Un cod nu se poate forma din el însuși.');return false}const ex=cvTD.L.find(l=>cvKey(l.c)===cvKey(x.c));if(ex){cvTErr(`${x.c} e deja în rețetă, schimbă-i cantitatea mai jos.`);return false}
   cvTD.L.push({c:x.c,p:x.p||x.c,q,nb:x.nb?1:0});$('cvTk').value='';$('cvTn').value='1';cvTErr('');cvTRows();return true}
@@ -4056,8 +4058,8 @@ async function cvTImp(f){if(!canEdit('cvb'))return roMsg();cvTI=null;cvTSay('Cit
     for(const [k,r] of x.M){if(r.bad||!r.L.length)continue;if(items[k]){if(sg(items[k])!==sg(r))bad.push(`${r.c} apare de două ori, cu componente diferite; am luat prima`);continue}items[k]={c:r.c,p:String(r.p||C.name(r.c)||r.c).slice(0,160),L:r.L.map(l=>({c:l.c,p:String(l.p||C.name(l.c)||l.c).slice(0,160),q:l.q})),n:me()||'',t:Date.now()}}}
   if(!any)return cvTSay('Nu găsesc coloanele. Fișierul trebuie să aibă codul produsului, codul componentei și cantitatea.','err');
   for(const k of Object.keys(items)){const o=cvRec[k];if(o&&sg(o)===sg(items[k])){delete items[k];same++;continue}o?ch++:nw++;for(const l of[items[k],...items[k].L])if(!S.has(String(l.c)))un.add(l.c)}
-  const n=nw+ch,cut=L=>L.slice(0,8).join('; ')+(L.length>8?` și încă ${L.length-8}`:''),x=(bad.length?`<br>De verificat: ${esc(cut([...new Set(bad)]))}.`:'')+(un.size?`<br>Coduri care nu sunt în aplicație: ${esc(cut([...un]))}.`:'');if(n)cvTI={items,f:f.name};
-  cvTSay(' ',bad.length||un.size||ch?'warn':'');$('cvTMsg').innerHTML=(n?`Am citit ${cvPlR(nw+ch+same)}: ${nw} ${nw===1?'nouă':'noi'}, ${ch} ${ch===1?'schimbată':'schimbate'}${ch?' (rețeta veche se înlocuiește)':''}, ${same} la fel.`:same?same===1?'Rețeta e deja în aplicație.':`Toate cele ${cvPlR(same)} sunt deja în aplicație.`:'Nu am găsit nicio rețetă bună în fișier.')+x+(n?`<div class="cvac"><button data-cvti="da">Salvează ${cvPlR(n)}</button><button class="ghost" data-cvti="nu">Renunță</button></div>`:'')}
+  const n=nw+ch,cut=L=>L.slice(0,8).join('; ')+(L.length>8?` și încă ${L.length-8}`:''),x=(bad.length?`<br>De verificat: ${esc(cut([...new Set(bad)]))}.`:'')+(un.size?`<br>${un.size===1?'Un cod nou intră':`${un.size}${un.size%100>0&&un.size%100<20?'':' de'} coduri noi intră`} în aplicație odată cu rețetele: ${esc(cut([...un]))}.`:'');if(n)cvTI={items,f:f.name};
+  cvTSay(' ',bad.length||ch?'warn':'');$('cvTMsg').innerHTML=(n?`Am citit ${cvPlR(nw+ch+same)}: ${nw} ${nw===1?'nouă':'noi'}, ${ch} ${ch===1?'schimbată':'schimbate'}${ch?' (rețeta veche se înlocuiește)':''}, ${same} la fel.`:same?same===1?'Rețeta e deja în aplicație.':`Toate cele ${cvPlR(same)} sunt deja în aplicație.`:'Nu am găsit nicio rețetă bună în fișier.')+x+(n?`<div class="cvac"><button data-cvti="da">Salvează ${cvPlR(n)}</button><button class="ghost" data-cvti="nu">Renunță</button></div>`:'')}
 function renderConv(){if(!$('cvTabs'))return;const s=cvSub(),vis=!$('p-conv').classList.contains('hidden');let o=cvOpen?cvGet(cvOpen):null;
   if(cvReady&&!cvOld&&!cvOldBusy&&vis)setTimeout(()=>{if(!cvOld)cvOldLoad()},0);
   if(cvOpen&&(o?!cvCan(o):cvReady&&cvOld&&!cvOldBusy)){cvSetOpen(null);o=null}const ok=s==='dep'&&cvCan(o);
@@ -5592,7 +5594,7 @@ function connect(st,label){
     renderAll();
   },fail);
   store.col('zi').where('tip','==','invp').onSnapshot(s=>{const r={};for(const d of s.docs){const x=d.data()||{};if(x.id&&!x.del)r[x.id]=x}ips=r;renderInvP()},()=>{});
-  store.col('zi').doc('cv_retete').onSnapshot(d=>{cvRec=d.exists?(d.data()||{}).items||{}:{};renderConv()},()=>{});
+  store.col('zi').doc('cv_retete').onSnapshot(d=>{cvRec=d.exists?(d.data()||{}).items||{}:{};renderConv();renderGest()},()=>{});
   {const all=()=>store.col('zi').where('tip','==','conv').onSnapshot(s=>cvLive(s.docs),()=>{});try{store.col('zi').where('st','in',['nou','trim','anul']).onSnapshot(s=>cvLive(s.docs),e=>{if(store.kind!=='fb')all()})}catch(e){all()}}
   store.col('zi').where('tip','==','fbe').onSnapshot(s=>{const r={};for(const d of s.docs){const x=d.data()||{};if(x.id&&!x.del)r[x.id]=x}fbes=r;renderFbe()},()=>{});
   store.col('zi').where('tip','==','retururi').onSnapshot(s=>{const r={};for(const d of s.docs){const x=d.data()||{};for(const [id,v] of Object.entries(x.items||{}))if(v)r[id]={...v,_d:d.id}}rets=r;renderRet();if(!s.metadata||!s.metadata.fromCache)autoFixRets()},()=>{});
