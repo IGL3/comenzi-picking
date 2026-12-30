@@ -224,12 +224,12 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 @media(min-width:861px){
   .shell{grid-template-columns:minmax(0,1fr)}
   .side{position:fixed;top:0;left:0;bottom:0;height:auto;width:280px;z-index:45;overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
-  .side.open{transform:none}
+  .side.open{transform:none}.side:not(.open){box-shadow:none}
   .mback.open{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.45)}
   html:not(.homed) .band{padding-left:max(4vw,88px);padding-right:max(4vw,88px)}
   html.homed main.band{padding:0}html.homed #topband{padding:0!important}html.homed main .wrap{max-width:none}html.homed #partBar{display:none}
   html.homed .homeart{height:var(--vh100,100vh);border-radius:0;background:transparent}
-  html.homed .homeart svg{width:100%;height:100%;max-height:none}
+  html.homed .homeart:not(.panmode) svg{width:100%;height:100%;max-height:none}
   .hmenu{display:grid;place-items:center;position:fixed;top:18px;left:18px;z-index:40;width:52px;height:48px;padding:0;background:#070b1f;border:1px solid #36407a;border-radius:12px;color:#eef1ff;cursor:pointer}
   html.homed .hmenu{background:transparent}
   .hmenu:hover{border-color:#00D8F2;color:#00D8F2}
@@ -1190,6 +1190,151 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
 .thmb .thmoon,.thmm .thmoon{display:none}
 html.lt .thmb .thmoon,html.lt .thmm .thmoon{display:block}html.lt .thmb .thsun,html.lt .thmm .thsun{display:none}
 </style>
+<style id="panou">/* luminos:manual — Acasă pe calculator (≥ 861px): panoul cu cifre (modelul trimis de utilizator, 30.12.2026). Culorile temei luminoase sunt scrise aici de mână, după model; tools/tema_luminoasa.py sare blocul. */
+@media(min-width:861px){
+ html.homed .hmenu,html.homed .fbkb,html.homed .thmb{display:none!important}
+ html.homed .homeart.panmode{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;position:relative;background:#0a1120}
+}
+.pan{font-family:Barlow,system-ui,sans-serif;color:#eef1ff;min-height:100%;position:relative}
+.pan *{box-sizing:border-box}
+.pn-c{container-type:inline-size;container-name:pan;position:relative;z-index:1} /* separat de fundalul fix, ca acesta să rămână pe loc la derulare */
+.pan .pn-bg,.pan .pn-grid,.pan .pn-wm{position:fixed;pointer-events:none;z-index:0}
+.pan .pn-bg,.pan .pn-grid{inset:0}
+.pan .pn-bg{background:radial-gradient(ellipse 34% 40% at 50% 55%,rgba(0,216,242,.10),transparent 70%),radial-gradient(ellipse 40% 50% at 0% 100%,rgba(124,77,255,.26),transparent 70%),radial-gradient(ellipse 36% 45% at 100% 85%,rgba(91,80,220,.18),transparent 70%),radial-gradient(ellipse 50% 40% at 85% 0%,rgba(40,90,190,.14),transparent 70%)}
+.pan .pn-grid{background-image:linear-gradient(rgba(96,126,180,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(96,126,180,.11) 1px,transparent 1px);background-size:78px 78px;background-position:center}
+html.homed .homeart .pan .pn-wm{width:min(78vh,820px);height:min(78vh,820px);left:50%;top:54%;transform:translate(-50%,-50%);opacity:.42}
+.pn-wm .dash1{fill:none;stroke:#00D8F2;stroke-width:1.6;stroke-dasharray:2 10;opacity:.6}
+.pn-wm .arc{fill:none;stroke:#00D8F2;stroke-width:2.6;stroke-dasharray:140 420;opacity:.7}
+.pn-wm .s1,.pn-wm .s2{transform-origin:300px 300px;animation:pnsp 60s linear infinite reverse}.pn-wm .s2{animation:pnsp 40s linear infinite}
+@keyframes pnsp{to{transform:rotate(360deg)}}
+.pn-wm .oglow{fill:none;stroke:#00D8F2;stroke-width:14;opacity:.75}.pn-wm .oring{fill:none;stroke:#7ff4ff;stroke-width:4}
+.pn-wm .cb0{stop-color:#1f5a72;stop-opacity:.45}.pn-wm .cb1{stop-color:#5fc4dc;stop-opacity:.35}.pn-wm .cb2{stop-color:#bff6ff;stop-opacity:.55}
+.pn-wm .cd1{stop-color:#1d4060}.pn-wm .cd2{stop-color:#0f2340}.pn-wm .cl1{stop-color:#e8fcff;stop-opacity:.9}.pn-wm .cl2{stop-color:#9fd6e3;stop-opacity:.78}
+/* bara de sus */
+.pn-top{position:sticky;top:0;z-index:10;height:76px;display:flex;align-items:center;gap:16px;padding:0 28px;border-bottom:1px solid rgba(54,64,122,.55);background:rgba(10,17,32,.86);backdrop-filter:blur(8px)}
+html .pan button.pn-ib{flex:none;position:relative;width:46px;height:44px;min-height:0;padding:0;border-radius:12px;border:1px solid transparent;background:transparent;box-shadow:none;color:#a3abd8;display:grid;place-items:center;cursor:pointer}
+html .pan button.pn-ib:hover{background:#111836;border-color:#28315f;color:#eef1ff}
+.pn-ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html .pan button.pn-mk{flex:none;width:46px;height:46px;min-height:0;padding:0;border:0;border-radius:50%;background:#f4f7fb;box-shadow:0 0 0 2px rgba(255,255,255,.15),0 0 14px rgba(0,216,242,.25);display:grid;place-items:center;cursor:pointer}
+.pn-mk i{display:block;width:38px;height:38px;background:#0f1a3a;-webkit-mask:var(--pnlogo) center/contain no-repeat;mask:var(--pnlogo) center/contain no-repeat}
+.pn-ttl{min-width:0}.pn-ttl b{display:block;font:800 26px/1 'Barlow Condensed',sans-serif;letter-spacing:.5px;white-space:nowrap}
+.pn-ttl b em{font-style:normal;color:#00D8F2}
+.pn-ttl span{display:block;margin-top:5px;font:600 13px Barlow,sans-serif;letter-spacing:.6px;color:#8d96c7;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-rt{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pn-srch{display:flex;align-items:center;gap:10px;width:clamp(170px,23cqw,340px);height:44px;padding:0 14px;border-radius:12px;border:1px solid #28315f;background:rgba(17,24,54,.8);color:#8d96c7}
+.pn-srch:focus-within{border-color:#00D8F2}
+.pn-srch svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html .pan .pn-srch input{flex:1;min-width:0;width:0;height:auto;min-height:0;padding:0;margin:0;border:0;background:none;box-shadow:none;outline:none;color:#eef1ff;font:500 15px Barlow,sans-serif}
+.pan .pn-srch input::placeholder{color:#8089b8}
+.pn-seg{flex:none;display:flex;gap:2px;padding:3px;border-radius:12px;border:1px solid #28315f;background:#0b1230}
+html .pan .pn-seg button{width:40px;height:36px;min-height:0;padding:0;border:0;border-radius:9px;background:transparent;box-shadow:none;color:#8d96c7;display:grid;place-items:center;cursor:pointer}
+.pn-seg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html .pan .pn-seg button.on{background:linear-gradient(90deg,#7c4dff,#3b82f6);color:#fff}
+html .pan button.pn-usr{display:flex;align-items:center;gap:10px;height:44px;min-height:0;padding:0 14px 0 6px;border-radius:12px;border:1px solid #28315f;background:rgba(17,24,54,.8);box-shadow:none;font:600 15px Barlow,sans-serif;color:#eef1ff;text-align:left;cursor:pointer;white-space:nowrap}
+.pn-usr i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 14px 'Barlow Condensed',sans-serif;color:#fff;background:linear-gradient(135deg,#7c4dff,#0088b0)}
+.pn-usr small{display:block;font:600 11.5px Barlow,sans-serif;color:#8d96c7}
+.pn-bw{position:relative;flex:none}
+.pn-bn{position:absolute;top:3px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#d92545;color:#fff;font:700 11.5px/19px Barlow,sans-serif;text-align:center;box-shadow:0 0 0 2px #0a1120}
+.pn-bn:empty{display:none}
+.pn-ib.ring svg{animation:pnring 1s ease 1}
+@keyframes pnring{10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-12deg)}50%{transform:rotate(6deg)}60%{transform:none}}
+.pn-np{position:absolute;right:-56px;top:54px;width:400px;max-height:min(560px,calc(var(--vh100,100vh) - 110px));display:flex;flex-direction:column;border-radius:16px;background:#111836;border:1px solid #36407a;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden;z-index:20}
+.pn-np[hidden]{display:none}
+.pn-nph{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid #28315f}
+.pn-nph b{font:800 22px/1 'Barlow Condensed',sans-serif;letter-spacing:.5px}.pn-nph span{font:600 13px Barlow,sans-serif;color:#8d96c7}
+html .pan .pn-nph button{margin-left:auto;border:0;background:none;box-shadow:none;min-height:0;color:#00D8F2;font:600 13px Barlow,sans-serif;cursor:pointer;padding:4px 2px}
+html .pan .pn-nph button:disabled{color:#6f78a8;cursor:default;opacity:1}
+.pn-npl{overflow:auto;padding:6px}
+.pn-ngr{font:700 11.5px Barlow,sans-serif;letter-spacing:1px;color:#8089b8;text-transform:uppercase;padding:10px 10px 4px}
+html .pan button.pn-ni{width:100%;height:auto;min-height:0;border:0;box-shadow:none;background:none;text-align:left;color:inherit;display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:12px;cursor:pointer;white-space:normal}
+html .pan button.pn-ni.new{background:rgba(0,216,242,.05)}html .pan button.pn-ni:hover{background:#18204a}
+.pn-nic{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1.6px solid var(--c);background:rgba(11,18,48,.9)}
+.pn-nic svg{width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.pn-nt{flex:1;min-width:0;font:600 14.5px/1.35 Barlow,sans-serif;color:#c7cdf0}.pn-ni.new .pn-nt{color:#eef1ff;font-weight:700}
+.pn-nt small{display:block;margin-top:3px;font:500 12.5px Barlow,sans-serif;color:#8d96c7}.pn-nt small i{font-style:normal;color:var(--c)}
+.pn-dot{flex:0 0 9px;height:9px;margin-top:6px;border-radius:50%;background:#00D8F2;visibility:hidden}.pn-ni.new .pn-dot{visibility:visible}
+.pn-npf{padding:10px 16px;border-top:1px solid #28315f;font:500 12.5px Barlow,sans-serif;color:#8089b8;text-align:center}
+.pn-npe{padding:40px 20px;text-align:center;color:#8d96c7;font:600 15px Barlow,sans-serif}
+/* conținutul */
+.pn-main{position:relative;z-index:1;max-width:1720px;margin:0 auto;padding:24px 28px 60px}
+.pn-bar{display:flex;align-items:center;gap:16px;margin-bottom:22px;position:relative;z-index:3}
+.pn-per{display:flex;gap:4px;padding:4px;border-radius:14px;border:1px solid #28315f;background:rgba(17,24,54,.75);position:relative}
+html .pan .pn-per button[data-pnp]{display:flex;align-items:center;gap:8px;height:38px;min-height:0;padding:0 14px;border:0;border-radius:10px;background:none;box-shadow:none;color:#a3abd8;font:600 14.5px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.pn-per svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html .pan .pn-per button[data-pnp]:hover{color:#eef1ff}
+html .pan .pn-per button[data-pnp].on{background:#18204a;color:#eef1ff;box-shadow:inset 0 0 0 1px #36407a}
+.pn-cp{position:absolute;top:52px;right:0;padding:14px;border-radius:14px;border:1px solid #36407a;background:#111836;display:flex;gap:10px;align-items:flex-end;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.pn-cp[hidden]{display:none}.pn-cp label{font:600 12.5px Barlow,sans-serif;color:#8d96c7}
+html .pan .pn-cp input{display:block;margin-top:4px;height:38px;min-height:0;width:150px;padding:0 10px;border-radius:9px;border:1px solid #36407a;background:#0b1230;color:#eef1ff;font:600 14px Barlow,sans-serif;color-scheme:dark}
+html .pan .pn-cp button{height:38px;min-height:0;padding:0 16px;border:0;border-radius:10px;background:linear-gradient(90deg,#7c4dff,#3b82f6);color:#fff;font:700 14px Barlow,sans-serif;cursor:pointer}
+#pnConn{margin-left:auto}.pn-conn{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(62,207,122,.45);background:rgba(15,74,51,.35);color:#5fe39a;font:600 14px Barlow,sans-serif;white-space:nowrap}
+.pn-conn i{width:8px;height:8px;border-radius:50%;background:#3ecf7a;box-shadow:0 0 8px #3ecf7a}
+.pn-conn.bad{border-color:#ff6b7a;background:#4d1628;color:#ff9aa5}.pn-conn.bad i{background:#ff6b7a;box-shadow:none}
+.pn-conn.loc{border-color:#36407a;background:#111836;color:#a3abd8}.pn-conn.loc i{background:#8d96c7;box-shadow:none}
+.pn-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-bottom:22px}
+.pan [data-go]{cursor:pointer;outline:none}.pan [data-go]:focus-visible,.pan button:focus-visible{outline:2px solid #00D8F2;outline-offset:2px}
+.pn-k{position:relative;padding:20px 22px 16px;transition:transform .2s;border-radius:16px;background:rgba(17,24,54,.7);border:1px solid var(--cb);box-shadow:0 0 26px -8px var(--c),inset 0 2px 0 var(--c);overflow:hidden}
+.pn-kh{display:flex;align-items:center;gap:12px;font:700 16px Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#dfe3fb;white-space:nowrap}
+.pn-kt{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pn-go{margin-left:auto;font:600 13px Barlow,sans-serif;letter-spacing:0;text-transform:none;color:#8d96c7;transition:color .2s}
+.pn-k:hover{transform:translateY(-2px)}.pn-k:hover .pn-go{color:var(--c)}
+.pn-ki{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--ct);border:1px solid var(--cb)}
+.pn-ki svg{width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.pn-kr{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:12px 0 14px}
+.pn-kn{flex:0 0 auto;font:800 clamp(40px,3.4cqw,60px)/1 'Barlow Condensed',sans-serif;color:var(--c);letter-spacing:.5px}
+html.homed .homeart .pan svg.pn-sp{flex:0 1 150px;min-width:50px;max-width:150px;width:auto;height:52px}
+.pn-kf{padding-top:12px;border-top:1px solid #28315f;font:500 14.5px Barlow,sans-serif;color:#a3abd8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:32px}
+.pn-dist{padding:22px 24px;border-radius:16px;background:rgba(17,24,54,.7);border:1px solid #28315f;margin-bottom:22px}
+.pn-dist h3{margin:0 0 16px;font:700 16px Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#dfe3fb}
+.pn-dist h3 span{color:#8d96c7;font-weight:600;text-transform:none;letter-spacing:0}
+.pn-sb{display:flex;height:64px;border-radius:12px;overflow:hidden;gap:2px}
+.pn-sb>div{flex-basis:0;min-width:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--c);color:#0b1230;transition:flex-grow .5s;overflow:hidden;white-space:nowrap}
+.pn-sb span{font:600 13px Barlow,sans-serif}.pn-sb b{font:800 18px 'Barlow Condensed',sans-serif}.pn-sb>div:hover{filter:brightness(1.12)}
+.pn-sb>p{margin:0;flex:1;display:grid;place-items:center;background:#0b1230;color:#8d96c7;font:600 15px Barlow,sans-serif}
+.pn-lg{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pn-lg span{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:9px;background:#0b1230;border:1px solid #28315f;font:600 14px Barlow,sans-serif;color:#c7cdf0}
+.pn-lg i{width:10px;height:10px;border-radius:50%;background:var(--c)}.pn-lg b{color:#eef1ff}
+.pn-ms{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}
+.pn-m{display:flex;flex-direction:column;padding:20px 22px 18px;border-radius:16px;background:rgba(17,24,54,.7);border:1px solid #28315f;transition:border-color .2s,box-shadow .2s,transform .2s}
+.pn-m:hover{border-color:var(--cb);box-shadow:0 0 26px -10px var(--c);transform:translateY(-2px)}
+.pn-m .pn-kh{color:#c7cdf0}
+.pn-mn{margin-top:16px;font:800 34px/1.05 'Barlow Condensed',sans-serif;letter-spacing:.3px}.pn-mn span{color:var(--c)}
+.pn-mt{margin-top:4px;font:500 14px/1.35 Barlow,sans-serif;color:#8d96c7}
+.pn-mb{display:flex;justify-content:flex-end;margin-top:auto;padding-top:16px}
+.pn-mb span{height:36px;padding:0 14px;border-radius:10px;border:1px solid #36407a;background:#0b1230;font:600 14px Barlow,sans-serif;display:flex;align-items:center;white-space:nowrap}
+.pn-m:hover .pn-mb span{border-color:var(--c);color:var(--c)}
+@container pan (max-width:1650px){.pn-ms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container pan (max-width:1500px){.pn-mn{font-size:30px}.pn-ms,.pn-kp{gap:16px}}
+@container pan (max-width:1340px){.pn-k{padding:18px 18px 14px}.pn-k .pn-kh{font-size:15px;letter-spacing:.2px;gap:9px}}
+@container pan (max-width:1180px){.pn-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.pn-usr div{display:none}html .pan button.pn-usr{padding:0 5px}.pn-ttl span{display:none}html .pan .pn-per button[data-pnp]{padding:0 10px}.pn-per button svg{display:none}}
+@container pan (max-width:960px){.pn-top{gap:10px;padding:0 16px}.pn-ttl b{font-size:21px}.pn-main{padding:18px 16px 50px}.pn-bar{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.pn-wm .s1,.pn-wm .s2,.pn-ib.ring svg{animation:none}}
+/* tema luminoasă */
+@media(min-width:861px){html.lt.homed .homeart.panmode{background:#f3f5fb}}
+html.lt .pan{color:#141a3c}
+html.lt .pan .pn-bg{background:radial-gradient(ellipse 40% 50% at 0% 100%,rgba(124,77,255,.10),transparent 70%),radial-gradient(ellipse 36% 45% at 100% 85%,rgba(59,130,246,.08),transparent 70%)}
+html.lt .pan .pn-grid{background-image:linear-gradient(rgba(20,26,60,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,26,60,.06) 1px,transparent 1px)}
+html.lt.homed .homeart .pan .pn-wm{opacity:.22}
+html.lt .pn-wm .cd1{stop-color:#fff}html.lt .pn-wm .cd2{stop-color:#eef4fa}html.lt .pn-wm .cl1{stop-color:#1d2a5c;stop-opacity:1}html.lt .pn-wm .cl2{stop-color:#141a3c;stop-opacity:1}
+html.lt .pn-wm .cb0{stop-color:#bfeaf3;stop-opacity:.4}html.lt .pn-wm .cb1{stop-color:#d9f6fb;stop-opacity:.8}html.lt .pn-wm .cb2{stop-color:#fff;stop-opacity:1}
+html.lt .pn-wm .oring{stroke:#00c4dd}html.lt .pn-wm .oglow{opacity:.45}html.lt .pn-wm .dash1,html.lt .pn-wm .arc{stroke:#0a8fa3}
+html.lt .pn-top{background:rgba(255,255,255,.88);border-bottom-color:#dde2ef}
+html.lt .pan button.pn-ib{color:#4c557f}html.lt .pan button.pn-ib:hover{background:#eef1f8;border-color:#dde2ef;color:#141a3c}
+html.lt .pan button.pn-mk{background:#141a3c}html.lt .pn-mk i{background:#fff}
+html.lt .pn-ttl span,html.lt .pn-usr small,html.lt .pn-go,html.lt .pn-mt,html.lt .pn-dist h3 span,html.lt .pn-cp label{color:#5d6690}html.lt .pn-ttl b em{color:#0a7d90}
+html.lt .pn-srch,html.lt .pan button.pn-usr{background:#fff;border-color:#dde2ef;color:#5d6690}html.lt .pan .pn-srch input,html.lt .pan button.pn-usr{color:#141a3c}html.lt .pan .pn-srch input::placeholder{color:#6b7499}
+html.lt .pn-seg,html.lt .pn-per{background:#fff;border-color:#dde2ef}html.lt .pan .pn-seg button:not(.on){color:#5d6690}
+html.lt .pan .pn-per button[data-pnp]{color:#4c557f}html.lt .pan .pn-per button[data-pnp].on{background:#eef1f8;color:#141a3c;box-shadow:inset 0 0 0 1px #c9d0e3}
+html.lt .pn-cp,html.lt .pn-np{background:#fff;border-color:#dde2ef;box-shadow:0 14px 40px rgba(20,26,60,.18)}html.lt .pan .pn-cp input{background:#f3f5fb;border-color:#c9d0e3;color:#141a3c;color-scheme:light}
+html.lt .pn-conn{background:#dcf3e6;border-color:#9fdcb8;color:#16794a}html.lt .pn-conn.bad{background:#fde2e6;border-color:#ff6b7a;color:#b3261e}html.lt .pn-conn.loc{background:#fff;border-color:#c9d0e3;color:#4c557f}
+html.lt .pn-k,html.lt .pn-dist,html.lt .pn-m{background:rgba(255,255,255,.82);border-color:#dde2ef}html.lt .pn-k{border-color:var(--cb);box-shadow:0 6px 20px -10px var(--c),inset 0 3px 0 var(--c)}html.lt .pn-m:hover{border-color:var(--cb)}
+html.lt .pn-kh,html.lt .pn-dist h3{color:#141a3c}html.lt .pn-m .pn-kh{color:#2c345e}html.lt .pn-kf{border-color:#dde2ef;color:#4c557f}
+html.lt .pn-kn,html.lt .pn-mn span{color:var(--l)}html.lt .pn-ki svg,html.lt .pn-nic svg{stroke:var(--l)}html.lt .pn-k:hover .pn-go,html.lt .pn-m:hover .pn-mb span,html.lt .pn-nt small i{color:var(--l)}
+html.lt .pn-lg span{background:#f3f5fb;border-color:#dde2ef;color:#4c557f}html.lt .pn-lg b{color:#141a3c}html.lt .pn-sb>p{background:#eef1f8;color:#5d6690}
+html.lt .pn-mb span{background:#fff;border-color:#c9d0e3}
+html.lt .pn-bn{box-shadow:0 0 0 2px #fff}html.lt .pn-nph,html.lt .pn-npf{border-color:#dde2ef}html.lt .pn-nph span,html.lt .pn-ngr,html.lt .pn-npf,html.lt .pn-npe,html.lt .pn-nt small{color:#5d6690}html.lt .pan .pn-nph button{color:#0a7d90}html.lt .pan .pn-nph button:disabled{color:#8b93b8}
+html.lt .pan button.pn-ni.new{background:rgba(10,143,163,.06)}html.lt .pan button.pn-ni:hover{background:#eef1f8}html.lt .pn-nic{background:#fff}html.lt .pn-nt{color:#4c557f}html.lt .pn-ni.new .pn-nt{color:#141a3c}html.lt .pn-dot{background:#0a8fa3}
+</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -1968,7 +2113,7 @@ function daySnap(d){return s=>{
    Firebase: rețeaua se repornește (disable/enableNetwork), deci toate ascultările se resincronizează; apoi o citire de probă de pe server.
    Fără mesaj „actualizat”; doar „Fără conexiune” cât nu răspunde serverul. */
 let rfBusy=false,rfLast=0;
-function netState(ok){$('offBar').classList.toggle('hidden',!!ok)}
+function netState(ok){$('offBar').classList.toggle('hidden',!!ok);try{panSoon()}catch(e){}}
 function resubDay(){if(!store)return;const d=curDay;if(dayOff)dayOff();dayOff=store.col('zi').where('day','==',SD(d)).onSnapshot(daySnap(d),()=>{});
   if(bifeOff&&meta){const id=meta.listId;bifeOff();bifeOff=store.col('bife').doc(id).onSnapshot(b=>{if(!meta||meta.listId!==id)return;const x=b.exists?b.data():{};prog={v:x.v||{},p:x.p||{},q:x.q||{},s:x.s||{},f:x.f||{},a:x.a||{},x:x.x||{},r:x.r||{},w:x.w||{},k:x.k||{},c:x.c||{}};renderAll()},()=>{})}}
 /* bara turcoaz de sus (decembrie 2026, la cererea utilizatorului): la schimbarea tabului se vede ca un refresh cât se reiau datele de pe server */
@@ -2960,6 +3105,7 @@ $('dRec').onclick=rtOpen;
    Date: feedback/<id> {tip:'fb', id, u, n, at, k:'bug'|'sug', txt, sec, day, dev, np, st:'nou'|'lucru'|'rez', note, sn, sat} +
    feedback/<id>_i<k> {tip:'fbi', a:id, k, u, d:dataURL}. Le citesc și le schimbă doar administratorii: Setări → Rapoarte și sugestii. */
 const FBK_MAX=3,FBK_ST={nou:'Nou',lucru:'În lucru',rez:'Rezolvat'},FBK_K={bug:'Problemă',sug:'Sugestie'};
+var fbkNewL=[]; // rapoartele noi (și pentru clopoțelul de pe Acasă)
 let fbkK='bug',fbkPics=[],fbkBusy=false,fbkList=[],fbkNew=0,fbkOff=null,fbkImgs={},fbkLoaded=0,fbkArm=null;
 const fbkOk=()=>!!store;
 const fbkAdm=()=>!!store&&isAdmin;
@@ -2972,7 +3118,7 @@ function fbkSync(){const ok=fbkOk();for(const id of ['fbkD','fbkM']){const b=$(i
   const n=fbkAdm()?fbkNew:0;for(const id of ['fbkDn','fbkMn']){const e=$(id);if(e){e.textContent=n>99?'99+':n;e.hidden=!n}}
   const sn=$('sdFbkN');if(sn){sn.textContent=n?n+' noi':'';sn.hidden=!n}const mn=$('smFbkN');if(mn){mn.textContent=n?n+' noi':'';mn.hidden=!n}
   if(fbkAdm()&&!fbkOff)fbkWatch()}
-function fbkWatch(){try{fbkOff=store.col('feedback').where('st','==','nou').onSnapshot(s=>{fbkNew=(s.docs||[]).filter(x=>{const d=x.data()||{};return d.tip==='fb'&&d.st==='nou'}).length;fbkSync();
+function fbkWatch(){try{fbkOff=store.col('feedback').where('st','==','nou').onSnapshot(s=>{fbkNewL=(s.docs||[]).map(x=>x.data()||{}).filter(d=>d.tip==='fb'&&d.st==='nou');fbkNew=fbkNewL.length;fbkSync();
   if($('fbkCard')&&$('fbkCard').offsetParent&&Date.now()-fbkLoaded>3000)fbkLoad()},()=>{})}catch(e){fbkOff=()=>{}}}
 function fbkOpen(){if(!fbkOk())return;fbkK='bug';fbkPics=[];$('fbkTxt').value='';$('fbkMsg').textContent='';$('fbkMsg').className='fbkmsg';fbkDraw();
   $('fbkCtx').textContent=`Se trimit și: ${fbkSec()} · ziua ${dshort(curDay)} · ${fbkDev()}`;$('fbkDlg').classList.remove('hidden');setTimeout(()=>{try{$('fbkTxt').focus()}catch(e){}},60)}
@@ -3570,7 +3716,7 @@ function phoneHome(){const x=homeNums();
     <div class="hmk"><div class="hkfb" data-go="fbe" role="link" tabindex="0" title="Deschide FBE"><b class="k4${x.fb?'':' zero'}" id="hk4">${x.fb}</b><span>Comenzi FBE</span></div><div><b class="k1" id="hk1">${x.n}</b><span>Total comenzi</span></div><div><b class="k2" id="hk2">${x.dp}</b><span>De pickuit</span></div><div><b class="k3${x.miss?' bad':''}" id="hk3">${x.miss}</b><span>Fără locație</span></div></div></div>
   <div class="hmg">${['verif','pick','amb','fbe','inv','ret','gest','conv'].map(c).join('')}</div>
 </div>`}
-function homeNumsUpd(){const mo=$('mOut');if(mo)mo.hidden=true; // „Ieși” din dreapta sus a fost înlocuit de butonul de rapoarte (decembrie 2026); ieșirea e jos în meniu și în Setări
+function homeNumsUpd(){if($('homeArt').classList.contains('panmode')){panSoon();return}const mo=$('mOut');if(mo)mo.hidden=true; // „Ieși” din dreapta sus a fost înlocuit de butonul de rapoarte (decembrie 2026); ieșirea e jos în meniu și în Setări
 const a=$('hk1');if(!a)return;const x=homeNums();a.textContent=x.n;$('hk2').textContent=x.dp;const m=$('hk3');m.textContent=x.miss;m.classList.toggle('bad',!!x.miss);const f=$('hk4');if(f){f.textContent=x.fb;f.classList.toggle('zero',!x.fb)}const st=homeSt(x);for(const k in st){const e=$('hs-'+k);if(e)e.textContent=st[k]}const m4=m.parentNode;if(m4)m4.classList.toggle('bad',!!x.miss)}
 // Depozit există doar pe calculator (≥ 861px); dacă ecranul se îngustează cât e deschis, se trece pe Acasă
 const depOk=()=>!matchMedia('(max-width:860px)').matches;
@@ -3578,6 +3724,8 @@ matchMedia('(max-width:860px)').addEventListener('change',()=>{if(!depOk()&&!$('
 function renderHome(){
   const box=$('homeArt');if(!box)return;
   const keys=['dash','verif','pick','amb','fbe','inv','ret','gest','conv',...(depOk()?['dep']:[])]; // toate taburile apar la toată lumea; cele fără acces sunt estompate, cu lacăt
+  const PAN=matchMedia('(min-width:861px)').matches;box.classList.toggle('panmode',PAN);
+  if(PAN){box.classList.remove('hmode');if(!$('pnKp'))panShell(box);panRender();return} // calculator: panoul cu cifre; desenul SVG rămâne doar între 700 și 860px
   const PH=(box.clientWidth||document.documentElement.clientWidth)<700;
   box.classList.toggle('hmode',PH);
   if(PH){box.innerHTML=phoneHome();homeNumsUpd();box.dataset.ph='true';const hm=box.querySelector('.hm'),bw=box.clientWidth||390,bh=box.clientHeight||700;const k=Math.max(.6,Math.min(1.45,bw/390,bh/700));hm.style.setProperty('--k',k.toFixed(3));hm.style.setProperty('--kf',Math.max(.82,Math.min(1.4,bw/390,bh/700*1.12)).toFixed(3));if(hm.scrollHeight>bh+1)hm.style.setProperty('--kf',Math.max(.7,k).toFixed(3));return} // telefon: carduri (modelul trimis de utilizator); desenul SVG rămâne pe calculator
@@ -3670,6 +3818,156 @@ function renderHome(){
   // dacă fontul condensat nu s-a încărcat (sau numele e lung), strângem textul ca să încapă în card/sub cerc
   box.querySelectorAll('text[data-max]').forEach(t=>{try{const m=+t.dataset.max;if(t.getComputedTextLength()>m){t.setAttribute('textLength',m);t.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}});
 }
+/* ---------- Acasă pe calculator (≥ 861px): panoul cu cifre (modelul trimis de utilizator, 30.12.2026) ----------
+   Toate cifrele sunt reale. Ziua deschisă se calculează din memorie; celelalte zile se citesc o dată (lista + bifele zilei) și rezumatul lor
+   rămâne pe calculator (localStorage pan_d): ultimele 7 zile se recitesc după 3 ore, cele mai vechi după 30 de zile sau dacă se schimbă numărul de comenzi.
+   Culorile: [culoarea pe închis, culoarea cifrelor pe luminos]. */
+const PAN_S={dash:['#a78bfa','#6d4fd6'],verif:['#22d3ee','#0a7d90'],pick:['#fbbf24','#9a6700'],amb:['#f472b6','#be2f7c'],ret:['#eab308','#8a6500'],gest:['#34d399','#127a50'],conv:['#fb923c','#c04f08'],dep:['#a3e635','#4d7c0f'],inv:['#60a5fa','#2563c4'],fbe:['#c084fc','#8a3fd1']};
+const PAN_P=[['azi','Azi'],['luna','Luna curentă'],['an','Anul curent'],['tot','Tot istoricul'],['alt','Altă perioadă']];
+const panF=n=>Number(n||0).toLocaleString('ro-RO'),panV=k=>`--c:${PAN_S[k][0]};--l:${PAN_S[k][1]};--cb:${PAN_S[k][0]}80;--ct:${PAN_S[k][0]}29`,panI=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${HOME_T[k][1]}</svg>`;
+var panPer='azi',panFrom='',panTo='',panD=null,panBusy=false,panT=0,panCv={},panStoc=false,panSig={},panErr=0,panUn=-1,panOpenN=false;
+const panVisible=()=>!$('p-home').classList.contains('hidden')&&$('homeArt').classList.contains('panmode');
+function panCache(){if(!panD)try{panD=JSON.parse(ls.get('pan_d')||'{}')||{}}catch(e){panD={}}return panD}
+/* rezumatul unei zile cu exact aceleași reguli ca Dashboardul: listele și bifele zilei sunt puse o clipă în locul celor deschise (totul sincron) */
+function panSum(day,O,M,P){const s=[orders,meta,prog];orders=O;meta=M;prog=P;
+  try{const r={n:O.length,fc:0,am:0,co:0,pc:0,pk:0,pp:0,li:0,kg:0,kn:0,cl:ntBt().length,ev:[]};
+    for(const o of O){for(const l of allL(o))if(isP(o.nr,l.sku)){const q=pq(o.nr,l);r.pc+=q;if(q<l.qty)r.li++}
+      if(isPicked(o)){r.pk++;for(const l of o.lines)r.pp+=pq(o.nr,l)}
+      if(isF(o))r.fc++;
+      if(isA(o)){r.am++;const sp=awbSp(o),w=(prog.w||{})[o.nr];r.co+=sp?sp.length:Math.max(1,+(w&&w.c)||1);
+        let g=0;for(const l of allL(o)){const x=specOf(l.sku);if(!x||!(+x.g>0)){g=0;break}g+=x.g*pq(o.nr,l)}if(g){r.kg+=g;r.kn++}}}
+    if(day>=panDay(-7))r.ev=panEvDay(day);return r}
+  finally{[orders,meta,prog]=s}}
+function panDay(n){const d=new Date();d.setDate(d.getDate()+n);return dkey(d)}
+function panGet(day){if(day===curDay&&meta&&orders.length)return panSum(day,orders,meta,prog);
+  if(!store){const x=localDays[day];return x&&x.orders?panSum(day,x.orders,x.meta||{},{...P0(),...x.prog}):null}
+  return panCache()[day]||null}
+function panFresh(day){if(day===curDay&&meta&&orders.length)return true;const c=panCache()[day],i=dayIdx[day];if(!c)return false;if(c.bad||(i&&i.n!==c.n))return Date.now()-(c.bad||0)<6e5;
+  const age=Date.now()-(c.at||0);return age<(day>=dkey(new Date())?18e4:day>=panDay(-7)?108e5:2592e6)}
+async function panLoad1(day){const s=await rtQuery(store.col('zi').where('day','==',day)),D=new Map((s.docs||[]).map(x=>[x.id,x.data()])),M=D.get('m_'+day);
+  if(!M)return{n:(dayIdx[day]||{}).n||0,fc:0,am:0,co:0,pc:0,pk:0,pp:0,li:0,kg:0,kn:0,cl:0,ev:[],bad:Date.now()};
+  const O=[];for(let i=0;i<(M.parts||0);i++){const p=D.get(`p_${day}_${i}`);if(!p||p.listId!==M.listId)throw new Error('lista se scrie acum');O.push(...(p.orders||[]))}
+  const b=await store.col('bife').doc(M.listId).get(),r=panSum(day,O,M,{...P0(),...(b.exists?b.data():{})});if(dayIdx[day]&&dayIdx[day].n!==r.n)r.bad=Date.now();return r}
+async function panLoad(){if(panBusy||!store||!specDb||!panVisible()||Date.now()<panErr||!Object.keys(dayIdx).length)return;
+  const Q=[...new Set([...panDays(),...panLast(15)])].filter(d=>!panFresh(d)).sort().reverse();if(!Q.length)return;panBusy=true;
+  const C=panCache();let bad=0;
+  try{await Promise.all([0,1,2,3].map(async()=>{while(Q.length&&bad<3&&panVisible()){const d=Q.shift();try{const r=await panLoad1(d);r.at=Date.now();C[d]=r}catch(e){bad++;console.warn('panou',d,e)}panSoon()}}))}
+  finally{panBusy=false;if(bad)panErr=Date.now()+6e4;for(const k in C)if(k<panDay(-7))C[k].ev=[];ls.set('pan_d',JSON.stringify(C));panSoon()}}
+function panRange(){const t=dkey(new Date());return panPer==='azi'?[t,t]:panPer==='luna'?[t.slice(0,8)+'01',t]:panPer==='an'?[t.slice(0,5)+'01-01',t]:panPer==='alt'?[panFrom,panTo]:['0000',t]}
+const panIdx=()=>Object.keys(dayIdx).filter(k=>isIso(k)).sort();
+function panDays(){const [a,b]=panRange();return panIdx().filter(d=>d>=a&&d<=b)}
+function panLast(n){const t=dkey(new Date());return panIdx().filter(d=>d<=t).slice(-n)}
+const panRetD=r=>isIso(r.dr)?r.dr:r.k?dkey(new Date(r.k)):'';
+function panConv(a){ // fișele terminate din perioadă (una = o citire), ținute 10 minute (azi) / 30 de minute
+  if(!store)return Object.values(cvs||{}).filter(o=>o&&o.st==='gata');const c=panCv[a];
+  if((!c||Date.now()-c.at>(panPer==='azi'?6e5:18e5))&&panVisible()){panCv[a]={at:Date.now(),L:c&&c.L};const ms=a==='0000'?1:+pdate(a);
+    rtQuery(store.col('zi').where('g.t','>=',ms)).then(s=>{panCv[a]={at:Date.now(),L:(s.docs||[]).map(d=>d.data()).filter(x=>x&&x.id&&!x.del&&(x.tip==='conv'||x.tip==='convx')).map(cvFix).filter(o=>o.st==='gata')};panSoon()}).catch(()=>{panCv[a]={at:Date.now(),L:(c&&c.L)||null,bad:1}})}
+  return c&&c.L||null}
+/* cifrele perioadei; null = încă se citesc */
+function panCalc(){const [a,b]=panRange(),A=a==='0000'?0:+pdate(a),B=+pdate(b)+864e5,inT=t=>+t>=A&&+t<B&&+t>1e6,D=panDays(),S=D.map(panGet),miss=S.filter(x=>!x).length;
+  const sum=k=>S.reduce((s,x)=>s+(x?x[k]||0:0),0),R=Object.values(rets||{}).filter(Boolean);
+  const r={D,miss,n:D.reduce((s,d,i)=>s+(S[i]?S[i].n:dayIdx[d].n||0),0),fc:sum('fc'),am:sum('am'),pc:sum('pc'),pk:sum('pk'),pp:sum('pp'),li:sum('li'),co:sum('co'),kg:sum('kg'),kn:sum('kn'),cl:sum('cl'),rn:0,rw:R.filter(x=>!x.s).length,inv:0,fbe:0,gest:0,conv:0,dep:0};
+  r.rn=R.filter(x=>{const d=panRetD(x);return d&&d>=a&&d<=b}).length;
+  for(const o of Object.values(ips||{}))if(o&&o.id&&!o.del)for(const x of Object.values(o.p||{}))if(x&&inT(x.t))r.inv++;
+  if(amb)for(const x of Object.values(amb.x||{}))if(x&&x.d>=a&&x.d<=b)r.inv+=Object.values(x.v||{}).filter(v=>v&&v.i!==''&&v.i!=null).length;
+  for(const o of Object.values(fbes||{}))if(o&&o.id&&!o.del)for(const x of Object.values(o.p||{}))if(x&&inT(x.t))r.fbe+=+x.q||0;
+  const G=new Set();for(const [k,v] of extra)if(v&&inT(v.t))G.add(k);for(const [k,v] of Object.entries(specDb||{}))if(v&&v.src!=='seed'&&inT(v.t))G.add(k);for(const [k,v] of Object.entries(prodDb||{}))if(v&&!v.del&&inT(v.t))G.add(k);r.gest=G.size;
+  const cv=panConv(a);r.conv=cv?cv.filter(o=>o.g&&inT(o.g.t)).reduce((s,o)=>s+(o.O||[]).reduce((q,l)=>q+(+l.q||0),0),0):null;
+  r.dep=Object.values(depStoc&&depStoc.m||{}).filter(v=>v&&inT(v.t)).length;return r}
+/* graficul mic: ultimele 15 zile cu liste (Azi) sau zilele perioadei, grupate; valoarea = media pe zi a grupului */
+function panSpark(kind,k,D){const all=D.map(d=>{const x=panGet(d);return x?{n:x.n,pc:x.pc,co:x.co}:null});if(D.length<2||all.some(x=>!x))return '';
+  let V;if(k==='ret'){const RD=Object.values(rets||{}).filter(Boolean).map(panRetD);V=D.map((d,i)=>RD.filter(x=>x&&x<=d&&(i?x>D[i-1]:x===d)).length)}else V=all.map(x=>x[k]);
+  const g=Math.ceil(V.length/18);if(g>1){const o=[];for(let e=V.length;e>0;e-=g){const c=V.slice(Math.max(0,e-g),e);o.unshift(c.reduce((a,b)=>a+b,0)/c.length)}V=o}
+  const mx=Math.max(...V,1),W=150,H=52,y=v=>H-5-v/mx*(H-11),c='var(--c)',t=`<title>${D.length} zile cu liste, ${dshort(D[0])} – ${dshort(D[D.length-1])}${g>1?` (câte ${g} zile, media pe zi)`:''}</title>`;
+  if(kind==='bars'){const w=W/V.length;return `<svg class="pn-sp" viewBox="0 0 ${W} ${H}" role="img">${t}${V.map((v,i)=>`<rect x="${(i*w).toFixed(1)}" y="${y(v).toFixed(1)}" width="${Math.max(2,w*.62).toFixed(1)}" height="${(H-y(v)).toFixed(1)}" rx="1.5" fill="${c}" opacity="${i===V.length-1?1:.65}"/>`).join('')}</svg>`}
+  const p=V.map((v,i)=>[4+i*(W-8)/(V.length-1),y(v)]),d='M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L'),e=p[p.length-1];
+  return `<svg class="pn-sp" viewBox="0 0 ${W} ${H}" role="img">${t}<defs><linearGradient id="png${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${e[0].toFixed(1)} ${H}L4 ${H}z" fill="url(#png${k})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="3.5" fill="${c}"/></svg>`}
+/* --- clopoțelul: ultimele 7 zile, scoase din datele aplicației (nu se salvează nimic în plus); „citit” se ține pe dispozitiv (localStorage pan_rd) --- */
+function panEvDay(day){const E=[],id=(meta&&meta.listId)||day,B=ntBt(),add=(k,x,t,w,tx,r)=>{if(t)E.push({k,id:`${id}:${x}`,t:+t,w:w||'',tx,r,d:day})};
+  const nz=day===dkey(new Date())?'azi':dshort(day);
+  tranches().forEach((T,i)=>{const n=orders.filter(o=>(o.t||0)===i).length;add('pick','l'+i,T.at,T.by,i?`Au fost adăugate ${ntPl(n,'comandă nouă','comenzi noi')} (comenzile ${T.from}–${T.to})`:`Listă nouă pentru ${nz}: ${ntPl(n,'comandă','comenzi')}`,['pick'])});
+  for(const x of sentList()){const b=B.find(z=>z.from===x.from&&z.to===x.to);add('verif','s'+x.k,x.t,x.n,`${b?`Calupul ${b.idx} (comenzile ${x.from}–${x.to})`:`Calupul cu comenzile ${x.from}–${x.to}`} a fost trimis la facturare`,['fact'])}
+  for(const b of B)if(b.os.some(isF)&&b.os.every(o=>isF(o)||isAnul(o))){const F=b.os.filter(isF).map(o=>prog.f[o.nr]).sort((p,q)=>(q.t||0)-(p.t||0));add('amb','f'+b.from,F[0].t,F[0].n,`Calupul ${b.idx} (comenzile ${b.from}–${b.to}) e facturat complet · ${ntPl(F.length,'comandă','comenzi')} de ambalat`,['amb'])}
+  for(const o of orders){if(hasShort(o)){const q=o.lines.map(l=>pq(o.nr,l)<l.qty?prog.q[o.nr+'_'+l.sku]:null).filter(Boolean)[0];if(q)add('verif','q'+o.nr,q.t,q.n,RZ(o)?`Comanda ${o.nr} avea un produs lipsă · rezolvată`:`Comanda ${o.nr} are un produs lipsă și trebuie rezolvată`,['fact'])}
+    const r=RZ(o);if(r&&r.k==='anul'&&r.st==='amb')add('amb','x'+o.nr,r.t,r.n,`Comanda ${o.nr} a fost anulată după ambalare${r.ack?' · coletul e scos':' · scoate coletul'}`,['amb','pick']);
+    if(r&&r.k==='add')add('pick','r'+o.nr,r.t,r.n,`La comanda ${o.nr} s-au adăugat produse${rzOk(o)?' · culese':' de cules'}`,['pick'])}
+  return E}
+function panEvents(){const cut=Date.now()-7*864e5,E=[],lim=panDay(-7);for(const d of panIdx())if(d>=lim){const x=panGet(d);if(x&&x.ev)E.push(...x.ev)}
+  const add=(k,id,t,w,tx,r,x)=>{if(t)E.push({k,id,t:+t,w:w||'',tx,r,...x})};
+  for(const o of Object.values(fbes||{}))if(o&&o.id&&!o.del){add('fbe','fb'+o.id,o.at,o.by,`Comandă FBE nouă: „${o.nm}” · ${ntPl((o.L||[]).length,'produs','produse')}`,['fbe']);
+    if(fStat(o).done){const x=Object.values(o.p||{}).filter(Boolean).sort((a,b)=>(b.t||0)-(a.t||0))[0];if(x)add('fbe','fd'+o.id,x.t,x.n,`Comanda FBE „${o.nm}” e culeasă`,['fbec'])}}
+  const CV=new Map([...Object.values(cvs||{}),...(cvOld||[]),...Object.values(panCv).flatMap(c=>c.L||[])].filter(o=>o&&o.id&&!o.del).map(o=>[o.id,o]));
+  for(const o of CV.values()){if(o.st==='trim'&&o.s)add('conv','ct'+o.id,o.s.t,o.s.n,`Fișă de conversie trimisă la depozit: ${cvTtl(o)}`,['cvl']);if(o.st==='anul'&&o.a)add('conv','ca'+o.id,o.a.t,o.a.n,`Conversie anulată: ${cvTtl(o)}`,['cvl']);if(o.st==='gata'&&o.g)add('conv','cg'+o.id,o.g.t,o.g.n,`Conversie terminată: ${cvTtl(o)}`,['cvb'])}
+  if(isAdmin)for(const r of fbkNewL)add('dash','rp'+r.id,r.at,r.n,`Raport nou (${r.k==='bug'?'problemă':'sugestie'}) din secțiunea ${r.sec||'?'}`,['admin'],{rap:1});
+  return E.filter(e=>e.t>cut&&e.t<Date.now()+6e5&&(isAdmin||e.r.some(k=>canEdit(k)))).sort((a,b)=>b.t-a.t).slice(0,80)}
+function panRd(){let r;try{r=JSON.parse(ls.get('pan_rd')||'null')}catch(e){}if(!r||!r.t){r={t:+pdate(dkey(new Date())),i:[]};ls.set('pan_rd',JSON.stringify(r))}return r}
+const panNew=(e,r)=>e.t>r.t&&!r.i.includes(e.id)&&!(e.w&&e.w===me()); // acțiunile tale nu apar ca necitite
+const panAgo=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'acum':m<60?`acum ${m} min`:dkey(new Date(t))===dkey(new Date())?`azi, ${hhmm(t)}`:dkey(new Date(t))===panDay(-1)?`ieri, ${hhmm(t)}`:`${dshort(dkey(new Date(t))).slice(0,5)}, ${hhmm(t)}`};
+const PAN_N={verif:'Lista comenzi',pick:'Picking',amb:'Ambalare',fbe:'FBE',conv:'Conversii',dash:'Rapoarte'};
+function panBell(){const E=panEvents(),r=panRd(),u=E.filter(e=>panNew(e,r)).length;panSet('pnBn',u?(u>9?'9+':String(u)):'');$('pnBell').setAttribute('aria-label',u?`Notificări, ${u} necitite`:'Notificări');
+  if(panUn>=0&&u>panUn){const b=$('pnBell');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')}panUn=u;
+  $('pnNp').hidden=!panOpenN;$('pnBell').setAttribute('aria-expanded',panOpenN);if(!panOpenN)return;
+  panSet('pnNs',u?`${u} necitite`:'toate citite');$('pnNa').disabled=!u;const t=dkey(new Date()),y=panDay(-1),gr=e=>{const d=dkey(new Date(e.t));return d===t?'Azi':d===y?'Ieri':dshort(d)};let last='';
+  panSet('pnNl',E.length?E.map(e=>{const g=gr(e),h=g!==last?`<div class="pn-ngr">${g}</div>`:'';last=g;return `${h}<button type="button" class="pn-ni${panNew(e,r)?' new':''}" data-pnn="${esc(e.id)}" data-k="${e.rap?'rap':e.k}" data-d="${e.d||''}" style="${panV(e.k)}"><span class="pn-nic">${panI(e.k)}</span><span class="pn-nt">${esc(e.tx)}<small><i>${PAN_N[e.k]}</i>${e.w?' · '+esc(e.w):''} · ${panAgo(e.t)}</small></span><span class="pn-dot"></span></button>`}).join(''):'<div class="pn-npe">Nu ai notificări.</div>')}
+/* --- desenarea --- */
+function panSet(id,h){if(panSig[id]===h)return;panSig[id]=h;$(id).innerHTML=h}
+function panShell(box){const sv=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,cal='<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>';
+  const pi={azi:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',luna:cal,an:cal,tot:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4M12 8v4l3 2"/>',alt:'<path d="M4 5h16l-6 7v6l-4 2v-8z"/>'};
+  panSig={};panUn=-1;box.innerHTML=`<div class="pan" style="--pnlogo:url(${LOGO_URL})"><div class="pn-bg"></div><div class="pn-grid"></div>
+<svg class="pn-wm" viewBox="0 0 600 600" aria-hidden="true"><defs><radialGradient id="pwg"><stop offset=".5" stop-color="#00D8F2" stop-opacity=".30"/><stop offset="1" stop-color="#00D8F2" stop-opacity="0"/></radialGradient><radialGradient id="pwb"><stop offset=".80" class="cb0"/><stop offset=".93" class="cb1"/><stop offset="1" class="cb2"/></radialGradient><radialGradient id="pwd" cx="45%" cy="40%" r="62%"><stop offset="0" class="cd1"/><stop offset="1" class="cd2"/></radialGradient><linearGradient id="pwl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="cl1"/><stop offset="1" class="cl2"/></linearGradient><linearGradient id="pwr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="pwf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter><mask id="pwm" style="mask-type:alpha"><image href="${LOGO_URL}" x="165" y="165" width="270" height="270"/></mask></defs>
+<circle cx="300" cy="300" r="240" fill="url(#pwg)"/><g class="s1"><circle cx="300" cy="300" r="192" class="dash1"/></g><g class="s2"><circle cx="300" cy="300" r="178" class="arc"/></g><circle cx="300" cy="300" r="160" class="oglow" filter="url(#pwf)"/><circle cx="300" cy="300" r="160" fill="url(#pwb)"/><circle cx="300" cy="300" r="160" class="oring"/><circle cx="300" cy="300" r="135" fill="url(#pwd)"/><rect x="150" y="150" width="300" height="300" mask="url(#pwm)" fill="url(#pwl)"/><ellipse cx="273" cy="217" rx="93" ry="51" fill="url(#pwr)"/></svg>
+<div class="pn-c"><header class="pn-top"><button type="button" class="pn-ib" data-pna="menu" aria-label="Deschide meniul" title="Meniu">${sv('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button><button type="button" class="pn-mk" data-pna="reload" aria-label="Reîncarcă aplicația" title="Reîncarcă aplicația"><i></i></button>
+ <div class="pn-ttl"><b>QUASAR &amp; CO. · <em>EcomFlow</em></b><span id="pnDate"></span></div>
+ <div class="pn-rt"><label class="pn-srch" title="Caută în lista zilei deschise (Enter)">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="pnQ" type="text" autocomplete="off" enterkeyhint="search" aria-label="Caută comandă, AWB sau SKU" placeholder="Caută comandă, AWB, SKU…"></label>
+ <div class="pn-bw"><button type="button" class="pn-ib" id="pnBell" data-pna="bell" title="Notificări" aria-haspopup="true" aria-expanded="false">${sv('<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>')}<span class="pn-bn" id="pnBn"></span></button><div class="pn-np" id="pnNp" hidden><div class="pn-nph"><b>Notificări</b><span id="pnNs"></span><button type="button" id="pnNa" data-pna="read">Marchează toate ca citite</button></div><div class="pn-npl" id="pnNl"></div><div class="pn-npf">Ultimele 7 zile</div></div></div>
+ <div class="pn-seg" role="group" aria-label="Tema"><button type="button" data-pnt="d" title="Tema închisă" aria-label="Tema închisă">${sv('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>')}</button><button type="button" data-pnt="l" title="Tema luminoasă" aria-label="Tema luminoasă">${sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')}</button></div>
+ <button type="button" class="pn-ib" id="pnFbk" data-pna="fbk" aria-label="Raportează o problemă sau o sugestie" title="Raportează o problemă sau o sugestie">${sv('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/>')}<span class="pn-bn" id="pnFbn"></span></button>
+ <button type="button" class="pn-usr" data-pna="me" title="Contul meu" id="pnUsr"></button></div></header>
+<div class="pn-main"><div class="pn-bar"><div class="pn-per" role="group" aria-label="Perioada">${PAN_P.map(([k,l])=>`<button type="button" data-pnp="${k}">${sv(pi[k])}${l}${k==='an'?` (${new Date().getFullYear()})`:''}</button>`).join('')}<div class="pn-cp" id="pnCp" hidden><label>De la<input type="date" id="pnA"></label><label>Până la<input type="date" id="pnB"></label><button type="button" data-pna="per">Arată</button></div></div><span id="pnConn"></span></div>
+ <section class="pn-kp" id="pnKp"></section><section class="pn-dist"><h3>Activitate pe secțiuni · <span id="pnDt"></span></h3><div class="pn-sb" id="pnSb"></div><div class="pn-lg" id="pnLg"></div></section><section class="pn-ms" id="pnMs"></section></div></div></div>`}
+function panSoon(){clearTimeout(panT);panT=setTimeout(()=>{try{panRender()}catch(e){console.warn('panou',e)}},120)}
+function panRender(){if(!panVisible()||!$('pnKp'))return;const now=new Date(),R=panCalc(),x=homeNums(),w=R.miss>0,num=(v,wait)=>wait?'…':panF(v);
+  panSet('pnDate',`Panou general · ${ZILE[now.getDay()]}, ${now.getDate()} ${LUNI[now.getMonth()]} ${now.getFullYear()}`);
+  const off=!$('offBar').classList.contains('hidden')||navigator.onLine===false,cc=off?'bad':store?'':'loc';panSet('pnConn',`<span class="pn-conn ${cc}"><i></i>${off?'Fără conexiune':store?'Conectat · baza de date activă':'Doar pe acest calculator'}</span>`);
+  const nm=me()||'Fără nume';panSet('pnUsr',`<i>${esc(nm.split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase())}</i><div>${esc(nm)}<small>${isAdmin?'Administrator':'Membru'}</small></div>`);
+  $('pnFbk').hidden=!fbkOk();$('pnFbk').style.display=fbkOk()?'':'none';const fn=fbkAdm()?fbkNew:0;panSet('pnFbn',fn?(fn>99?'99+':String(fn)):'');
+  const lt=document.documentElement.classList.contains('lt');for(const b of document.querySelectorAll('.pan [data-pnt]')){const on=(b.dataset.pnt==='l')===lt;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  for(const b of document.querySelectorAll('.pan [data-pnp]')){const on=b.dataset.pnp===panPer;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  const pc=(a,b)=>b?Math.round(a/b*100):0,d1=v=>v.toLocaleString('ro-RO',{maximumFractionDigits:1}),nd=R.D.length,azi=panPer==='azi',[a,b]=panRange(),I=panIdx(),SD0=azi?panLast(15):R.D;
+  const sub=[R.n?`${w?'':pc(R.fc,R.n)+'% facturate · '}${azi||nd===1?(w?'':ntPl(R.cl,'calup','calupuri')):`medie ${panF(Math.round(R.n/nd))}/zi`}`:'nicio listă',
+    R.n&&!w?`${R.pk?d1(R.pp/R.pk)+' buc./comandă · ':''}${R.li?`${panF(R.li)} cu lipsă`:'fără lipsuri'}`:'',
+    R.n&&!w?`${pc(R.am,R.n)}% din comenzi${R.kn?` · ${d1(R.kg/R.kn)} kg medie`:''}`:'',
+    `${R.n&&!azi&&I[0]<=a?`${d1(R.rn/R.n*100)}% din comenzi · `:''}${panF(R.rw)} în așteptare`];
+  const K=[['Comenzi','verif',R.n,0,'line','n'],['Produse culese','pick',R.pc,w,'bars','pc'],['Colete trimise','amb',R.co,w,'line','co'],['Retururi','ret',R.rn,0,'line','ret']];
+  panSet('pnKp',K.map(([t,k,v,wt,g,s],i)=>`<div class="pn-k" style="${panV(k)}" data-go="${k}" role="link" tabindex="0" aria-label="${t}: ${num(v,wt)}. Deschide ${HOME_T[k][0]}"><div class="pn-kh"><span class="pn-ki">${panI(k)}</span><span class="pn-kt">${t}</span><span class="pn-go">${HOME_T[k][0]} ›</span></div><div class="pn-kr"><span class="pn-kn">${num(v,wt)}</span>${panSpark(g,s,SD0)}</div><div class="pn-kf" title="${esc(sub[i])}">${sub[i]||'&nbsp;'}</div></div>`).join(''));
+  const V=[['pick',R.pc,w],['verif',R.n],['amb',R.co,w],['ret',R.rn],['gest',R.gest],['conv',R.conv,R.conv==null],['dep',R.dep],['inv',R.inv],['fbe',R.fbe]].sort((p,q)=>(q[1]||0)-(p[1]||0)),tot=V.reduce((s,z)=>s+(z[1]||0),0),any=w||V.some(z=>z[2]);
+  const per=azi?'azi':panPer==='luna'?'luna curentă':panPer==='alt'?(a===b?dshort(a):`${dshort(a)} – ${dshort(b)}`):panPer==='an'?'anul curent':'tot istoricul',lim=!azi&&I.length&&I[0]>a&&I[0]<=b?` · liste din ${dshort(I[0])}`:'';
+  panSet('pnDt',`${num(tot,any)} acțiuni înregistrate · ${per}${lim}${w?` · citesc zilele, ${nd-R.miss} din ${nd}`:''}`);
+  panSet('pnSb',tot&&!w?V.filter(z=>z[1]).map(([k,v])=>{const p=v/tot*100;return `<div style="${panV(k)};flex-grow:${Math.max(p,1.6).toFixed(2)}" title="${HOME_T[k][0]}: ${panF(v)}" data-go="${k}">${p>=8?`<span>${HOME_T[k][0]}</span>`:''}<b>${p<.1?'<0,1':d1(p)}%</b></div>`}).join(''):`<p>${w?'Se citesc datele…':'Încă nimic înregistrat în perioada aleasă.'}</p>`);
+  panSet('pnLg',V.map(([k,v,wt])=>`<span style="${panV(k)}" data-go="${k}"><i></i>${HOME_T[k][0]}: <b>${num(v,wt)}</b></span>`).join(''));
+  let st=0;try{for(const z of depList().values())st+=+z.q||0}catch(e){}
+  const pl=(n,o,m)=>n===1?o:n%100===0&&n?'de '+m:n%100>=20?'de '+m:m,M=[['dash',tot,any,'acțiune','acțiuni','Activitate înregistrată',x.dp?`${x.dp} de pickuit`:''],['gest',R.gest,0,'produs','produse','Locații și specificații completate',x.miss?`${x.miss} fără locație`:''],['conv',R.conv,R.conv==null,'bucată','bucăți','Desfăcute, puse în cutie, seturi',x.cv?`${x.cv} de lucrat`:''],['dep',R.dep,0,'produs','produse','Stoc modificat pe raft',st?`${panF(st)} buc. în stoc`:''],['inv',R.inv,0,'produs','produse','Numărate la inventar',''],['fbe',R.fbe,0,'bucată','bucăți','Culese pentru eMAG',x.fb?ntPl(x.fb,'comandă deschisă','comenzi deschise'):'']];
+  panSet('pnMs',M.map(([k,v,wt,o,m,t,e])=>`<div class="pn-m" style="${panV(k)}" data-go="${k}" role="link" tabindex="0"><div class="pn-kh"><span class="pn-ki">${panI(k)}</span>${HOME_T[k][0]}</div><div class="pn-mn"><span>${num(v,wt)}</span> ${wt?m:pl(v,o,m)}</div><div class="pn-mt">${t}${e?` · ${e}`:''}</div><div class="pn-mb"><span>Intră în secțiune ›</span></div></div>`).join(''));
+  panBell();
+  if(store&&!panStoc&&!depStoc){panStoc=true;store.col('zi').doc('stoc').get().then(d=>{if(!depStoc&&d.exists){depStoc=d.data();panSoon()}}).catch(()=>{})}
+  if(!store&&!depStoc)try{depStoc=JSON.parse(ls.get('stoc_db')||'null')}catch(e){}
+  panLoad()}
+{const box=$('homeArt');
+  const closeB=()=>{if(panOpenN){panOpenN=false;panBell()}};
+  document.addEventListener('click',e=>{if(!panVisible())return;if(!e.target.closest('.pn-bw'))closeB();if(!e.target.closest('.pn-per'))$('pnCp').hidden=true});
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!panVisible())return;if(panOpenN){closeB();$('pnBell').focus()}$('pnCp').hidden=true});
+  box.addEventListener('keydown',e=>{if(e.target.id!=='pnQ')return;if(e.key==='Escape'){e.target.value='';return}if(e.key!=='Enter')return;e.preventDefault();const q=e.target.value.trim();if(!q)return;e.target.value='';
+    vTab='list';ls.set('v_tab','list');$('part').value='all';$('part').dataset.v='all';$('vFact').checked=false;$('vCan').value='';ls.set('v_can',null);$('vQ').value=q;show('verif');vTabSync();renderAll()});
+  box.addEventListener('click',e=>{const B=e.target.closest('button');if(!B||!box.contains(B))return;const D=B.dataset;
+    if(D.pnt){if((D.pnt==='l')!==document.documentElement.classList.contains('lt'))thmToggle();return}
+    if(D.pnp){const cp=$('pnCp');if(D.pnp==='alt'){if(!$('pnA').value){$('pnA').value=dkey(new Date()).slice(0,8)+'01';$('pnB').value=dkey(new Date())}cp.hidden=!cp.hidden;return}cp.hidden=true;panPer=D.pnp;panErr=0;panRender();return}
+    if(D.pnn){const r=panRd();r.i=[...new Set([...r.i,D.pnn])].slice(-300);ls.set('pan_rd',JSON.stringify(r));panOpenN=false;panBell();
+      if(D.k==='rap'){sdSec='fbk';ls.set('set_sec','fbk');show('setari');sdRender();return}if(D.d&&D.d!==curDay)setDay(D.d);const t=$('t-'+D.k);if(t)t.click();return}
+    switch(D.pna){case 'menu':menu(true);break;case 'reload':try{ls.set('sectiune','home');location.reload()}catch(x){}break;case 'fbk':fbkOpen();break;
+      case 'bell':panOpenN=!panOpenN;panBell();break;case 'read':ls.set('pan_rd',JSON.stringify({t:Date.now(),i:[]}));panBell();break;
+      case 'me':sdSec='acc';ls.set('set_sec','acc');show('setari');sdRender();break;
+      case 'per':{let a=$('pnA').value,b=$('pnB').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];panFrom=a;panTo=b;panPer='alt';panErr=0;$('pnCp').hidden=true;panRender()}}});
+  setInterval(()=>{if(panVisible()&&!document.hidden)panSoon()},5000)} // „acum N min”, trecerea în ziua următoare, zilele de recitit
 try{document.fonts.ready.then(()=>{if(!$('p-home').classList.contains('hidden'))renderHome()})}catch(e){}
 $('mOut').onclick=()=>{const b=$('logout');if(b)b.click()}; // Acasă pe telefon: Ieși din cont (același buton ca în Setări) // după încărcarea fontului, măsurăm din nou textele
 { let hT;const hToast=m=>{const e=$('hToast');e.textContent=m;e.classList.add('show');clearTimeout(hT);hT=setTimeout(()=>e.classList.remove('show'),2600)};

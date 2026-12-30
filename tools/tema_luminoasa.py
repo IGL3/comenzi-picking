@@ -136,6 +136,7 @@ def make(html):
     h = html[:html.index('const BASE=__LOCATII__')]
     css = ''
     for m in re.finditer(r'<style([^>]*)>(.*?)</style>', h, re.S):
+        if 'luminos:manual' in m.group(2): continue  # bloc cu culorile luminoase scrise de mână (panoul de pe Acasă)
         css += m.group(2) + '\n'
     return walk(css) + '\n' + EXTRA
 
