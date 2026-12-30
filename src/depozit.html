@@ -35,36 +35,29 @@ button:hover{border-color:var(--tq)}:focus-visible{outline:2px solid var(--tq);o
 #pl{overflow:auto;padding:0 18px 14px}.p{display:grid;grid-template-columns:64px 1fr;gap:0 12px;border-top:1px solid #28315f;padding:11px 0}
 .p strong{font:800 30px/1 'Barlow Condensed',sans-serif;color:var(--tq);grid-row:span 2;text-align:right}.p strong small{display:block;font:600 13px Barlow;color:var(--mut)}
 .p span{font-size:15px;color:#cfd5f5;font-weight:500}.p.hit{background:#30280e;margin:0 -10px;padding:11px 10px;border-radius:8px}.p em{font-style:normal;color:var(--mut);font-size:14px}
-#mp{position:fixed;left:16px;bottom:16px;padding:8px;line-height:0}#mp canvas{width:250px;height:272px;cursor:pointer}
+#mp{position:fixed;left:16px;bottom:16px;padding:8px;line-height:0}#mp canvas{width:200px;height:354px;cursor:pointer}@media(max-height:820px){#mp canvas{width:156px;height:276px}}#mp p{max-width:200px;flex-wrap:wrap}
 #mp p{margin:8px 2px 2px;font-size:13px;line-height:1.2;color:var(--mut);display:flex;align-items:center;gap:6px}#mp i{width:11px;height:11px;border-radius:3px;margin-left:8px}#mp i:first-child{margin:0}
 #st{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 16px;font-size:15px;color:var(--mut);white-space:nowrap}#st b{color:var(--ink)}
 #cr{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0008;pointer-events:none}
 #tip{position:fixed;left:50%;top:calc(50% + 24px);transform:translateX(-50%);padding:7px 14px;pointer-events:none;white-space:nowrap}#tip b{color:var(--tq)}
-#cf{position:fixed;left:88px;top:74px;width:min(420px,calc(100vw - 32px));padding:16px 18px;font-size:15px}#cf p{margin:0 0 6px}#cf label{display:block;margin:0 0 6px;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;cursor:pointer}
-#cf label:has(:checked){border-color:var(--tq);background:var(--s2)}#cf input{accent-color:var(--tq);margin:0 8px 0 0}#cf p+p{color:var(--mut)}
 #go{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#070b1f55,#070b1fd9)}
 #go section{padding:30px 34px;width:min(560px,calc(100vw - 32px));background:rgba(13,18,44,.9)}#go h1{font:800 52px/1 'Barlow Condensed',sans-serif;margin:0 0 8px}#go p{margin:0 0 18px;color:var(--mut)}
 #go dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0 0 22px}#go dt{color:var(--tq)}#go dd{margin:0;font-weight:500}
 #go .b{display:flex;gap:10px;flex-wrap:wrap}#go .b button{flex:1;min-height:52px;white-space:nowrap}#ent{background:linear-gradient(90deg,#7c4dff,#3b82f6);border:0;font-weight:700}
-@media(max-width:1420px){#st{display:none}#top{flex-wrap:wrap}#sr{width:100%}.sp{display:none}#pn,#cf,#ms{top:130px}#pn{max-height:calc(100vh - 146px)}}
+@media(max-width:1420px){#st{display:none}#top{flex-wrap:wrap}#sr{width:100%}.sp{display:none}#pn,#ms{top:130px}#pn{max-height:calc(100vh - 146px)}}
 </style></head><body>
 <canvas id="v" aria-label="Depozitul în 3D"></canvas>
 <div id="top"><div id="sr"><input id="q" placeholder="Caută SKU, EAN sau denumire…" autocomplete="off" aria-label="Caută produs"><div id="res" class="box" hidden></div></div><span class="sp"></span>
-<button id="bS" hidden><b>Încarcă stocul</b><small id="bSi"></small></button><button id="bA" hidden>+ Adaugă produs</button><button id="bT">Vedere de sus</button><button id="bN">Fără loc pe hartă</button><button id="bC">Așezarea alveolelor</button></div>
-<input type="file" id="fi" accept=".xlsx,.xls,.xlsm,.csv" hidden><div id="ms" class="box" role="status" hidden></div>
+<button id="bS" hidden><b>Încarcă stocul</b><small id="bSi"></small></button><button id="bA" hidden>+ Adaugă produs</button><button id="bT">Vedere de sus</button><button id="bN">Fără loc pe hartă</button><button id="bL" hidden>Locații (Excel)</button></div>
+<input type="file" id="fi" accept=".xlsx,.xls,.xlsm,.csv" hidden><input type="file" id="fl" accept=".xlsx,.xls,.xlsm,.csv" hidden><div id="ms" class="box" role="status" hidden></div>
 <div id="dg" hidden><form id="ef" class="box" autocomplete="off"><h2 id="eT"></h2>
 <label id="eCl">SKU, EAN sau denumire (poți și scana)<input id="eC" enterkeyhint="search"></label><div id="eS" hidden></div><div id="eI" hidden></div>
 <div id="eF" hidden><label id="eDl">Denumire (produsul nu e în aplicație)<input id="eD" maxlength="250"></label>
-<div class="l2" id="eL"><label>Raft<input id="eR" inputmode="numeric" maxlength="3"></label><label>Alveolă<input id="eA" inputmode="numeric" maxlength="3"></label></div><p id="eN"></p>
+<label id="eL">Locația în depozit (culoar-alveolă și A = jos / B = sus, ex. 3-7B)<input id="eR" maxlength="8" autocapitalize="characters" spellcheck="false"></label><p id="eN"></p>
 <p style="margin-bottom:6px">Cantitate (bucăți)</p><div class="qr"><button type="button" id="q1" aria-label="Scade o bucată">−</button><input id="eQ" inputmode="numeric" maxlength="6" aria-label="Cantitate"><button type="button" id="q2" aria-label="Adaugă o bucată">+</button></div><p id="eO"></p></div>
 <p id="eE" class="er" role="alert" hidden></p><div class="bt"><button type="button" id="eX">Renunță</button><button class="ok" id="eK">Salvează</button></div></form>
-<section id="wn" class="box" hidden><h2>Încarci un stoc nou?</h2><p id="wt"></p><div class="bt"><button id="wx">Renunță</button><button class="ok" id="wk">Încarcă Excelul</button></div></section></div>
-<div id="cf" class="box" hidden><p>Cum sunt numerotate alveolele pe un raft?</p>
-<label><input type="radio" name="w" value="1">1–5 jos, 6–10 sus pe o parte; 11–15 jos, 16–20 sus pe cealaltă</label>
-<label><input type="radio" name="w" value="2">Impare jos, pare sus: 1–10 pe o parte, 11–20 pe cealaltă</label>
-<label><input type="radio" name="w" value="3">1–5 pe o parte, 6–10 pe cealaltă, același număr jos și sus (numerele vechi 11–20 sunt puse peste 1–10)</label>
-<p style="margin-top:12px;color:var(--ink)">De unde începe alveola 1?</p>
-<label><input type="radio" name="m" value="0">Din culoarul din stânga</label><label><input type="radio" name="m" value="1">Din culoarul din mijloc</label></div>
+<section id="wn" class="box" hidden><h2>Încarci un stoc nou?</h2><p id="wt"></p><div class="bt"><button id="wx">Renunță</button><button class="ok" id="wk">Încarcă Excelul</button></div></section>
+<section id="lc" class="box" hidden><h2>Locații din Excel</h2><p id="lt" style="color:var(--ink)"></p><p>1. Descarcă lista produselor din stoc.<br>2. Completează coloana „Locație” (ex. 3-7B: culoarul 3, alveola 7, sus; A = jos).<br>3. Încarcă fișierul înapoi. Rândurile fără locație rămân neschimbate.</p><div class="bt"><button id="ld">Descarcă lista</button><button class="ok" id="lu">Încarcă fișierul</button></div><div class="bt" style="grid-template-columns:1fr;margin-top:10px"><button id="lx">Închide</button></div></section></div>
 <aside id="pn" class="box" hidden><header><h2 id="pt"></h2><div id="ps"></div><button id="px" aria-label="Închide">✕</button></header><div id="pl"></div><button id="pa" hidden>+ Adaugă produs aici</button></aside>
 <div id="mp" class="box"><canvas id="mc" aria-label="Harta depozitului"></canvas><p><i style="background:#2fd07a"></i>15+ buc.<i style="background:#ffb020"></i>1–14<i style="background:#5c6488"></i>gol</p></div>
 <div id="st" class="box"></div><div id="cr" hidden></div><div id="tip" class="box" hidden></div>
@@ -75,134 +68,160 @@ button:hover{border-color:var(--tq)}:focus-visible{outline:2px solid var(--tq);o
 const host=parent.depHost;let D=[],INF={};
 const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nf=n=>n.toLocaleString('ro-RO'),buc=n=>nf(n)+(n%100>19||(n&&n%100===0)?' de':'')+(n===1?' bucată':' bucăți');
-// ---- dimensiuni (metri). x = de-a lungul raftului, z = de la raftul 2 spre raftul 10
-const CW=2.7,LEN=CW*5,HD=1.12,PIT=4.9,LV=[.16,1.9],OH=1.55,R0=2,R1=10,EYE=1.68;
-const rz=r=>(r-R0)*PIT,XL=-4.2,XM=LEN+4.2,X1=XM+LEN+2.4,Z0=-4.6,Z1=rz(R1)+4.6;
+// ---- schița depozitului (30.12.2026, Schita_depozit.xlsx). x = de-a lungul raftului, z = de la culoarul 10 spre culoarul 1 și ieșire; metri
+// alveola = 3 europaleți; A = jos (pe podea), B = sus (pe grinzi). Locația: culoar-alveolă nivel, ex. 3-7B
+const CW=2.7,LEN=CW*5,HD=1.25,AW=3,PIT=HD*2+AW,LV=[0,2.12],LH=[1.92,1.85],EYE=1.68,WT=.07;
+const XL=-3.2,XM=LEN+3.2,XW=XM+LEN+.1,X1=XW+3,PX=2*CW,zc=i=>AW+HD+i*PIT;
+const Z0=0,Z1=zc(8)+HD+AW+2.4,Z2=Z1+3.6,Z3=Z2+7,RX=4*CW,RZ=Z1-2.4;
+const za=r=>r===10?AW/2:r===1?zc(8)+HD+AW/2:zc(9-r)+PIT/2;
+const HALF=[],half=(r,f,zb,x0,as)=>HALF.push({r,f,zb,x0,as}); // un rând de alveole: f = spre ce parte se deschide (1 = spre ieșire), zb = spatele raftului
+half(10,-1,zc(0),0,[5,4,3,2,1]);half(9,1,zc(0),0,[9,7,5,3,1]);
+for(let i=1;i<=6;i++){half(10-i,-1,zc(i),0,[20,18,16,14,12]);half(10-i,-1,zc(i),XM,[10,8,6,4,2]);half(9-i,1,zc(i),0,[19,17,15,13,11]);half(9-i,1,zc(i),XM,[9,7,5,3,1])}
+half(3,-1,zc(7),0,[18,16,14,12,10]);half(3,-1,zc(7),XM,[8,6,4,2]);half(2,1,zc(7),0,[17,15,13,11,9]);half(2,1,zc(7),XM,[7,5,3,1]);
+half(2,-1,zc(8),0,[10,8,6,4,2]);half(1,1,zc(8),0,[9,8,7,6,5]);half(1,1,zc(8)-HD,XM,[4,3,2,1]);
+const LOCS=new Set();for(const h of HALF)for(const a of h.as)for(const l of'AB')LOCS.add(h.r+'-'+a+l);
+// „3-7b”, „3.7 B”, „3 7B” → „3-7B”; '' dacă locul nu e pe schiță
+window.normLoc=t=>{const m=/^\s*(\d{1,2})\s*[-.\/ ]\s*(\d{1,2})\s*[-.\/]?\s*([ABab])\s*$/.exec(String(t==null?'':t));if(!m)return'';const k=+m[1]+'-'+ +m[2]+m[3].toUpperCase();return LOCS.has(k)?k:''};
 if(THREE.ColorManagement)THREE.ColorManagement.legacyMode=false;
-const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let way=+store.get('dep_w','3'),mir=+store.get('dep_m','0');
-function place(a){let i=a-1;
-  if(way===3){i%=10;return{f:i/5|0,c:i%5,l:0}}
-  const f=i/10|0;i%=10;return way===2?{f,c:i/2|0,l:i%2}:{f,c:i%5,l:i/5|0}}
 // ---- scena
 const cv=$('v'),rn=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 rn.setPixelRatio(Math.min(devicePixelRatio,2));rn.outputEncoding=THREE.sRGBEncoding;rn.toneMapping=THREE.ACESFilmicToneMapping;rn.toneMappingExposure=1.25;
 rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFSoftShadowMap;rn.shadowMap.autoUpdate=false;
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x0b1024);
-const fog=new THREE.Fog(0x0b1024,26,75);sc.fog=fog;
-const cam=new THREE.PerspectiveCamera(68,1,.08,200);cam.rotation.order='YXZ';
+const fog=new THREE.Fog(0x0b1024,30,85);sc.fog=fog;
+const cam=new THREE.PerspectiveCamera(68,1,.08,220);cam.rotation.order='YXZ';
+const FW=X1-XL,FD=Z3-Z0,CX=(XL+X1)/2,CZ=(Z0+Z3)/2;
 sc.add(new THREE.HemisphereLight(0xe6eeff,0x8a8378,.95));
-const sun=new THREE.DirectionalLight(0xfff1dc,1.05);sun.position.set(8,34,2);sun.target.position.set(15,0,24);sun.castShadow=true;
-Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,far:80});sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sc.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xfff1dc,1.05);sun.position.set(CX-7,38,CZ-14);sun.target.position.set(CX,0,CZ);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,far:95});sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sc.add(sun,sun.target);
 const M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
 function tex(w,h,f,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}return t}
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function slab(x,y,z,w,h,d,m,g=sc,sh=true){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=sh;g.add(b);return b}
-const FW=X1-XL,FD=Z1-Z0,CX=(XL+X1)/2,CZ=(Z0+Z1)/2;
-// podea de beton cu marcaje galbene
-const fl=new THREE.Mesh(new THREE.PlaneGeometry(FW,FD),M(0xffffff,{map:tex(1024,1024,(g,w,h)=>{g.fillStyle='#8f9299';g.fillRect(0,0,w,h);
-  for(let i=0;i<9000;i++){const v=120+rnd()*60|0;g.fillStyle=`rgba(${v},${v},${v+5},.22)`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*4,1+rnd()*4)}
-  g.strokeStyle='#73767d';g.lineWidth=3;g.strokeRect(0,0,w,h)},FW/5,FD/5)}));
-fl.rotation.x=-Math.PI/2;fl.position.set(CX,0,CZ);fl.receiveShadow=true;sc.add(fl);
-const yl=new THREE.MeshLambertMaterial({color:0xf2b705});
-const line=(x,z,w,d)=>slab(x,.004,z,w,.006,d,yl,sc,false);
-line(-.25,CZ,.1,FD-3);line(LEN+.25,CZ,.1,FD-3);line(XM-.25,CZ,.1,FD-3);
-// pereți din panouri
-const wall=(w,x,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,7),M(0xffffff,{map:tex(256,512,(g,W,H)=>{g.fillStyle='#c9ced8';g.fillRect(0,0,W,H);g.fillStyle='#2b4a8c';g.fillRect(0,H*.8,W,H*.2);for(let i=0;i<8;i++){g.fillStyle='#0000001c';g.fillRect(i*32,0,3,H);g.fillStyle='#ffffff30';g.fillRect(i*32+3,0,2,H)}},w/3,1)}));m.position.set(x,3.5,z);m.rotation.y=ry;sc.add(m)};
-wall(FW,CX,Z0,0);wall(FW,CX,Z1,Math.PI);wall(FD,XL,CZ,Math.PI/2);wall(FD,X1,CZ,-Math.PI/2);
-// uși de încărcare, în capătul culoarelor
-for(const x of[XL/2,LEN+2.1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(3.2,3.6),M(0xffffff,{map:tex(256,288,(g,w,h)=>{for(let i=0;i<12;i++){g.fillStyle=i%2?'#e2e5ea':'#cfd4dc';g.fillRect(0,i*24,w,24);g.fillStyle='#9aa1ad';g.fillRect(0,i*24,w,2)}g.fillStyle='#f2b705';g.fillRect(0,0,10,h);g.fillRect(w-10,0,10,h);g.fillRect(0,0,w,10)})}));d.position.set(x,1.8,Z1-.02);d.rotation.y=Math.PI;sc.add(d)}
+function plate(txt,bg,fg,w,h,px=256){return new THREE.MeshBasicMaterial({toneMapped:false,map:tex(px,px*h/w|0,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let f=H*.82;do{g.font=`800 ${f}px "Barlow Condensed",sans-serif`;f-=2}while(g.measureText(txt).width>W*.9);g.fillText(txt,W/2,H*.54)})})}
+// podea de beton: depozitul cu culoarul, zona de ambalare, culoarul spre ieșire
+const floor=(x0,z0,x1,z1,c)=>{const w=x1-x0,d=z1-z0,m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M(c,{map:tex(512,512,(g,W,H)=>{g.fillStyle='#8f9299';g.fillRect(0,0,W,H);
+  for(let i=0;i<3000;i++){const v=120+rnd()*60|0;g.fillStyle=`rgba(${v},${v},${v+5},.22)`;g.fillRect(rnd()*W,rnd()*H,1+rnd()*3,1+rnd()*3)}
+  g.strokeStyle='#73767d';g.lineWidth=2;g.strokeRect(0,0,W,H)},w/5,d/5)}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,0,(z0+z1)/2);m.receiveShadow=true;sc.add(m)};
+floor(XL,Z0,X1,Z2,0xffffff);floor(XL,Z2,PX,Z3,0xffe9c4);floor(LEN,Z2,XM,Z3,0xffffff);
+const yl=new THREE.MeshLambertMaterial({color:0xf2b705}),line=(x,z,w,d)=>slab(x,.004,z,w,.006,d,yl,sc,false);
+line(-.22,(AW+zc(8)+HD)/2,.1,zc(8)+HD-AW);line(LEN+.22,(AW+zc(8)+HD)/2,.1,zc(8)+HD-AW);line(XM-.22,(zc(1)-HD+zc(8))/2,.1,zc(8)-zc(1)+HD);
+// pereți, cu loc pentru uși; SOL = tot ce nu se poate trece
+const SOL=[],dead=[],HG=new THREE.BoxGeometry(1,1,1),WH=5.6,DH=3.1,wg=new THREE.Group();sc.add(wg);
+const solid=(x0,z0,x1,z1,h)=>{SOL.push([x0,z0,x1,z1]);const m=new THREE.Mesh(HG);m.position.set((x0+x1)/2,h/2,(z0+z1)/2);m.scale.set(x1-x0,h,z1-z0);m.updateMatrixWorld();dead.push(m)};
+const panel=(w,h)=>M(0xffffff,{map:tex(256,512,(g,W,H)=>{g.fillStyle='#c9ced8';g.fillRect(0,0,W,H);if(h===WH){g.fillStyle='#2b4a8c';g.fillRect(0,H*.8,W,H*.2)}for(let i=0;i<8;i++){g.fillStyle='#0000001c';g.fillRect(i*32,0,3,H);g.fillStyle='#ffffff30';g.fillRect(i*32+3,0,2,H)}},Math.max(.3,w/3),1)});
+function wallX(z,x0,x1){slab((x0+x1)/2,WH/2,z,x1-x0,WH,WT*2,panel(x1-x0,WH),wg);solid(x0,z-WT,x1,z+WT,WH)}
+function wallZ(x,z0,z1){slab(x,WH/2,(z0+z1)/2,WT*2,WH,z1-z0,panel(z1-z0,WH),wg);solid(x-WT,z0,x+WT,z1,WH)}
+function door(z,x0,x1,shut){const w=x1-x0,x=(x0+x1)/2;slab(x,(WH+DH)/2,z,w,WH-DH,WT*2,panel(w,WH-DH),wg);slab(x,DH-.05,z,w,.14,.24,yl,wg);for(const k of[x0+.06,x1-.06])slab(k,DH/2,z,.12,DH,.24,yl,wg);
+  if(shut){slab(x,DH/2,z,w,DH,.08,M(0xffffff,{map:tex(256,288,(g,W,H)=>{for(let i=0;i<12;i++){g.fillStyle=i%2?'#e2e5ea':'#cfd4dc';g.fillRect(0,i*24,W,24);g.fillStyle='#9aa1ad';g.fillRect(0,i*24,W,2)}})}),wg);solid(x0,z-WT,x1,z+WT,WH)}}
+wallX(Z0,XL,X1);wallZ(XL,Z0,Z3);wallZ(X1,Z0,Z2);wallZ(XW,Z0,Z1);
+door(Z1,XL,0);wallX(Z1,0,LEN);door(Z1,LEN,XM);wallX(Z1,XM,XW);door(Z1,XW,X1);
+door(Z2,XL,0);wallX(Z2,0,LEN);wallX(Z2,XM,X1);
+wallZ(PX,Z2,Z3);door(Z3,XL,0,true);wallX(Z3,0,PX);wallZ(LEN,Z2,Z3);wallZ(XM,Z2,Z3);door(Z3,LEN,XM,true);
+slab(RX+CW/2,1.6,(RZ+Z1)/2,CW,3.2,Z1-RZ,M(0x2a5488),wg);solid(RX,RZ,RX+CW,Z1,3.2); // încăperea mică
 // lămpi
 const roof=new THREE.Group();sc.add(roof);
 const lm=new THREE.MeshBasicMaterial({color:0xfff6e2,fog:false}),st=M(0x3a4256);
-for(let r=R0-1;r<=R1;r++)for(const x of[3,LEN-3,XM+3,XM+LEN-3])slab(x,5.9,rz(r)+PIT/2,2.4,.07,.22,lm,roof,false);
-for(let i=0;i<8;i++)slab(CX,6.5,Z0+(i+.5)*FD/8,FW,.22,.14,st,roof,false);
-// ---- rafturi (structura): totul în două InstancedMesh
+for(let r=1;r<=10;r++)for(const x of[3,LEN-3,XM+3,XM+LEN-3])slab(x,5.5,za(r),2.4,.07,.22,lm,roof,false);
+for(const x of[0,9,18,27])slab(x,5.5,(Z1+Z2)/2,2.4,.07,.22,lm,roof,false);slab((XL+PX)/2,5.5,(Z2+Z3)/2,2.4,.07,.22,lm,roof,false);
+for(let i=0;i<10;i++)slab(CX,5.9,(i+.5)*Z2/10,FW,.22,.14,st,roof,false);
+// ---- rafturi (structura): InstancedMesh
 const tops=new THREE.Group();tops.visible=false;sc.add(tops);
-const parts={up:[],be:[],sh:[]};
-const X0=r=>r>0?0:XM;
-function rackFrame(x0,z){for(let c=0;c<=5;c++)for(const s of[-1,0,1])parts.up.push([x0+c*CW,1.85,z+s*(HD-.04),.09,3.7,.08]);
-  for(const s of[-1,1])for(const y of[...LV,3.62])parts.be.push([x0+LEN/2,y-.06,z+s*(HD-.02),LEN,.11,.06]);
-  for(const y of LV)parts.sh.push([x0+LEN/2,y-.02,z,LEN,.03,HD*2-.1])}
-for(let r=R0;r<=R1;r++)rackFrame(0,rz(r));
-for(let r=R0;r<R1;r++)rackFrame(XM,rz(r));
+const parts={up:[],be:[],sh:[]},UP=3.85;
+for(const h of HALF){const n=h.as.length,w=n*CW,z1=h.zb+h.f*.05,z2=h.zb+h.f*(HD-.05),zm=(z1+z2)/2;
+  for(let c=0;c<=n;c++){const x=h.x0+c*CW;for(const z of[z1,z2])parts.up.push([x,UP/2,z,.09,UP,.08]);for(const y of[.35,1.5,2.6,3.6])parts.sh.push([x,y,zm,.05,.05,HD-.1])}
+  for(const z of[z1,z2])parts.be.push([h.x0+w/2,LV[1]-.07,z,w,.13,.06]);
+  for(let c=0;c<n;c++)for(const k of[.3,.7])parts.sh.push([h.x0+(c+k)*CW,LV[1]-.03,zm,.06,.05,HD-.1]);
+  const a=Math.min(h.zb,h.zb+h.f*HD);SOL.push([h.x0,a,h.x0+w,a+HD])}
 function inst(list,mat,geo){const m=new THREE.InstancedMesh(geo||new THREE.BoxGeometry(1,1,1),mat,Math.max(1,list.length)),o=new THREE.Object3D();
   list.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.scale.set(p[3],p[4],p[5]);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.count=list.length;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;return m}
 sc.add(inst(parts.up,M(0x2458b8)),inst(parts.be,M(0xf26a1b)),inst(parts.sh,M(0xb9bec8)));
-// plăcuțe cu numărul raftului
-function plate(txt,bg,fg,w,h,px=256){return new THREE.MeshBasicMaterial({toneMapped:false,map:tex(px,px*h/w|0,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let f=H*.82;do{g.font=`800 ${f}px "Barlow Condensed",sans-serif`;f-=2}while(g.measureText(txt).width>W*.9);g.fillText(txt,W/2,H*.54)})})}
-function signs(){for(let r=R0;r<=R1;r++){const m=plate(r,'#0b1330','#fff',1.3,1.3);const tp=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.1),m);tp.rotation.x=-Math.PI/2;tp.position.set(XL/2,3.4,rz(r));tops.add(tp);
-    for(const[x,ry]of[[-.06,-Math.PI/2],[LEN+.06,Math.PI/2]]){const s=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.3),m);s.position.set(x,2.55,rz(r));s.rotation.y=ry;sc.add(s)}}
-  const m=plate('Fără locații','#7d1626','#fff',2,.5);
-  for(let r=R0;r<R1;r++)for(const[x,ry]of[[XM-.06,-Math.PI/2],[XM+LEN+.06,Math.PI/2]]){const s=new THREE.Mesh(new THREE.PlaneGeometry(2,.5),m);s.position.set(x,2.55,rz(r));s.rotation.y=ry;sc.add(s)}}
-// ---- alveole + cutii
+// plăcuțe: numărul culoarului la capete, numele încăperilor
+function signs(){const S=(m,w,h,x,y,z,ry,g=wg)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);s.position.set(x,y,z);s.rotation.y=ry;g.add(s)},F=(m,w,h,x,z)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);s.rotation.x=-Math.PI/2;s.position.set(x,4.2,z);tops.add(s)};
+  const L=-Math.PI/2,R=Math.PI/2,H=Math.PI;
+  for(let r=1;r<=10;r++){const m=plate(r,'#0b1330','#fff',1.3,1.3);F(m,2.3,2.3,XL/2,za(r));
+    for(const[x,ry]of r===10?[[0,L],[LEN,R]]:[[0,L],[LEN,R],[XM,L]]){S(m,1.1,1.1,x,4.35,za(r),ry,roof);S(m,1.1,1.1,x+(ry===L?.02:-.02),4.35,za(r),-ry,roof)}}
+  const T=(t,w,c='#0b1330')=>plate(t,c,'#fff',w,.6,512),am=T('Zona ambalare',2.6),af=T('Afară',1.6,'#7d1626'),cu=T('Culoar',1.7),ra=T('Rafturi',1.7),mi=T('Încăpere mică',2.1);
+  S(am,2.6,.6,XL/2,3.6,Z2-.13,H);S(af,1.6,.6,XL/2,3.6,Z3-.13,H);S(af,1.6,.6,(LEN+XM)/2,3.6,Z3-.13,H);
+  for(const x of[XL/2,(LEN+XM)/2,(XW+X1)/2])S(cu,1.7,.6,x,3.6,Z1-.13,H);S(ra,1.7,.6,(LEN+XM)/2,3.6,Z1+.13,0);S(cu,1.7,.6,XL/2,3.6,Z2+.13,0);S(mi,2.1,.6,RX+CW/2,2.5,RZ-.02,H);
+  F(am,5.6,1.3,(XL+PX)/2,(Z2+Z3)/2);F(cu,4,1.4,CX,(Z1+Z2)/2);F(af,2.8,1.05,(LEN+XM)/2,Z3-1.2);F(af,2.8,1.05,XL/2,Z3-1.2);F(mi,2.5,.72,RX+CW/2,(RZ+Z1)/2)}
+// ---- alveole + paleți + cutii
 const boxTex=tex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(90,60,20,${rnd()*.06})`;g.fillRect(0,rnd()*h,w,1)}
   g.fillStyle='#e9dcc0';g.fillRect(w*.42,0,w*.16,h);g.strokeStyle='#6b4a2266';g.lineWidth=6;g.strokeRect(0,0,w,h);g.fillStyle='#fdfdfd';g.fillRect(w*.62,h*.6,w*.3,h*.26);g.fillStyle='#444';for(let i=0;i<9;i++)g.fillRect(w*(.65+i*.028),h*.64,i%3?3:5,h*.12)});
-const TINT=[0xd2a56d,0xc79558,0xdcb27c,0xbd8a52,0xe0bd8e,0xcf9f74];
+const TINT=[0xd2a56d,0xc79558,0xdcb27c,0xbd8a52,0xe0bd8e,0xcf9f74],PW=.8,PD=1.2,PH=.144;
 let dyn=null,cells=[],hits=[];
-const HG=new THREE.BoxGeometry(1,1,1),dead=[];
-for(let r=R0;r<R1;r++){const h=new THREE.Mesh(HG);h.position.set(XM+LEN/2,1.85,rz(r));h.scale.set(LEN,3.7,HD*2);h.updateMatrixWorld();dead.push(h)}
 const lvl=q=>q===0?0:q<15?1:2,COL=['#5c6488','#ffb020','#2fd07a'];
-function pack(c,items,y0,out){ // așază cutiile la mărimea lor reală, pe coloane
-  const W=CW-.2,Dp=HD-.16;let n=items.map(p=>{let d=[p.L,p.W,p.H].map(v=>v/100);if(Math.min(...d)<=.01)d=[.4,.3,.3];d=d.map(v=>Math.min(1.0,Math.max(.06,v)));
-    d.sort((a,b)=>a-b);const w=d[0],h=d[1],z=Math.min(d[2],Dp),ny=Math.max(1,Math.floor((OH-.32)/h)),nz=Math.max(1,Math.floor(Dp/z));return{p,w,h:Math.min(h,OH-.32),z,ny,nz,nx:Math.ceil(p.q/(ny*nz))}});
-  const tot=()=>n.reduce((s,i)=>s+i.nx*i.w+.05,0);let g=0;while(tot()>W&&g++<4000){const m=n.reduce((a,b)=>b.nx*b.w>a.nx*a.w?b:a);if(m.nx<=1)break;m.nx--}
-  const k=Math.min(1,W/tot());let x=.1;const dir=c.f?1:-1;
-  for(const i of n){let left=i.p.q;const t=TINT[(i.p.s.charCodeAt(i.p.s.length-1)+i.p.s.charCodeAt(0))%6];
-    for(let a=0;a<i.nx&&left;a++)for(let zz=0;zz<i.nz&&left;zz++)for(let yy=0;yy<i.ny&&left;yy++,left--)
-      out.push([c.x-CW/2+x+(a+.5)*i.w*k,y0+(yy+.5)*i.h+.005,rz(c.r)+dir*(HD-.07-(zz+.5)*i.z),i.w*k*.97,i.h*.985,i.z*.97,t]);
-    x+=(i.nx*i.w+.05)*k}}
+function fitBox(p,H){ // cum încap cele mai multe cutii pe un palet, la mărimea lor reală
+  let d=[p.L,p.W,p.H].map(v=>v/100);if(Math.min(...d)<=.01)d=[.4,.3,.3];d=d.map(v=>Math.min(1.2,Math.max(.06,v)));let b=null;
+  for(const[i,j,k]of[[0,1,2],[1,0,2],[0,2,1],[2,0,1],[1,2,0],[2,1,0]]){const w=Math.min(d[i],PW),z=Math.min(d[j],PD),h=Math.min(d[k],H),nx=Math.floor(PW/w+1e-6),nz=Math.floor(PD/z+1e-6),ny=Math.floor(H/h+1e-6),n=nx*nz*ny;if(!b||n>b.n)b={w,z,h,nx,nz,ny,n}}
+  return b}
+function pack(c,pal,out){ // 3 paleți pe alveolă; mai multe produse = fiecare pe paletul lui sau unul peste altul
+  const H=LH[+(c.l==='B')]-PH-.22,P=[[],[],[]],it=c.it.slice(0,12);
+  if(it.length<=3){const need=it.map(p=>Math.ceil(p.q/fitBox(p,H).n)),got=it.map(()=>1);let left=3-it.length;while(left--){let k=-1;need.forEach((n,i)=>{if(n>got[i]&&(k<0||n/got[i]>need[k]/got[k]))k=i});if(k<0)break;got[k]++}
+    let s=0;it.forEach((p,i)=>{let q=p.q;for(let j=0;j<got[i];j++){const n=Math.min(q,fitBox(p,H).n);P[s++].push([p,n]);q-=n}})}
+  else it.forEach((p,i)=>P[i%3].push([p,p.q]));
+  P.forEach((L,s)=>{if(!L.length)return;const x=c.x+(s-1)*(CW-.12)/3,y0=LV[+(c.l==='B')],z=c.z;
+    for(const k of[-1,0,1])pal.push([x+k*.34,y0+.05,z,.1,.1,PD]);for(const k of[-1,-.5,0,.5,1])pal.push([x,y0+.122,z+k*.54,PW,.044,.13]);
+    let y=y0+PH;for(const[p,q]of L){const b=fitBox(p,H/L.length),t=TINT[(p.s.charCodeAt(p.s.length-1)+p.s.charCodeAt(0))%6];let n=Math.min(q,b.n),ly=0;
+      for(;n>0;ly++)for(let zz=0;zz<b.nz&&n;zz++)for(let xx=0;xx<b.nx&&n;xx++,n--)out.push([x+(xx-(b.nx-1)/2)*b.w,y+(ly+.5)*b.h,z+c.f*((b.nz-1)/2-zz)*b.z,b.w*.97,b.h*.985,b.z*.97,t]);
+      y+=ly*b.h}})}
+const palM=M(0xb98a55);
 function build(){
-  if(dyn){sc.remove(dyn);dyn.traverse(o=>{if(o.isMesh){if(o.geometry!==HG)o.geometry.dispose();if(o.material.map&&o.material.map!==boxTex)o.material.map.dispose();o.material.dispose()}})}
-  dyn=new THREE.Group();cells=[];hits=[];const nA=way===3?10:20,by={};
-  for(let r=R0;r<=R1;r++)for(let a=1;a<=nA;a++){const p=place(a),c={r,a,f:p.f,c:p.c,l:p.l,it:[],q:0,tall:way===3};c.x=((mir?4-p.c:p.c)+.5)*CW;by[r+'.'+a]=c;cells.push(c)}
-  for(const p of D)if(p.r>=R0&&p.r<=R1&&p.a>=1&&p.a<=20){const c=by[p.r+'.'+(way===3?(p.a-1)%10+1:p.a)];p.cell=c;c.it.push(p);c.q+=p.q}
-  const bx=[];
-  for(const c of cells){c.it.sort((a,b)=>b.q-a.q);
-    if(c.tall){const h=[[],[]];c.it.forEach((p,i)=>h[i%2].push(p));h.forEach((g,i)=>g.length&&pack(c,g,LV[i],bx))}else if(c.it.length)pack(c,c.it,LV[c.l],bx);
-    c.y=c.tall?1.85:LV[c.l]+.8;c.h=c.tall?3.5:1.68;c.z=rz(c.r)+(c.f?1:-1)*HD/2;
+  if(dyn){sc.remove(dyn);dyn.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material.map&&o.material.map!==boxTex)o.material.map.dispose();if(o.material!==palM)o.material.dispose()}})}
+  dyn=new THREE.Group();cells=[];hits=[];const by={};
+  for(const h of HALF)h.as.forEach((a,i)=>{for(const l of'AB'){const b=+(l==='B'),k=h.r+'-'+a+l,c={k,r:h.r,a,l,f:h.f,it:[],q:0,x:h.x0+(i+.5)*CW,z:h.zb+h.f*HD/2,fz:h.zb+h.f*HD,h:LH[b],y:LV[b]+LH[b]/2};by[k]=c;cells.push(c)}});
+  for(const p of D){const c=by[p.loc];if(c){p.cell=c;c.it.push(p);c.q+=p.q}}
+  const bx=[],pal=[],TW=256,TH=48,TC=8,TR=Math.ceil(cells.length/TC),pos=[],uv=[],ix=[];
+  // toate etichetele într-o singură imagine: A albă, B albastră, ca în schiță
+  const t=tex(TW*TC,TH*TR,(g,W,H)=>cells.forEach((c,i)=>{const x=i%TC*TW,y=(i/TC|0)*TH;g.fillStyle=c.l==='B'?'#bdd7ee':'#fff';g.fillRect(x,y,TW,TH);g.fillStyle=COL[lvl(c.q)];g.fillRect(x,y,12,TH);g.textBaseline='middle';g.fillStyle='#0b1330';g.font='800 40px "Barlow Condensed",sans-serif';g.textAlign='left';g.fillText(c.k,x+22,y+26);
+    g.textAlign='right';g.fillStyle=c.q?'#0b1330':'#5f6784';g.font='700 32px "Barlow Condensed",sans-serif';g.fillText(c.q?nf(c.q)+' buc.':'gol',x+TW-10,y+26)}));
+  cells.forEach((c,i)=>{c.it.sort((a,b)=>b.q-a.q);if(c.it.length)pack(c,pal,bx);
     const h=new THREE.Mesh(HG);h.position.set(c.x,c.y,c.z);h.scale.set(CW,c.h+.08,HD);h.updateMatrixWorld();h.userData=c;hits.push(h);
-    const pm=new THREE.MeshBasicMaterial({toneMapped:false,map:tex(320,64,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=COL[lvl(c.q)];g.fillRect(0,0,14,H);g.textBaseline='middle';g.fillStyle='#0b1330';g.font='800 52px "Barlow Condensed",sans-serif';g.textAlign='left';g.fillText(c.r+'.'+c.a,28,35);
-      g.textAlign='right';g.fillStyle=c.q?'#0b1330':'#7a819c';g.font='700 42px "Barlow Condensed",sans-serif';g.fillText(c.q?nf(c.q)+' buc.':'gol',W-14,35)})});
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.23),pm);m.position.set(c.x,(c.tall?LV[1]-.06:LV[c.l]+OH+.02),rz(c.r)+(c.f?1:-1)*(HD+.03));if(!c.f)m.rotation.y=Math.PI;dyn.add(m)}
-  const mm=inst(bx,M(0xffffff,{map:boxTex})),co=new THREE.Color();bx.forEach((b,i)=>mm.setColorAt(i,co.set(b[6])));dyn.add(mm);window.__boxes=bx.length;
+    const w=.62*c.f,y=c.l==='B'?LV[1]+.1:LV[1]-.24,z=c.fz+c.f*.035,n=pos.length/3,u=i%TC/TC,v=1-(i/TC|0)/TR;
+    pos.push(c.x-w,y-.115,z,c.x+w,y-.115,z,c.x+w,y+.115,z,c.x-w,y+.115,z);uv.push(u,v-1/TR,u+1/TC,v-1/TR,u+1/TC,v,u,v);ix.push(n,n+1,n+2,n,n+2,n+3)});
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));lg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));lg.setIndex(ix);
+  const lb=new THREE.Mesh(lg,new THREE.MeshBasicMaterial({toneMapped:false,map:t}));lb.frustumCulled=false;dyn.add(lb);
+  const mm=inst(bx,M(0xffffff,{map:boxTex})),co=new THREE.Color();bx.forEach((b,i)=>mm.setColorAt(i,co.set(b[6])));dyn.add(mm,inst(pal,palM));window.__boxes=bx.length;
   sc.add(dyn);rn.shadowMap.needsUpdate=true}
 // evidențieri
 const eg=new THREE.EdgesGeometry(HG),hv=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0x00d8f2})),
   sl=new THREE.Mesh(HG,new THREE.MeshBasicMaterial({color:0xffc93c,transparent:true,opacity:.22,depthWrite:false})),sle=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0xffc93c}));
 hv.visible=sl.visible=false;sl.add(sle);sc.add(hv,sl);
 const beam=new THREE.Mesh(new THREE.ConeGeometry(.28,.6,4),new THREE.MeshBasicMaterial({color:0xffc93c,fog:false}));beam.rotation.x=Math.PI;beam.visible=false;sc.add(beam);
-const fit=(o,c)=>{o.position.set(c.x,c.y,c.z+(c.f?1:-1)*.02);o.scale.set(CW-.06,c.h,HD);o.visible=true};
+const fit=(o,c)=>{o.position.set(c.x,c.y,c.z+c.f*.02);o.scale.set(CW-.06,c.h,HD);o.visible=true};
 // ---- jucătorul
-let pos={x:XL/2,z:rz(4)+PIT/2},yaw=-Math.PI/2,pit=-.06,walk=null,vel={x:0,z:0},bob=0,top3=false,started=false,sel=null,hov=null,lookTo=null,dirty=true;
-const orb={x:CX-3,z:CZ,a:0,e:1.12,d:47};
-const RB=.38,free=(x,z)=>{if(x<XL+RB||x>X1-RB||z<Z0+RB||z>Z1-RB)return false;
-  for(let r=R0;r<=R1;r++){const dz=Math.abs(z-rz(r));if(dz<HD+RB&&((x>-RB&&x<LEN+RB)||(r<R1&&x>XM-RB&&x<XM+LEN+RB)))return false}return true};
-const lane=z=>{const i=Math.round((z+PIT/2)/PIT);return i*PIT-PIT/2};
-const inC=x=>x<-RB||(x>LEN+RB&&x<XM-RB)||x>XM+LEN+RB;
-function route(tx,tz){const z=pos.z,x=pos.x;if(clear(x,z,tx,tz))return[[tx,tz]];
-  const cs=[XL/2,LEN+2.1,XM+LEN+1.2],la=inC(x)?z:lane(z),lb=inC(tx)?tz:lane(tz);let best=null,bl=1e9;
-  for(const c of cs){const p=[[x,la],[c,la],[c,lb],[tx,lb],[tx,tz]];let l=0,ok=1,a=[x,z];for(const b of p){l+=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!clear(a[0],a[1],b[0],b[1]))ok=0;a=b}if(ok&&l<bl){bl=l;best=p}}
-  return best}
+let pos={x:(LEN+XM)/2,z:Z1-2.9},yaw=0,pit=-.04,walk=null,vel={x:0,z:0},bob=0,top3=false,started=false,sel=null,hov=null,lookTo=null,dirty=true;
+const orb={x:CX,z:CZ+2,a:0,e:1.28,d:57};
+const RB=.38,free=(x,z)=>{if(x<XL+RB||x>X1-RB||z<Z0+RB||z>Z3-RB||(z>Z2&&x>XM))return false;
+  for(const s of SOL)if(x>s[0]-RB&&x<s[2]+RB&&z>s[1]-RB&&z<s[3]+RB)return false;return true};
+// drumul: căutare pe o rețea de 40 cm, apoi îndreptat
+const GS=.4,GW=Math.ceil(FW/GS),GH=Math.ceil(FD/GS),GX=i=>XL+(i%GW+.5)*GS,GZ=i=>Z0+((i/GW|0)+.5)*GS;let GR=null;
+function near(x,z){let b=-1,d=1e9;const ci=Math.floor((x-XL)/GS),cj=Math.floor((z-Z0)/GS);for(let j=cj-2;j<=cj+2;j++)for(let i=ci-2;i<=ci+2;i++){if(i<0||j<0||i>=GW||j>=GH||!GR[j*GW+i])continue;const k=j*GW+i,e=Math.hypot(GX(k)-x,GZ(k)-z);if(e<d&&clear(x,z,GX(k),GZ(k))){d=e;b=k}}return b}
+function route(tx,tz){const x=pos.x,z=pos.z;if(clear(x,z,tx,tz))return[[tx,tz]];
+  if(!GR){GR=new Uint8Array(GW*GH);for(let i=0;i<GR.length;i++)GR[i]=free(GX(i),GZ(i))?1:0}
+  const a=near(x,z),b=near(tx,tz);if(a<0||b<0)return null;const pr=new Int32Array(GR.length).fill(-1),Q=[a];pr[a]=a;
+  for(let q=0;q<Q.length&&pr[b]<0;q++){const k=Q[q],i=k%GW;for(const n of[i?k-1:-1,i<GW-1?k+1:-1,k-GW,k+GW])if(n>=0&&n<GR.length&&GR[n]&&pr[n]<0){pr[n]=k;Q.push(n)}}
+  if(pr[b]<0)return null;const L=[[tx,tz]];for(let k=b;k!==a;k=pr[k])L.push([GX(k),GZ(k)]);L.push([GX(a),GZ(a)]);L.reverse();
+  const o=[];let cx=x,cz=z,i=-1;while(i<L.length-1){let j=L.length-1;while(j>i+1&&!clear(cx,cz,L[j][0],L[j][1]))j--;o.push(L[j]);[cx,cz]=L[j];i=j}return o}
 function clear(ax,az,bx,bz){const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.15)||1;for(let i=1;i<=n;i++)if(!free(ax+(bx-ax)*i/n,az+(bz-az)*i/n))return false;return true}
-function goCell(c){const tz=rz(c.r)+(c.f?1:-1)*(PIT-HD-RB-.02),p=route(c.x,tz);setTop(false);
-  const ly=c.f?0:Math.PI,lp=c.tall?.03:c.l?.3:-.3;
+function goCell(c){const tz=c.fz+c.f*(AW-RB-.06),p=route(c.x,tz);setTop(false);
+  const ly=c.f>0?0:Math.PI,lp=c.l==='B'?.38:-.2;
   if(p){walk={p,end:{yaw:ly,pit:lp}}}else{pos.x=c.x;pos.z=tz;yaw=ly;pit=lp}select(c)}
 // ---- panou
 function select(c,hit){sel=c;if(!c){sl.visible=beam.visible=false;$('pn').hidden=true;dirty=true;return}
   fit(sl,c);beam.visible=true;const rq=cells.filter(k=>k.r===c.r).reduce((s,k)=>s+k.q,0);
-  $('pt').textContent=c.r+'.'+c.a;$('ps').innerHTML=`<b>${buc(c.q)}</b><br>Raftul ${c.r} are ${buc(rq)}`;
-  $('pl').innerHTML=c.it.length?c.it.map(p=>row(p,p===hit,p.a!==c.a?` <em>în aplicație ${p.r}.${p.a}</em>`:'')).join(''):'<div class="p" style="display:block">Niciun produs cu stoc aici.</div>';$('pa').hidden=!INF.can;$('pn').hidden=false;dirty=true}
-const row=(p,h,x='')=>`<div class="p${h?' hit':''}"><strong>${nf(p.q)}<small>buc.</small></strong><div>${esc(p.s)}${x}</div><span>${esc(p.d)}${p.e?`<br><em>EAN ${esc(p.e)}</em>`:''}${p.m?`<br><em>stoc modificat de ${esc(p.m)}</em>`:''}${INF.can?`<br><button data-mod="${esc(p.s)}">Modifică stocul</button>`:''}</span></div>`;
-function noPlace(){select(null);const A=D.filter(p=>!p.cell).sort((a,b)=>b.r-a.r||b.q-a.q);$('pt').textContent=A.length;$('ps').innerHTML='<b>produse fără loc pe hartă</b><br>'+buc(A.reduce((s,p)=>s+p.q,0));
-  $('pl').innerHTML=A.map(p=>row(p,false,` <em>${p.r?'raftul '+p.r+'.'+p.a:'fără locație'}</em>`)).join('');$('pl').scrollTop=0;$('pa').hidden=true;$('pn').hidden=false}
-$('px').onclick=()=>select(null);$('bN').onclick=noPlace;
+  $('pt').textContent=c.k;$('ps').innerHTML=`<b>${buc(c.q)}</b><br>Culoarul ${c.r}, alveola ${c.a}, ${c.l==='B'?'sus':'jos'}<br>Tot culoarul: ${buc(rq)}`;
+  $('pl').innerHTML=c.it.length?c.it.map(p=>row(p,p===hit)).join(''):'<div class="p" style="display:block">Niciun produs cu stoc aici.</div>';$('pa').hidden=!INF.can;$('pn').hidden=false;dirty=true}
+const row=(p,h)=>`<div class="p${h?' hit':''}"><strong>${nf(p.q)}<small>buc.</small></strong><div>${esc(p.s)}</div><span>${esc(p.d)}${p.e?`<br><em>EAN ${esc(p.e)}</em>`:''}${p.o?`<br><em>Locația veche, din Picking: ${esc(p.o)}</em>`:''}${p.m?`<br><em>stoc modificat de ${esc(p.m)}</em>`:''}${INF.can?`<br><button data-mod="${esc(p.s)}">${p.cell?'Modifică stocul sau locul':'Pune pe raft'}</button>`:''}</span></div>`;
+function noPlace(hit){select(null);const A=D.filter(p=>!p.cell).sort((a,b)=>(b===hit)-(a===hit)||b.q-a.q);$('pt').textContent=nf(A.length);$('ps').innerHTML='<b>produse fără loc pe hartă</b><br>'+buc(A.reduce((s,p)=>s+p.q,0));
+  $('pl').innerHTML=A.slice(0,200).map(p=>row(p,p===hit)).join('')+(A.length>200?`<div class="p" style="display:block">Încă ${nf(A.length-200)}. Caută produsul sus, după SKU, EAN sau denumire.</div>`:'');$('pl').scrollTop=0;$('pa').hidden=true;$('pn').hidden=false}
+$('px').onclick=()=>select(null);$('bN').onclick=()=>noPlace();
 // ---- căutare
 const nor=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let rs=[],ri=0;
 function find(){const w=nor($('q').value).split(/\s+/).filter(Boolean);if(!w.length){$('res').hidden=true;rs=[];return}
   rs=D.filter(p=>w.every(k=>p.h.includes(k))).sort((a,b)=>(b.s.toLowerCase().startsWith(w[0])-a.s.toLowerCase().startsWith(w[0]))||(!!b.cell-!!a.cell)||b.q-a.q).slice(0,30);ri=0;
-  $('res').innerHTML=rs.length?rs.map((p,i)=>`<button data-i="${i}" class="${i?'':'on'}"><span>${esc(p.s)} · ${nf(p.q)} buc.</span><i>${p.cell?p.cell.r+'.'+p.cell.a:'fără loc'}</i><small>${esc(p.d)}</small></button>`).join(''):'<p>Nu am găsit niciun produs.</p>';$('res').hidden=false}
-function pickR(i){const p=rs[i];if(!p)return;$('res').hidden=true;$('q').blur();start(false);if(p.cell){goCell(p.cell);select(p.cell,p)}else{noPlace();[...$('pl').children].find(e=>e.children[1].textContent.startsWith(p.s+' '))?.scrollIntoView({block:'center'})}}
+  $('res').innerHTML=rs.length?rs.map((p,i)=>`<button data-i="${i}" class="${i?'':'on'}"><span>${esc(p.s)} · ${nf(p.q)} buc.</span><i>${p.cell?p.cell.k:'fără loc'}</i><small>${esc(p.d)}</small></button>`).join(''):'<p>Nu am găsit niciun produs.</p>';$('res').hidden=false}
+function pickR(i){const p=rs[i];if(!p)return;$('res').hidden=true;$('q').blur();start(false);if(p.cell){goCell(p.cell);select(p.cell,p)}else noPlace(p)}
 $('q').oninput=find;$('q').onfocus=()=>{unlock();if($('q').value)find()};
 $('q').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')pickR(ri);else if(e.key==='Escape'){$('q').value='';find();$('q').blur()}else if(/^Arrow(Up|Down)$/.test(e.key)&&rs.length){e.preventDefault();ri=(ri+(e.key==='ArrowDown'?1:rs.length-1))%rs.length;[...$('res').children].forEach((b,i)=>b.classList.toggle('on',i===ri));$('res').children[ri].scrollIntoView({block:'nearest'})}};
 $('res').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pickR(+b.dataset.i)};
@@ -212,14 +231,12 @@ function lock(){try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}
 document.addEventListener('pointerlockchange',()=>{$('cr').hidden=!locked();state()});
 function start(l){$('go').hidden=true;started=true;if(l)lock();state()}
 $('ent').onclick=()=>start(true);$('en2').onclick=()=>start(false);
-function setTop(v){top3=v;$('bT').classList.toggle('on',v);$('bT').textContent=v?'Înapoi la plimbare':'Vedere de sus';roof.visible=!v;tops.visible=v;sc.fog=v?null:fog;if(v)unlock();walk=null;$('tip').hidden=true;state();dirty=true}
+function setTop(v){top3=v;$('bT').classList.toggle('on',v);$('bT').textContent=v?'Înapoi la plimbare':'Vedere de sus';roof.visible=!v;wg.scale.y=v?.35:1;tops.visible=v;rn.shadowMap.needsUpdate=true;sc.fog=v?null:fog;if(v)unlock();walk=null;$('tip').hidden=true;state();dirty=true}
 $('bT').onclick=()=>{start(false);setTop(!top3)};
-$('bC').onclick=()=>{start(false);unlock();$('cf').hidden=!$('cf').hidden;$('bC').classList.toggle('on',!$('cf').hidden)};
-for(const i of document.querySelectorAll('#cf input')){i.checked=+i.value===(i.name==='w'?way:mir);i.onchange=()=>{if(i.name==='w')way=+i.value;else mir=+i.value;store.set('dep_'+i.name,i.value);select(null);hov=null;hv.visible=false;build();dirty=true}}
 function state(){$('st').innerHTML=top3?'Tragi = muți harta · clic dreapta + tragi = o rotești · rotița = zoom · dublu clic pe o alveolă = <b>te duci acolo</b>':locked()?'<b>W A S D</b> mers · clic = alveola · <b>Esc</b> eliberează mouse-ul':'Tragi = te uiți în jur · rotița = mergi · clic pe podea = te duci acolo · <b>F</b> = prinde mouse-ul'}
 // ---- mouse
 const rc=new THREE.Raycaster();let ms={x:0,y:0,on:false},dn=null,mv=0;
-function ray(){if(locked())rc.setFromCamera({x:0,y:0},cam);else rc.setFromCamera({x:ms.x/innerWidth*2-1,y:1-ms.y/innerHeight*2},cam);const h=rc.intersectObjects(hits.concat(dead))[0];return h&&(top3||h.distance<14)?h.object.userData.r?h.object.userData:'x':h?'x':null}
+function ray(){if(locked())rc.setFromCamera({x:0,y:0},cam);else rc.setFromCamera({x:ms.x/innerWidth*2-1,y:1-ms.y/innerHeight*2},cam);const h=rc.intersectObjects(top3?hits:hits.concat(dead))[0];return h&&(top3||h.distance<14)?h.object.userData.r?h.object.userData:'x':h?'x':null}
 const ground=()=>{const o=rc.ray.origin,d=rc.ray.direction;if(d.y>=-.01)return null;const t=-o.y/d.y;return{x:o.x+d.x*t,z:o.z+d.z*t}};
 function turn(dx,dy,k){yaw-=dx*k;pit=Math.max(-1.35,Math.min(1.2,pit-dy*k));if(walk)walk.end=null}
 cv.addEventListener('pointerleave',()=>{ms.on=false});cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -227,26 +244,27 @@ cv.addEventListener('pointerdown',e=>{if(document.activeElement!==document.body)
 cv.addEventListener('pointermove',e=>{ms={x:e.clientX,y:e.clientY,on:true};const dx=e.movementX,dy=e.movementY;
   if(locked()){turn(dx,dy,.0022);return}if(!dn)return;mv+=Math.abs(dx)+Math.abs(dy);
   if(!top3)turn(-dx,-dy,.0042);else if(dn.b===2||e.shiftKey){orb.a-=dx*.006;orb.e=Math.max(.25,Math.min(1.5,orb.e+dy*.005))}
-  else{const k=orb.d*.0016,c=Math.cos(orb.a),s=Math.sin(orb.a);orb.x-=(dx*c+dy*s)*k;orb.z-=(dy*c-dx*s)*k;orb.x=Math.max(XL,Math.min(X1,orb.x));orb.z=Math.max(Z0,Math.min(Z1,orb.z))}});
+  else{const k=orb.d*.0016,c=Math.cos(orb.a),s=Math.sin(orb.a);orb.x-=(dx*c+dy*s)*k;orb.z-=(dy*c-dx*s)*k;orb.x=Math.max(XL,Math.min(X1,orb.x));orb.z=Math.max(Z0,Math.min(Z3,orb.z))}});
 cv.addEventListener('pointerup',e=>{cv.classList.remove('dr');const d=dn;dn=null;if(!d||mv>6||d.b!==0)return;const h=ray();if(h&&h!=='x'){select(h);return}
   if(!h&&!top3&&!locked()){const g=ground();if(g){const p=free(g.x,g.z)&&route(g.x,g.z);if(p)walk={p}}}});
 cv.addEventListener('dblclick',()=>{if(!top3)return;const h=ray();if(h&&h!=='x')goCell(h)});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(top3)orb.d=Math.max(9,Math.min(70,orb.d*Math.exp(e.deltaY*.001)));else{walk=null;const v=-Math.sign(e.deltaY)*3.4;vel.x+=-Math.sin(yaw)*v;vel.z+=-Math.cos(yaw)*v}},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(top3)orb.d=Math.max(9,Math.min(95,orb.d*Math.exp(e.deltaY*.001)));else{walk=null;const v=-Math.sign(e.deltaY)*3.4;vel.x+=-Math.sin(yaw)*v;vel.z+=-Math.cos(yaw)*v}},{passive:false});
 const K={};addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='radio')return;K[e.code]=1;if(/^Arrow|Space/.test(e.code)&&e.target===document.body)e.preventDefault();
   if(e.code==='KeyF'&&started&&!top3)locked()?unlock():lock();if(e.code==='KeyM'&&started)setTop(!top3);if(e.code==='Escape'&&!$('pn').hidden)select(null)});
 addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0});
-// ---- harta mică (ca în schița ta)
+// ---- harta mică
 const mc=$('mc'),MS=()=>mc.clientWidth/FW,mw=n=>mc.getBoundingClientRect();
 function mini(){const w=mc.clientWidth,h=mc.clientHeight,dp=Math.min(devicePixelRatio,2);if(!w)return;if(mc.width!==w*dp){mc.width=w*dp;mc.height=h*dp}const g=mc.getContext('2d'),sx=w/FW,sz=h/FD;g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#0a0f28';g.fillRect(0,0,w,h);
   const X=x=>(x-XL)*sx,Z=z=>(z-Z0)*sz;
-  for(let r=R0;r<R1;r++){g.strokeStyle='#e0405a';g.lineWidth=1.5;g.strokeRect(X(XM),Z(rz(r)-HD),LEN*sx,HD*2*sz)}
-  const cq={};for(const c of cells){const k=c.r+'_'+c.f+'_'+c.x;(cq[k]=cq[k]||{c,q:0}).q+=c.q}
-  for(const k in cq){const{c,q}=cq[k];g.fillStyle=COL[lvl(q)];g.globalAlpha=.85;g.fillRect(X(c.x-CW/2)+.5,Z(rz(c.r)+(c.f?0:-HD))+.5,CW*sx-1,HD*sz-1)}g.globalAlpha=1;
-  if(sel){g.fillStyle='#ffc93c';g.strokeStyle='#000';g.fillRect(X(sel.x-CW/2),Z(rz(sel.r)+(sel.f?0:-HD))-1,CW*sx,HD*sz+2);g.strokeRect(X(sel.x-CW/2),Z(rz(sel.r)+(sel.f?0:-HD))-1,CW*sx,HD*sz+2)}
-  g.textAlign='center';g.textBaseline='middle';g.font='700 13px Barlow,sans-serif';for(let r=R0;r<=R1;r++){g.fillStyle='#fff';g.fillText(r,X(XL/2+.9),Z(rz(r)))}
+  g.fillStyle='#151d45';g.fillRect(0,0,w,Z(Z2));g.fillStyle='#2b2738';g.fillRect(0,Z(Z2),X(PX),h);g.fillStyle='#151d45';g.fillRect(X(LEN),Z(Z2),X(XM)-X(LEN),h);
+  g.fillStyle='#2a5488';g.fillRect(X(RX),Z(RZ),CW*sx,(Z1-RZ)*sz);g.fillStyle='#8d96c7';for(const[a,b,c,d]of SOL)if(c-a<.2||d-b<.2)g.fillRect(X(a)-.4,Z(b)-.4,Math.max(1.4,(c-a)*sx),Math.max(1.4,(d-b)*sz));
+  const cq={};for(const c of cells){const k=c.r+'_'+c.a;(cq[k]=cq[k]||{c,q:0}).q+=c.q}
+  for(const k in cq){const{c,q}=cq[k];g.fillStyle=COL[lvl(q)];g.fillRect(X(c.x-CW/2)+.5,Z(c.z-HD/2)+.4,CW*sx-1,HD*sz-.8)}
+  if(sel){g.fillStyle='#ffc93c';g.strokeStyle='#000';g.fillRect(X(sel.x-CW/2),Z(sel.z-HD/2)-1,CW*sx,HD*sz+2);g.strokeRect(X(sel.x-CW/2),Z(sel.z-HD/2)-1,CW*sx,HD*sz+2)}
+  g.textAlign='center';g.textBaseline='middle';g.font='700 12px Barlow,sans-serif';g.fillStyle='#fff';for(let r=1;r<=10;r++)g.fillText(r,X(XL/2),Z(za(r)));g.font='600 10px Barlow,sans-serif';g.fillStyle='#cfd5f5';g.fillText('ambalare',X((XL+PX)/2),Z((Z2+Z3)/2));
   g.save();g.translate(X(pos.x),Z(pos.z));g.rotate(-yaw);g.fillStyle='#00d8f255';g.beginPath();g.moveTo(0,0);g.arc(0,0,30,-Math.PI/2-.55,-Math.PI/2+.55);g.fill();g.fillStyle='#00d8f2';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-8);g.lineTo(6,6);g.lineTo(0,3);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore()}
 mc.onclick=e=>{const b=mw(),x=(e.clientX-b.left)/b.width*FW+XL,z=(e.clientY-b.top)/b.height*FD+Z0;start(false);
-  const c=cells.filter(c=>Math.abs(c.x-x)<CW/2&&Math.abs(z-rz(c.r))<=HD+.2&&(z>rz(c.r))===!!c.f).sort((a,b)=>b.q-a.q)[0];if(c){goCell(c);return}
+  const c=cells.filter(c=>Math.abs(c.x-x)<CW/2&&Math.abs(z-c.z)<=HD/2+.05).sort((a,b)=>b.q-a.q)[0];if(c){goCell(c);return}
   if(free(x,z)){setTop(false);const p=route(x,z);if(p)walk={p}}};
 // ---- bucla
 const angD=(a,b)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
@@ -262,47 +280,50 @@ function step(dt){
   if(top3){cam.position.set(orb.x+Math.sin(orb.a)*Math.cos(orb.e)*orb.d,Math.sin(orb.e)*orb.d,orb.z+Math.cos(orb.a)*Math.cos(orb.e)*orb.d);cam.lookAt(orb.x,0,orb.z)}
   else{cam.position.set(pos.x,EYE+Math.sin(bob)*.022,pos.z);cam.rotation.set(pit,yaw,0)}
   cam.updateMatrixWorld();
-  if(started&&!dn){const h=locked()||ms.on?ray():null,c=h&&h!=='x'?h:null;if(c!==hov){hov=c;if(c){fit(hv,c);$('tip').innerHTML=`<b>${c.r}.${c.a}</b> · ${c.q?buc(c.q)+' · '+(c.it.length===1?'1 produs':c.it.length+' produse'):'gol'}`}else hv.visible=false}
+  if(started&&!dn){const h=locked()||ms.on?ray():null,c=h&&h!=='x'?h:null;if(c!==hov){hov=c;if(c){fit(hv,c);$('tip').innerHTML=`<b>${c.k}</b> · ${c.q?buc(c.q)+' · '+(c.it.length===1?'1 produs':c.it.length+' produse'):'gol'}`}else hv.visible=false}
     $('tip').hidden=!c;if(c&&!locked()){$('tip').style.left=Math.min(innerWidth-150,Math.max(150,ms.x))+'px';$('tip').style.top=Math.min(innerHeight-60,ms.y+22)+'px'}else{$('tip').style.left='50%';$('tip').style.top='calc(50% + 24px)'}}
-  const t=performance.now()/1000;if(sel){sl.material.opacity=calm?.22:.2+.1*Math.sin(t*4);beam.position.set(sel.x,top3?4.8:4.15+(calm?0:Math.sin(t*3)*.12),rz(sel.r)+(sel.f?1:-1)*HD);beam.rotation.y=calm?0:t*2}}
+  const t=performance.now()/1000;if(sel){sl.material.opacity=calm?.22:.2+.1*Math.sin(t*4);beam.position.set(sel.x,(sel.l==='B'?4.45:2.55)+(calm?0:Math.sin(t*3)*.1),sel.fz+sel.f*.25);beam.rotation.y=calm?0:t*2}}
 function size(){rn.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 let last=0;const loop=now=>{if(window.__stop)return;if(window.frameElement&&!window.frameElement.offsetParent&&getComputedStyle(window.frameElement).position!=='fixed'||host.hidden()){for(const k in K)K[k]=0;setTimeout(()=>requestAnimationFrame(loop),300);return}const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);rn.render(sc,cam);mini();requestAnimationFrame(loop)};
-window.__dep={step,draw:()=>{rn.render(sc,cam);mini()},loop,get pos(){return pos},get yaw(){return yaw},cells:()=>cells,get D(){return D},goCell,setTop,start,free,route,select,walking:()=>!!walk,set(x,z,y,p){pos={x,z};yaw=y;pit=p;walk=null}};
+window.__dep={step,draw:()=>{rn.render(sc,cam);mini()},loop,get pos(){return pos},LOCS,get yaw(){return yaw},cells:()=>cells,get D(){return D},goCell,setTop,start,free,route,select,walking:()=>!!walk,set(x,z,y,p){pos={x,z};yaw=y;pit=p;walk=null}};
 const ft=document.fonts?Promise.race([Promise.all(['800 40px "Barlow Condensed"','700 40px "Barlow Condensed"','700 13px Barlow'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>0):Promise.resolve();
 let up=false,msT=0;
 function msg(x,er){$('ms').textContent=x;$('ms').classList.toggle('er',!!er);$('ms').hidden=!x;clearTimeout(msT);if(x)msT=setTimeout(()=>{$('ms').hidden=true},er?15000:7000)}
-function head(){const on=D.filter(p=>p.cell);$('gs').textContent=D.length?`Rafturile 2–10, cu ${on.length} produse și ${buc(on.reduce((s,p)=>s+p.q,0))} pe hartă. ${INF.at?'Stoc din '+INF.at+(INF.man?`, cu ${INF.man} ${INF.man===1?'produs modificat':'produse modificate'} manual`:'')+'.':'Stoc adăugat manual.'}`:INF.can?'Stocul nu e încărcat încă, deci rafturile sunt goale. Încarcă Excelul din bocp cu „Cod produs” și „Stoc”.':'Stocul nu e încărcat încă, deci rafturile sunt goale. Îl poate încărca un administrator sau cineva cu drept la Gestiune.';
-  $('bS').hidden=!INF.can&&!INF.at;$('bS').disabled=!INF.can;$('bS').firstChild.textContent=INF.can?'Încarcă stocul':'Stoc';$('bSi').textContent=INF.at?INF.at+(INF.by?' · '+INF.by:''):'neîncărcat';$('gS').hidden=!INF.can;$('bA').hidden=!INF.can;$('bN').textContent=`Fără loc pe hartă (${D.length-on.length})`}
-window.setData=(rows,inf)=>{INF=inf;const k=sel&&[sel.r,sel.a];D=rows.map(([s,e,d,q,r,a,L,W,H,m])=>({s,e,d,q,r,a,L,W,H,m,h:nor(s+' '+e+' '+d)}));if(!up)return;hov=null;hv.visible=false;build();head();
-  if(k){const c=cells.find(c=>c.r===k[0]&&c.a===k[1]);select(c||null)}else if(!$('pn').hidden)noPlace();if(!$('res').hidden)find();goNew()};
+function head(){const on=D.filter(p=>p.cell);$('gs').textContent=D.length?`10 culoare, rafturi pe 2 etaje. ${on.length?`Pe hartă: ${on.length} produse, ${buc(on.reduce((s,p)=>s+p.q,0))}.`:'Niciun produs nu are încă loc pe harta nouă'+(INF.can?': pune-le din Excel („Locații”) sau unul câte unul.':'.')} ${INF.at?'Stoc din '+INF.at+(INF.man?`, cu ${INF.man} ${INF.man===1?'produs modificat':'produse modificate'} manual`:'')+'.':'Stoc adăugat manual.'}`:INF.can?'Stocul nu e încărcat încă, deci rafturile sunt goale. Încarcă Excelul din bocp cu „Cod produs” și „Stoc”.':'Stocul nu e încărcat încă, deci rafturile sunt goale. Îl poate încărca un administrator sau cineva cu drept la Gestiune.';
+  $('bS').hidden=!INF.can&&!INF.at;$('bS').disabled=!INF.can;$('bS').firstChild.textContent=INF.can?'Încarcă stocul':'Stoc';$('bSi').textContent=INF.at?INF.at+(INF.by?' · '+INF.by:''):'neîncărcat';$('gS').hidden=!INF.can;$('bA').hidden=$('bL').hidden=!INF.can;$('bN').textContent=`Fără loc pe hartă (${D.length-on.length})`}
+window.setData=(rows,inf)=>{INF=inf;const k=sel&&sel.k;D=rows.map(([s,e,d,q,loc,L,W,H,m,o])=>({s,e,d,q,loc,L,W,H,m,o,h:nor(s+' '+e+' '+d)}));if(!up)return;hov=null;hv.visible=false;build();head();
+  if(k){const c=cells.find(c=>c.k===k);select(c||null)}else if(!$('pn').hidden)noPlace();if(!$('res').hidden)find();goNew()};
 window.setInfo=inf=>{INF=inf;if(up)head()};
 $('bS').onclick=$('gS').onclick=()=>{unlock();$('fi').click()};
-$('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(INF.man){wf=f;$('ef').hidden=true;$('wn').hidden=false;$('dg').hidden=false;$('wt').textContent=(INF.man===1?'Un produs are cantitatea modificată manual.':`${INF.man} produse au cantitatea modificată manual.`)+' Excelul înlocuiește tot stocul, deci aceste modificări se pierd.';$('wk').focus()}else sendF(f)};
+$('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(INF.man){wf=f;$('ef').hidden=$('lc').hidden=true;$('wn').hidden=false;$('dg').hidden=false;$('wt').textContent=(INF.man===1?'Un produs are cantitatea modificată manual.':`${INF.man} produse au cantitatea modificată manual.`)+' Excelul înlocuiește toate cantitățile, deci aceste modificări se pierd. Locațiile rămân.';$('wk').focus()}else sendF(f)};
+const lcOpen=()=>{unlock();walk=null;$('ef').hidden=$('wn').hidden=true;$('lc').hidden=false;$('dg').hidden=false;const n=D.filter(p=>!p.cell).length;$('lt').textContent=D.length?(n?`${nf(n)} ${n===1?'produs din stoc nu are':'produse din stoc nu au'} încă loc pe hartă.`:'Toate produsele din stoc au loc pe hartă.'):'Stocul nu e încărcat încă, deci lista ar fi goală.'};
+$('bL').onclick=()=>{start(false);lcOpen()};$('lx').onclick=()=>dgClose();$('ld').onclick=async()=>{const x=await host.locDown();msg(x.t,!x.ok)};$('lu').onclick=()=>$('fl').click();
+$('fl').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;dgClose();msg('Citesc locațiile…');const x=await host.locLoad(f);msg(x.t,!x.ok)};
 let wf=null,ed=null,newS=null;
 async function sendF(f){msg('Citesc fișierul…');const r=await host.load(f);msg(r.t,!r.ok)}
 const dgClose=()=>{$('dg').hidden=true;ed=wf=null;$('eS').hidden=true;cv.focus&&document.activeElement.blur()};
 $('wx').onclick=dgClose;$('wk').onclick=()=>{const f=wf;dgClose();if(f)sendF(f)};
 // ---- un singur produs: modifică / adaugă
-function dgOpen(s,cell){unlock();for(const k in K)K[k]=0;walk=null;ed={cell:cell||null,p:null};$('wn').hidden=true;$('ef').hidden=false;$('dg').hidden=false;$('eT').textContent=s?'Modifică stocul':'Adaugă produs';$('eCl').hidden=!!s;$('eC').value='';$('eK').disabled=true;eErr('');eShow(null);if(s)pickS(s);else $('eC').focus()}
+function dgOpen(s,cell){unlock();for(const k in K)K[k]=0;walk=null;ed={cell:cell||null,p:null};$('wn').hidden=$('lc').hidden=true;$('ef').hidden=false;$('dg').hidden=false;$('eT').textContent=s?'Modifică produsul':'Adaugă produs';$('eCl').hidden=!!s;$('eC').value='';$('eK').disabled=true;eErr('');eShow(null);if(s)pickS(s);else $('eC').focus()}
 const eErr=t=>{$('eE').textContent=t;$('eE').hidden=!t};
 function eShow(p){ed.p=p;$('eS').hidden=true;$('eI').hidden=$('eF').hidden=!p;$('eK').disabled=!p;if(!p)return;
   $('eI').innerHTML=`<b>${esc(p.s)}</b>${p.nou?'Produs nou, nu e în aplicație':esc(p.d||'fără denumire')}${p.e?`<br><span style="color:var(--mut)">EAN ${esc(p.e)}</span>`:''}`;
-  $('eDl').hidden=!p.nou;$('eD').value='';const has=p.r!==''&&p.a!=='';$('eL').hidden=has||!INF.loc;const c=ed.cell;$('eR').value=!has&&c?c.r:'';$('eA').value=!has&&c?c.a:'';
-  $('eN').textContent=has?`Locația ${p.r}.${p.a}`+(c&&(+p.r!==c.r||(way===3?(+p.a-1)%10+1:+p.a)!==c.a)?`, nu ${c.r}.${c.a}: acolo va apărea pe hartă. Locația se schimbă din Gestiune.`:''):INF.loc?'Locația se salvează în toată aplicația, deci apare și la Picking. O poți lăsa goală.':'Produsul nu are locație, deci va fi la „Fără loc pe hartă”.';
+  $('eDl').hidden=!p.nou;$('eD').value='';const c=ed.cell;$('eR').value=c?c.k:p.loc||'';
+  $('eN').textContent=(c&&p.loc&&p.loc!==c.k?`Acum e la ${p.loc}; după salvare se mută la ${c.k}. `:'')+(p.o?`Locația veche, din Picking: ${p.o}. `:'')+'Locul de aici se vede doar în Depozit.'+(c||p.loc?'':' Îl poți lăsa gol.');
   $('eO').textContent=p.q?`Acum are ${buc(p.q)}. Cu 0 îl scoți de pe raft.`:'Acum nu are stoc.';$('eQ').value=p.q||'';$('eQ').focus();$('eQ').select()}
 function pickS(s){const p=host.find(s);if(!p)return;if(p.err){eShow(null);eErr(p.err);return}eErr('');$('eC').value=p.s;eShow(p)}
 let sgT=0;$('eC').oninput=()=>{if(ed.p)eShow(null);eErr('');clearTimeout(sgT);sgT=setTimeout(()=>{if(!ed||ed.p)return;const L=host.sug($('eC').value);$('eS').innerHTML=L.map(p=>`<button type="button" data-s="${esc(p.s)}">${esc(p.s)} · ${p.q?nf(p.q)+' buc.':'fără stoc'} <small>${esc(p.d)}</small></button>`).join('');$('eS').hidden=!L.length},180)};
 $('eC').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(sgT);const v=$('eC').value.trim();if(!v)return;const L=/\s/.test(v)?host.sug(v):[];pickS(L.length===1?L[0].s:v)}};
 $('eS').onclick=e=>{const b=e.target.closest('[data-s]');if(b)pickS(b.dataset.s)};
-$('eQ').oninput=()=>{$('eQ').value=$('eQ').value.replace(/\D/g,'')};for(const i of['eR','eA'])$(i).oninput=()=>{$(i).value=$(i).value.replace(/\D/g,'')};
+$('eQ').oninput=()=>{$('eQ').value=$('eQ').value.replace(/\D/g,'')};
 const qs=d=>{$('eQ').value=Math.max(0,(+$('eQ').value||0)+d)};$('q1').onclick=()=>qs(-1);$('q2').onclick=()=>qs(1);
-$('ef').onsubmit=async e=>{e.preventDefault();if(!ed||!ed.p||$('eK').disabled)return;const p=ed.p,v=$('eQ').value,r=$('eL').hidden?'':$('eR').value,a=$('eL').hidden?'':$('eA').value;
+$('ef').onsubmit=async e=>{e.preventDefault();if(!ed||!ed.p||$('eK').disabled)return;const p=ed.p,v=$('eQ').value,lt=$('eR').value.trim(),loc=normLoc(lt);
   if(v==='')return eErr('Scrie cantitatea.');if(v.length>6)return eErr('Cantitatea e prea mare. Ai scanat cumva un cod aici?');if(p.nou&&!$('eD').value.trim()){$('eD').focus();return eErr('Scrie denumirea produsului.')}
-  if(!r!==!a||r==='0'||a==='0')return eErr('Completează și raftul, și alveola, sau lasă-le goale pe amândouă.');eErr('');$('eK').disabled=true;const go=$('eT').textContent!=='Modifică stocul';newS=go&&+v?p.s:null;
-  const x=await host.save({s:p.s,q:+v,d:p.nou?$('eD').value:'',r,a});if(!x.ok){newS=null;$('eK').disabled=false;return eErr(x.t)}dgClose();msg(x.t);goNew()};
-function goNew(){if(!newS||!$('dg').hidden)return;const p=D.find(p=>p.s===newS);if(!p)return;newS=null;start(false);if(p.cell){goCell(p.cell);select(p.cell,p)}else noPlace()}
-$('eX').onclick=dgClose;$('dg').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')dgClose()};$('dg').onpointerdown=e=>{if(e.target===$('dg')&&!$('wn').hidden)dgClose()};
+  if(lt&&!loc){$('eR').focus();return eErr(`Locul „${lt}” nu există pe hartă. Scrie-l ca 3-7B: culoarul 3, alveola 7, sus.`)}eErr('');$('eK').disabled=true;const go=$('eT').textContent!=='Modifică produsul';newS=go&&+v?p.s:null;
+  const x=await host.save({s:p.s,q:+v,d:p.nou?$('eD').value:'',loc});if(!x.ok){newS=null;$('eK').disabled=false;return eErr(x.t)}dgClose();msg(x.t);goNew()};
+function goNew(){if(!newS||!$('dg').hidden)return;const p=D.find(p=>p.s===newS);if(!p)return;newS=null;start(false);if(p.cell){goCell(p.cell);select(p.cell,p)}else noPlace(p)}
+$('eX').onclick=dgClose;$('dg').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')dgClose()};$('dg').onpointerdown=e=>{if(e.target===$('dg')&&$('ef').hidden)dgClose()};
 $('bA').onclick=()=>{start(false);dgOpen()};$('pa').onclick=()=>dgOpen(null,sel);$('pl').onclick=e=>{const b=e.target.closest('[data-mod]');if(b)dgOpen(b.dataset.mod)};
 ft.then(()=>{signs();host.ready();up=true;build();head();$('ent').disabled=$('en2').disabled=false;state();requestAnimationFrame(loop)});
 }

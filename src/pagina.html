@@ -5452,21 +5452,23 @@ $('gDl').onclick=()=>{const all=gSorted(gProducts());
 gestSub(['miss','prod','ean'].includes(ls.get('gest_sub'))?ls.get('gest_sub'):'prod');
 /* ---------- Depozit 3D (decembrie 2026, la cererea utilizatorului) ----------
    Scena e un document separat (src/depozit.html, injectat de build ca __DEPOZIT__), pornit într-un iframe doar la prima deschidere a secțiunii.
-   Stocul: `zi/stoc` {tip:'stoc', at, by, n, q, file, j: JSON [[sku, cantitate, ean, denumire], …], m:{<docId(sku)>:{s,q,d?,n,t}}} (m = cantitățile puse manual, au prioritate; Excelul nou le șterge), citit doar cât se folosește secțiunea; local: localStorage stoc_db. */
+   Stocul: `zi/stoc` {tip:'stoc', at, by, n, q, file, j: JSON [[sku, cantitate, ean, denumire], …], m:{<docId(sku)>:{s,q,d?,n,t}}} (m = cantitățile puse manual, au prioritate; Excelul nou le șterge), l:{<docId(sku)>:{s,p:'3-7B',n,t}|null} (locul de pe harta 3D; Excelul nou le păstrează), citit doar cât se folosește secțiunea; local: localStorage stoc_db. */
 var depF=null,depUp=false,depOff=null,depStoc=null,depSig='',depT=0;
 const depVis=()=>!$('p-dep').classList.contains('hidden');
 const depName=x=>{let d=String(x||'').split(/ (?=[A-ZȘȚĂÎ][\w/ ăâîșț]{1,28}(?: cm| litri| ml| kg)?:{1,2} )/)[0];return d.replace(/^Quasar ?& ?Co\.?®?,? ?/,'').replace(/,? ?Quasar ?& ?Co\.?®?,?/g,',').replace(/\s+/g,' ').replace(/ ,/g,',').replace(/^[ ,]+|[ ,]+$/g,'')};
-function depInfo(){const s=depStoc;return{can:canEdit('gest'),at:s&&s.at?new Date(s.at).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'',by:s&&s.by||'',man:s&&s.m?Object.values(s.m).filter(Boolean).length:0,loc:canEdit('loc')}}
+function depInfo(){const s=depStoc;return{can:canEdit('gest'),at:s&&s.at?new Date(s.at).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'',by:s&&s.by||'',man:s&&s.m?Object.values(s.m).filter(Boolean).length:0}}
 const depReal=s=>{s=String(s);const pv=prodDb[s];return pv&&pv.del&&pv.to?String(pv.to):s};
 function depList(){const M=new Map();let J=[];try{J=JSON.parse(depStoc&&depStoc.j||'[]')}catch(e){}
   for(const [s0,q,e,d] of J){const s=depReal(s0),m=M.get(s);if(m)m.q+=q;else M.set(s,{s,q,e,d,n:'',t:0})}
   for(const v of Object.values(depStoc&&depStoc.m||{}))if(v&&v.s){const s=depReal(v.s),m=M.get(s)||{s,e:'',d:''};M.set(s,{...m,q:+v.q||0,d:m.d||v.d||'',n:v.n||'—',t:v.t||0})}
   return M}
-function depRows(){const M=depList(),C=M.size?catalog():null,num=v=>/^\d+$/.test(String(v==null?'':v).trim())?+v:0;
-  return [...M.values()].filter(p=>p.q>0).map(p=>{const l=loc(p.s),x=specOf(p.s)||{};return[p.s,p.e||(C.EM.get(p.s)||[])[0]||'',p.d||C.name(p.s),p.q,l?num(l.c):0,l?num(l.a):0,+x.L||0,+x.W||0,+x.H||0,p.t?`${p.n} · ${new Date(p.t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'']})}
+// locul de pe harta nouă (30.12.2026): `zi/stoc.l`, separat de locațiile R/A din restul aplicației
+const depLoc=s=>{const v=(depStoc&&depStoc.l||{})[docId(s)];return v&&v.p||''};
+function depRows(){const M=depList(),C=M.size?catalog():null;
+  return [...M.values()].filter(p=>p.q>0).map(p=>{const l=loc(p.s),n=depLoc(p.s),x=specOf(p.s)||{};return[p.s,p.e||(C.EM.get(p.s)||[])[0]||'',p.d||C.name(p.s),p.q,n,+x.L||0,+x.W||0,+x.H||0,p.t?`${p.n} · ${new Date(p.t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'',l?`R${l.c} A${l.a}`:'']})}
 // un singur produs: căutare (SKU, EAN sau denumire) și salvarea cantității; locația doar dacă lipsește
 function depAll(){const C=catalog(),L=depList(),S=new Set([...C.S,...Object.keys(specDb||{}).filter(k=>specDb[k]),...L.keys()]);return{C,L,S:[...S].filter(s=>!(prodDb[s]&&prodDb[s].del))}}
-function depCard(s,A){const p=A.L.get(s),l=loc(s);return{s,d:(p&&p.d)||A.C.name(s),e:(p&&p.e)||(A.C.EM.get(s)||[])[0]||'',q:p?p.q:0,r:l?String(l.c):'',a:l?String(l.a):'',nou:!A.S.includes(s)}}
+function depCard(s,A){const p=A.L.get(s),l=loc(s);return{s,d:(p&&p.d)||A.C.name(s),e:(p&&p.e)||(A.C.EM.get(s)||[])[0]||'',q:p?p.q:0,loc:depLoc(s),o:l?`R${l.c} A${l.a}`:'',nou:!A.S.includes(s)}}
 function depFind(code){const c=String(code||'').trim(),A=depAll();if(!c)return null;if(isWebCode(c))return{err:QR_MSG};
   const x=eanDb[c]||eanDb['0'+c];if(x&&x.s)return depCard(depReal(x.s),A);
   for(const p of A.L.values())if(p.e&&p.e===c)return depCard(p.s,A);
@@ -5478,20 +5480,45 @@ function depSug(q){const n=v=>String(v||'').toLowerCase().normalize('NFD').repla
 const depErr=e=>e&&(e.code==='permission-denied'||/permission/i.test(e.message||''))?'Baza de date nu a permis salvarea stocului. Un administrator trebuie să actualizeze regulile în Firebase.':'Nu am putut salva stocul: '+(e&&e.message||e);
 async function depSave(x){if(!canEdit('gest'))return{ok:false,t:RO_TXT};const s=String(x.s||'').trim(),q=Number(x.q);
   if(!s)return{ok:false,t:'Scrie SKU-ul produsului.'};if(!Number.isInteger(q)||q<0||q>999999)return{ok:false,t:'Cantitatea trebuie să fie un număr întreg, de la 0 în sus.'};
-  const old=(depList().get(s)||{}).q||0,L0=loc(s),v={s,q,n:me()||'—',t:Date.now()};if(x.d)v.d=String(x.d).trim().slice(0,250);
-  const wl=!L0&&x.r&&x.a;if(wl&&!canEdit('loc'))return{ok:false,t:'Nu ai drept să salvezi locația.'};
-  try{const k=docId(s),add={tip:'stoc',m:{[k]:v}};if(store)await merge(store.col('zi').doc('stoc'),add);
-    depStoc={...(depStoc||{tip:'stoc'}),m:{...(depStoc&&depStoc.m||{}),[k]:v}};if(!store)ls.set('stoc_db',JSON.stringify(depStoc));
-    jr('gest',`a ${old?'modificat':'adăugat'} stocul din Depozit la ${s}: ${old} → ${q} buc.`)}
+  const T=depList(),old=(T.get(s)||{}).q||0,l0=depLoc(s),l1=String(x.loc||''),w={n:me()||'—',t:Date.now()},add={tip:'stoc'},k=docId(s);
+  if(l1&&depF.contentWindow.normLoc(l1)!==l1)return{ok:false,t:`Locul „${l1}” nu există pe hartă.`};
+  if(q!==old||!T.has(s)){const v={s,q,...w};if(x.d)v.d=String(x.d).trim().slice(0,250);add.m={[k]:v}}
+  if(l1!==l0)add.l={[k]:l1?{s,p:l1,...w}:null};
+  if(!add.m&&!add.l)return{ok:true,t:`${s}: nimic de schimbat.`};
+  try{await depPut(add);
+    if(add.m)jr('gest',`a ${old?'modificat':'adăugat'} stocul din Depozit la ${s}: ${old} → ${q} buc.`);if(add.l)jr('gest',`a pus în Depozit ${s} la ${l1||'niciun loc'}${l0?` (era la ${l0})`:''}`)}
   catch(e){return{ok:false,t:depErr(e)}}
-  let lt='';if(wl)try{await putLoc(s,x.r,x.a);lt=`, locația ${x.r}.${x.a}`}catch(e){lt='. Locația nu s-a salvat: '+(e.message||e)}
-  depSync();return{ok:true,t:q?`${s}: ${old} → ${q} buc.${lt}`:`${s} nu mai are stoc în Depozit.`}}
+  depSync();return{ok:true,t:!q?`${s} nu mai are stoc în Depozit.`:[s+':',add.m?`${old} → ${q} buc.`:'',add.l?(l1?`pus la ${l1}`:'scos de pe hartă'):''].filter(Boolean).join(' ')}}
+async function depPut(add){if(store)await merge(store.col('zi').doc('stoc'),add);
+  depStoc={...(depStoc||{}),tip:'stoc',m:{...(depStoc&&depStoc.m||{}),...(add.m||{})},l:{...(depStoc&&depStoc.l||{}),...(add.l||{})}};if(!store)ls.set('stoc_db',JSON.stringify(depStoc))}
+// locațiile din Excel: SKU (sau EAN) + „Locație” (3-7B) sau Culoar / Alveolă / Nivel; rândurile fără locație rămân cum sunt
+async function depLocLoad(f){if(!canEdit('gest'))return{ok:false,t:RO_TXT};
+  if(!/\.(xlsx|xls|xlsm|csv)$/i.test(f.name))return{ok:false,t:`„${f.name}” nu e un fișier Excel sau CSV.`};
+  try{const wb=/\.csv$/i.test(f.name)?XLSX.read(await f.text(),{type:'string'}):XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'}),nl=depF.contentWindow.normLoc;
+    const norm=v=>String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim(),pick=(H,ns)=>{for(const n of ns){const i=H.indexOf(n);if(i>=0)return i}return -1};
+    for(const sn of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+      for(let h=0;h<Math.min(R.length,15);h++){const H=(R[h]||[]).map(norm),iS=pick(H,['sku','cod produs','cod articol','cod']),iE=pick(H,['ean','cod bare','ean produs']),iL=pick(H,['locatie','locatie noua','loc','locatia']),iC=pick(H,['culoar']),iA=pick(H,['alveola']),iN=pick(H,['nivel','etaj']);
+        if((iS<0&&iE<0)||(iL<0&&(iC<0||iA<0||iN<0)))continue;
+        const l={},bad=[],known=new Set(depAll().S),w={n:me()||'—',t:Date.now()};let n=0,same=0,unk=0;
+        for(const r of R.slice(h+1)){const t=iL>=0?String(r[iL]).trim():[r[iC],r[iA]].every(v=>String(v).trim()==='')?'':`${r[iC]}-${r[iA]}${r[iN]}`;if(!t)continue;
+          let s=iS>=0?fcStr(r[iS]):'';if(!s&&iE>=0){const e=fcStr(r[iE]),x=eanDb[e]||eanDb['0'+e];s=x&&x.s?String(x.s):''}if(!s){unk++;continue}s=depReal(s);
+          const p=nl(t);if(!p){bad.push(`${s} (${t})`);continue}if(!known.has(s)){unk++;continue}
+          if(depLoc(s)===p){same++;delete l[docId(s)];continue}l[docId(s)]={s,p,...w}}
+        n=Object.keys(l).length;if(n){await depPut({tip:'stoc',l});jr('gest',`a încărcat locațiile din Depozit: ${n} produse (${f.name})`);depSync()}
+        const x=[n?`Locații salvate la ${n} ${n===1?'produs':'produse'}.`:'Nicio locație nouă de salvat.',same?(same===1?'Unul era deja la fel.':`${same} erau deja la fel.`):'',unk?(unk===1?'Un rând cu produs necunoscut a fost sărit.':`${unk} rânduri cu produse necunoscute au fost sărite.`):'',bad.length?`${bad.length===1?'Un loc nu există':bad.length+' locuri nu există'} pe hartă: ${bad.slice(0,4).join(', ')}${bad.length>4?'…':''}.`:''];
+        return{ok:!bad.length&&!unk&&(n>0||same>0),t:x.filter(Boolean).join(' ')}}}
+    return{ok:false,t:'Nu am găsit coloanele „SKU” și „Locație” (sau Culoar, Alveolă, Nivel).'}}
+  catch(e){return{ok:false,t:depErr(e).replace('stocul','locațiile')}}}
+async function depLocDown(){const L=depRows();if(!L.length)return{ok:false,t:'Stocul nu e încărcat, deci lista ar fi goală.'};
+  const key=p=>{const m=/^(\d+)-(\d+)([AB])$/.exec(p);return m?m[1]*1000+m[2]*2+(m[3]==='B'):-1};L.sort((a,b)=>key(a[4])-key(b[4])||String(a[0]).localeCompare(String(b[0])));
+  try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet([['SKU','EAN','Denumire','Stoc','Locație veche','Locație'],...L.map(p=>[p[0],p[1],p[2],p[3],p[9],p[4]])],[18,16,70,8,14,12]),'Locatii');await save(`locatii_depozit_${stamp()}.xlsx`,xbuf(wb));return{ok:true,t:`Lista are ${L.length} produse. Completează coloana „Locație” și încarc-o înapoi.`}}
+  catch(e){return{ok:false,t:'Nu am putut face fișierul: '+(e.message||e)}}}
 function depSync(){if(!depVis())return;
   if(store&&!depOff)depOff=store.col('zi').doc('stoc').onSnapshot(d=>{depStoc=d.exists?d.data():null;depSoon()},()=>{});
   if(!store&&!depStoc)try{depStoc=JSON.parse(ls.get('stoc_db')||'null')}catch(e){}
   if(!depUp)return;const R=depRows(),i=depInfo(),g=JSON.stringify(R),w=depF.contentWindow;if(g!==depSig){depSig=g;w.setData(R,i)}else w.setInfo(i)}
 function depSoon(){clearTimeout(depT);depT=setTimeout(()=>{if(depVis())depSync()},300)}
-window.depHost={hidden:()=>!depVis(),ready:()=>{depUp=true;depSig='';$('depMsg').style.display='none';depSync()},load:f=>depLoad(f),find:c=>depFind(c),sug:q=>depSug(q),save:x=>depSave(x)};
+window.depHost={hidden:()=>!depVis(),ready:()=>{depUp=true;depSig='';$('depMsg').style.display='none';depSync()},load:f=>depLoad(f),find:c=>depFind(c),sug:q=>depSug(q),save:x=>depSave(x),locLoad:f=>depLocLoad(f),locDown:()=>depLocDown()};
 function depOpen(){if(!depVis())return;
   if(!depF){depF=document.createElement('iframe');depF.id='depF';depF.title='Depozit 3D';depF.allow='fullscreen';depF.srcdoc=__DEPOZIT__;$('p-dep').appendChild(depF)}
   depSync();setTimeout(()=>{try{depF.contentWindow.focus()}catch(e){}},200)}
@@ -5508,9 +5535,10 @@ async function depLoad(f){if(!canEdit('gest'))return{ok:false,t:RO_TXT};
   try{const wb=/\.csv$/i.test(f.name)?XLSX.read(await f.text(),{type:'string'}):XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'}),r=depParse(wb);
     if(!r)return{ok:false,t:'Nu am găsit coloanele „Cod produs” (sau SKU) și „Stoc” (sau Cantitate). Stocul a rămas cel dinainte.'};
     if(!r.L.length)return{ok:false,t:'Fișierul nu are niciun produs cu stoc. Stocul a rămas cel dinainte.'};
-    let j=JSON.stringify(r.L);if(new Blob([j]).size>9e5)j=JSON.stringify(r.L.map(x=>[x[0],x[1],x[2],x[3].slice(0,90)]));
-    if(new Blob([j]).size>9e5)return{ok:false,t:'Fișierul are prea multe produse ca să fie salvat. Stocul a rămas cel dinainte.'};
+    let j=JSON.stringify(r.L);if(new Blob([j]).size>75e4)j=JSON.stringify(r.L.map(x=>[x[0],x[1],x[2],x[3].slice(0,90)]));
+    if(new Blob([j]).size>75e4)return{ok:false,t:'Fișierul are prea multe produse ca să fie salvat. Stocul a rămas cel dinainte.'};
     const q=r.L.reduce((s,x)=>s+x[1],0),doc={tip:'stoc',at:Date.now(),by:me()||'',n:r.L.length,q,file:f.name,j};
+    let l=depStoc&&depStoc.l;if(store){const d=await store.col('zi').doc('stoc').get();if(d.exists)l=d.data().l}if(l)doc.l=l; // locurile de pe hartă rămân
     if(store)await store.col('zi').doc('stoc').set(doc);else ls.set('stoc_db',JSON.stringify(doc));
     depStoc=doc;depSync();jr('gest',`a încărcat stocul în Depozit: ${r.L.length} produse, ${q} buc. (${f.name})`);
     return{ok:true,t:`Stoc încărcat: ${r.L.length} produse, ${q.toLocaleString('ro-RO')} buc.${r.bad?` ${r.bad} rânduri fără cantitate corectă au fost sărite.`:''}`}}
