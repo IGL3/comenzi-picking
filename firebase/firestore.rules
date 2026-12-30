@@ -60,8 +60,10 @@ service cloud.firestore {
       allow write: if doc.matches('fbe_.+') && (poate('fbe') || poate('fbec'));
       allow write: if doc.matches('ip_.+') && poate('invp');
       // fișele de conversie: le creează, trimite și închide biroul (cvb); depozitul (cvl) doar lucrează la cele existente
-      allow write: if doc.matches('cv_.+') && poate('cvb');
-      allow update: if doc.matches('cv_.+') && poate('cvl')
+      allow write: if doc.matches('cv_.+') && doc != 'cv_retete' && poate('cvb');
+      // rețetele de conversie: drept separat
+      allow write: if doc == 'cv_retete' && poate('cvr');
+      allow update: if doc.matches('cv_.+') && doc != 'cv_retete' && poate('cvl')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p', 'x', 'st', 'g']);
       // arhiva listelor șterse/înlocuite (arh_<id>, arh_<id>_p<i>, arh_<id>_b): o creează cine poate șterge liste; doar administratorii o modifică
       allow create: if doc.matches('arh_.+') && poate('verif');
