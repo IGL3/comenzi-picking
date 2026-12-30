@@ -299,7 +299,7 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 .tptxt{font-size:15px;line-height:1.35;margin:8px 0 0}
 /* „Bucăți multiple”: numărul comenzii mare sus, într-un chenar închis */
 .awbt{font-size:12px;font-weight:600;color:#8d96c7;white-space:nowrap;margin-top:2px}.awbt a.awbl{color:inherit;text-decoration:underline;text-decoration-color:rgba(91,100,112,.5);text-underline-offset:2px;cursor:pointer;padding:4px 0}.awbt a.awbl:hover{color:#4fdcef}.pcard>.awbt{font-size:14px;margin-top:2px}
-#awbSync,.awbmsg{display:none}#awbSync{display:inline-block}body.no-fact #awbSync{display:none}.awbmsg:not(:empty){display:inline-block;font-size:14px;color:#8d96c7;margin-right:8px}
+#awbSync,.awbmsg{display:none}#awbSync{display:inline-block}body.no-fact #awbSync,body.no-fact #vSelSync{display:none}.awbmsg:not(:empty){display:inline-block;font-size:14px;color:#8d96c7;margin-right:8px}
 #aAwbMsg:not(:empty){display:block;margin:-4px 0 8px}.awbmsg.err{color:#ff8a80!important}
 .aqbar{flex-wrap:wrap;gap:10px;align-items:center}.aqw{position:relative;flex:1 1 320px;max-width:560px;display:flex}
 #vCan{font-size:15px;padding:9px 10px;border-radius:10px;max-width:260px}.vqbar{margin-bottom:4px}
@@ -1367,7 +1367,7 @@ html.lt .thmb .thmoon,html.lt .thmm .thmoon{display:block}html.lt .thmb .thsun,h
       <span id="awbMsg" class="awbmsg"></span><button class="ghost" id="awbSync" title="Aduce din easySales AWB-urile comenzilor din listă care nu au încă AWB">Sincronizează AWB</button>
       <button class="ghost dl" id="dlV">Descarcă Excel</button>
       <button class="ghost dl" id="prV">Printează</button></div>
-    <div class="vselbar hidden" id="vSelBar"><b id="vSelN"></b><button class="ghost dl" id="vSelXl">Descarcă Excel</button><button class="ghost dl" id="vSelAwb">Descarcă AWB-urile (PDF)</button><button class="ghost dl" id="vSelAwbP">Printează AWB-urile</button><span id="vSelMsg" class="vselmsg"></span><span class="grow"></span><button class="ghost" id="vSelClr">Golește selecția</button></div>
+    <div class="vselbar hidden" id="vSelBar"><b id="vSelN"></b><button class="ghost dl" id="vSelXl">Descarcă Excel</button><button class="ghost" id="vSelSync" title="Caută AWB-ul doar la comenzile selectate">Sincronizează AWB</button><button class="ghost dl" id="vSelAwb">Descarcă AWB-urile (PDF)</button><button class="ghost dl" id="vSelAwbP">Printează AWB-urile</button><span id="vSelMsg" class="vselmsg"></span><span class="grow"></span><button class="ghost" id="vSelClr">Golește selecția</button></div>
     <div id="vBody"></div>
   </section>
 
@@ -4927,13 +4927,14 @@ function bcChg(o){const w=prog.w[o.nr],id=bcN(o.id),L=bcAw.get(id)||(id.includes
   const zus=Array.isArray(z.us)&&z.us.length>1?z.us:null;
   if(String(z.m||'')===String(w.m||'')&&String(z.col||'')===String(w.c||'')&&(!z.u||z.u===w.u)&&(zus||[]).join('|')===(w.us||[]).join('|'))return null;
   const nw={...w,u:z.u||w.u,m:z.m||'',c:z.col||''};if(zus)nw.us=zus;else delete nw.us;return nw}
-async function bcRun(full,force){if(bcBusy)return null;const r={n:0,got:0,miss:0,err:''};
+// only = Set cu numerele comenzilor (selecția din Lista comenzi); fără el, toată lista
+async function bcRun(full,force,only){if(bcBusy)return null;const r={n:0,got:0,miss:0,err:''},inS=o=>!only||only.has(o.nr);
   if(!force&&!orders.some(bcNeed)&&!orders.some(bcWatch))return r;bcBusy=true;
   try{r.got=await bcPull(full||Date.now()-bcFullAt>BC_FULL);const upd={};
-    for(const o of orders.filter(bcNeed)){const h=bcFind(o);if(!h)continue;
+    for(const o of orders.filter(o=>inS(o)&&bcNeed(o))){const h=bcFind(o);if(!h)continue;
       const u=(h.A.find(w=>w.u)||{}).u||'';upd[o.nr]={a:h.A.map(w=>w.n).join(', '),u,src:'bocp',ty:h.A[0].t||'',m:h.A[0].m||'',c:h.A[0].c||'',...(h.A[0].us?{us:h.A[0].us}:{}),t:Date.now(),n:me()};r.n++}
-    for(const o of orders.filter(bcWatch)){const nw=bcChg(o);if(!nw)continue;const w0=prog.w[o.nr];for(const x of [w0.u,nw.u,...(w0.us||[]),...(nw.us||[])]){if(!x)continue;pdfcDel(x);delete bcPreT[x]}upd[o.nr]=nw;r.ch=(r.ch||0)+1}
-    if(Object.keys(upd).length)await setProg({w:upd});r.miss=orders.filter(bcNeed).length;bcErr=''}
+    for(const o of orders.filter(o=>inS(o)&&bcWatch(o))){const nw=bcChg(o);if(!nw)continue;const w0=prog.w[o.nr];for(const x of [w0.u,nw.u,...(w0.us||[]),...(nw.us||[])]){if(!x)continue;pdfcDel(x);delete bcPreT[x]}upd[o.nr]=nw;r.ch=(r.ch||0)+1}
+    if(Object.keys(upd).length)await setProg({w:upd});r.miss=orders.filter(o=>inS(o)&&bcNeed(o)).length;bcErr=''}
   catch(e){r.err=bcErr=e&&e.message||String(e)}finally{bcBusy=false;bcLast=Date.now();bcStatUpd()}return r}
 const bcRes=r=>!r?'bocp: citirea e deja în curs':r.err?'bocp: '+r.err:(r.n?`din bocp: AWB la ${r.n} ${r.n===1?'comandă':'comenzi'}`:'bocp: niciun AWB nou')+(r.ch?` · ${r.ch} ${r.ch===1?'AWB modificat':'AWB-uri modificate'} în bocp (eticheta se ia din nou)`:'')+(r.miss?` · ${r.miss} încă fără AWB`:'');
 function bcStatUpd(){const el=$('bcStat');if(!el)return;if(!bcReady()){el.textContent='';return}
@@ -4964,6 +4965,31 @@ $('awbSync').onclick=async()=>{if(!canEdit('fact')){roMsg();return}const b=$('aw
   const m0=esCfg().k?$('awbMsg').textContent:'';b.disabled=true;awbSay('awbMsg',(m0?m0+' · ':'')+'Citesc AWB-urile din bocp…');
   try{const r=await bcRun(true,true),t=(m0?m0+' · ':'')+bcRes(r),e=!!(r&&r.err&&!r.n);awbSay('awbMsg',t,e);
     const q=await lblBc(true);if(q.c)awbSay('awbMsg',t+' · '+(q.n?`cod de bare Pepita citit din PDF la ${q.n} ${q.n===1?'comandă':'comenzi'}`:'')+(q.c-q.n?`${q.n?' · ':''}${q.c-q.n} Pepita fără cod de bare citit${q.err?' ('+q.err+')':''}`:''),e||(!q.n&&!!q.err))}finally{b.disabled=false}};
+/* „Sincronizează AWB” din bara de selecție (30.12.2026, la cererea utilizatorului): aceiași pași ca butonul mare
+   (easySales → bocp → codul de bare din PDF), dar numai pentru comenzile selectate. */
+let vSyncBusy=false;
+async function vSelSync(){if(!canEdit('fact')){roMsg();return}if(vSyncBusy)return;const N=new Set(vSel);if(!N.size)return;
+  const day=curDay,b=$('vSelSync'),say=(t,err)=>{const m=$('vSelMsg');m.textContent=t;m.classList.toggle('err',!!err)};
+  const cur=()=>{if(curDay!==day)throw new Error('Ai schimbat ziua — căutarea AWB s-a oprit.');return orders.filter(o=>N.has(o.nr)).sort((x,y)=>x.nr-y.nr)};
+  const free=async f=>{for(let i=0;i<120&&f();i++)await new Promise(r=>setTimeout(r,500));if(f())throw new Error('Căutarea automată de AWB-uri e încă în curs — încearcă din nou peste puțin.')};
+  const nrs=L=>L.map(o=>o.nr).join(', '),S0=cur(),L0=S0.filter(o=>!isAnul(o)),anul=S0.filter(isAnul),old=new Map(L0.map(o=>[o.nr,awbOf(o)]));
+  if(!L0.length){say(anul.length===1?`Comanda ${anul[0].nr} e anulată — nu se caută AWB.`:'Comenzile selectate sunt anulate — nu se caută AWB.',true);return}
+  vSyncBusy=true;b.disabled=true;const errs=[];let ch=0;const wh=L0.length===1?`comanda ${L0[0].nr}`:`${L0.length} comenzi`;
+  try{say(`Caut AWB-ul la ${wh}…`);
+    if(esCfg().k||!bcReady()){await free(()=>awbBusy);const L=cur().filter(o=>!isAnul(o)&&(!awbOf(o)||tyCand(o)));
+      if(L.length){const now=Date.now();L.forEach(o=>awbBgT[o.nr]=now);const r=await awbSync(L,(d,n)=>say(`Caut la easySales… ${d}/${n}`));if(r&&r.err)errs.push(r.err)}}
+    if(bcReady()&&cur().some(o=>bcNeed(o)||bcWatch(o))){await free(()=>bcBusy);cur();say(`Caut în bocp ${wh}…`);const r=await bcRun(false,true,N);if(r&&r.err)errs.push('bocp: '+r.err);if(r)ch=r.ch||0}
+    let bad=0;const C=cur().filter(o=>esCfg().k?lblNeed(o):lblPep(o));
+    if(C.length){await free(()=>lblBusy);cur();say('Citesc codul de bare din PDF…');const q=await lblRun(C,true);bad=C.length-q.n}
+    const L=cur().filter(o=>!isAnul(o)),nw=L.filter(o=>awbOf(o)&&awbOf(o)!==old.get(o.nr)),had=L.filter(o=>awbOf(o)&&awbOf(o)===old.get(o.nr)),no=L.filter(o=>!awbOf(o)),T=[];
+    if(nw.length)T.push(nw.length===1?`✓ Comanda ${nw[0].nr}: AWB ${awbOf(nw[0])}`:`✓ AWB găsit la ${nw.length} comenzi (${nrs(nw)})`);
+    if(ch)T.push(`${ch} ${ch===1?'AWB modificat':'AWB-uri modificate'} în bocp`);
+    if(had.length)T.push(had.length===1?`comanda ${had[0].nr} avea deja AWB`:`${had.length} aveau deja AWB`);
+    if(no.length)T.push(no.length===1?`comanda ${no[0].nr} nu are încă AWB`:`încă fără AWB: ${nrs(no)}`);
+    if(bad)T.push(`${bad} fără cod de bare citit din PDF`);if(anul.length)T.push(`anulate, sărite: ${nrs(anul)}`);if(errs.length)T.push([...new Set(errs)].join(' · '));
+    const t=T.join(' · ');say(t.charAt(0).toUpperCase()+t.slice(1),!nw.length&&(!!errs.length||!!no.length))}
+  catch(e){say(e&&e.message||String(e),true)}finally{vSyncBusy=false;b.disabled=false}}
+$('vSelSync').onclick=vSelSync;
 {const c=bcCfg();$('bcUrl').value=c.u;$('bcKey').value=c.k;bcStatUpd()}
 $('bcSave').onclick=async()=>{ls.set('bc_proxy',$('bcUrl').value.trim()||null);ls.set('bc_key',$('bcKey').value.trim()||null);const m=$('bcCfgMsg');
   if(!bcReady()){say(m,'Completează adresa și cheia.','err');bcStatUpd();return}
