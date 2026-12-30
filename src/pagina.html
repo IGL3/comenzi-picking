@@ -1199,6 +1199,37 @@ input[type=checkbox]:not(.fsw){accent-color:#22c55e}
 .thmb svg,.mbar .thmm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .thmb .thmoon,.thmm .thmoon{display:none}
 html.lt .thmb .thmoon,html.lt .thmm .thmoon{display:block}html.lt .thmb .thsun,html.lt .thmm .thsun{display:none}
+
+/* clopoțelul cu notificări (30.12.2026): pe calculator sub butonul de temă, pe telefon în bara de sus, în stânga lui; #nbBox = lista */
+.nbb{display:none}
+@media (min-width:861px){.nbb:not([hidden]){display:grid;place-items:center;position:fixed;top:130px;right:18px;z-index:40;width:52px;height:48px;padding:0;background:rgba(6,9,26,.9);border:1px solid #36407a;border-radius:12px;color:#eef1ff;cursor:pointer}
+.nbb:hover,.nbb[aria-expanded=true]{border-color:#a78bfa;color:#c4b5fd}body.depon .nbb:not([hidden]){display:none}}
+.nbb svg,.mbar .nbm svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mbar .nbm{display:none}
+@media (max-width:860px){.mbar .nbm:not([hidden]){display:grid;place-items:center;position:relative;flex:none;margin-left:auto;width:38px;min-width:0;height:40px;min-height:0;padding:0;border:1.5px solid #36407a;border-radius:12px;background:rgba(17,24,64,.6);color:#eef1ff;cursor:pointer}
+.mbar .nbm:not([hidden])~.thmm{margin-left:-4px}}
+@media (max-width:360px){.mbar{gap:9px;padding-left:9px;padding-right:9px}}
+.mbar .mtitle.two.wr{white-space:normal;font-size:21px;line-height:1} /* titlu lung fără dată (ex. „Lista comenzi”): pe două rânduri, nu tăiat */
+.nbbox{position:fixed;z-index:43;display:flex;flex-direction:column;box-sizing:border-box;background:#111836;color:#eef1ff;border:1px solid #36407a;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);overflow:hidden}
+.nbbox.hidden{display:none}
+@media (min-width:861px){.nbbox{top:18px;right:82px;width:430px;max-height:calc(var(--vh100,100vh) - 36px)}}
+@media (max-width:860px){.nbbox{top:calc(var(--mbh,61px) + 6px);left:8px;right:8px;max-height:calc(var(--vh100,100vh) - var(--mbh,61px) - 14px)}}
+.nbh{display:flex;align-items:center;gap:10px;padding:12px 10px 12px 16px;border-bottom:1px solid #28315f;flex:none}
+.nbh b{font:800 24px/1 "Barlow Condensed",sans-serif;flex:1;min-width:0}
+.nbbox button{min-height:44px;cursor:pointer}
+.nbh button{flex:none;width:44px;padding:0;display:grid;place-items:center;background:transparent;border:0;color:#a3abd8}
+.nbh button svg,.nbok svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nball{flex:none;margin:10px 12px 0;background:transparent;border:1.5px solid #3a4580;border-radius:10px;color:#eef1ff;font:700 16px Barlow,sans-serif}.nball[hidden]{display:none}
+.nbl{overflow:auto;overscroll-behavior:contain;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.nbi{display:flex;align-items:stretch;flex:none;border:1px solid #28315f;border-radius:12px;background:#0d1330}
+.nbi.nou{background:#18204a;border-color:#4a5aa8}
+.nbo{flex:1;min-width:0;display:block;text-align:left;background:transparent;border:0;padding:10px 6px 10px 12px;color:#a3abd8;font:500 15px/1.35 Barlow,sans-serif;white-space:normal;overflow-wrap:anywhere}
+.nbo b{display:block;font-size:17px;line-height:1.25;font-weight:600;color:#a3abd8}
+.nbi.nou .nbo b{font-weight:700;color:#eef1ff}
+.nbo small{display:block;margin-top:3px;font-size:13.5px;color:#8d96c7}
+.nbok{flex:none;width:52px;padding:0;display:grid;place-items:center;background:transparent;border:0;border-left:1px solid #36407a;border-radius:0 12px 12px 0;color:#00D8F2}
+.nbo:focus-visible,.nbbox button:focus-visible{outline:2px solid #00D8F2;outline-offset:-3px}
+.nbe{padding:26px 14px;text-align:center;color:#a3abd8;font:500 16px/1.4 Barlow,sans-serif}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1237,7 +1268,7 @@ html.lt .thmb .thmoon,html.lt .thmm .thmoon{display:block}html.lt .thmb .thsun,h
   <div id="aWait" class="hidden"><p id="aWaitTxt"></p><div class="alinks"><button id="aCheck">Am confirmat</button><button class="ghost sm" id="aResend">Retrimite emailul</button><button class="ghost sm" id="aOut1">Ieși din cont</button></div></div>
   <div id="aNoAcc" class="hidden"><p id="aNoTxt"></p><div class="alinks"><button id="aRetry">Verifică din nou</button><button class="ghost sm" id="aBoot">Sunt administratorul: creează echipa</button><button class="ghost sm" id="aOut2">Ieși din cont</button></div></div>
 </div></div>
-<div class="mbar" id="mbar"><button id="menuBtn" aria-label="Deschide meniul" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="mlogo" id="brand2" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a><div class="mtitle ptitle" id="mTitle"></div><button class="mout" id="mOut" hidden aria-label="Ieși din cont"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Ieși</button><button class="thmm" id="thmM" type="button" aria-label="Schimbă tema"><svg class="thsun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="thmoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button><button class="fbkm" id="fbkM" type="button" hidden aria-label="Raportează o problemă sau o sugestie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/></svg><span class="fbkn" id="fbkMn" hidden></span></button></div>
+<div class="mbar" id="mbar"><button id="menuBtn" aria-label="Deschide meniul" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="mlogo" id="brand2" href="#acasa" title="Quasar &amp; Co. · Acasă"><span class="logo-wrap"><span class="logo" role="img" aria-label="Quasar &amp; Co."></span></span></a><div class="mtitle ptitle" id="mTitle"></div><button class="mout" id="mOut" hidden aria-label="Ieși din cont"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Ieși</button><button class="nbm" id="nbM" type="button" hidden aria-label="Notificări" aria-expanded="false" aria-controls="nbBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5zM10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="fbkn" id="nbMn" hidden></span></button><button class="thmm" id="thmM" type="button" aria-label="Schimbă tema"><svg class="thsun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="thmoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button><button class="fbkm" id="fbkM" type="button" hidden aria-label="Raportează o problemă sau o sugestie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/></svg><span class="fbkn" id="fbkMn" hidden></span></button></div>
 <div class="mback" id="mback"></div>
 <div class="shell">
 <aside class="side" id="side" role="tablist" aria-label="Secțiuni">
@@ -1265,6 +1296,8 @@ html.lt .thmb .thmoon,html.lt .thmm .thmoon{display:block}html.lt .thmb .thsun,h
 <div class="content">
 <button class="fbkb" id="fbkD" type="button" hidden aria-label="Raportează o problemă sau o sugestie" title="Raportează o problemă sau o sugestie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.2M12 15.6v.1"/></svg><span class="fbkn" id="fbkDn" hidden></span></button>
 <button class="thmb" id="thmD" type="button" aria-label="Schimbă tema" title="Schimbă tema"><svg class="thsun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="thmoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button>
+<button class="nbb" id="nbD" type="button" hidden aria-label="Notificări" title="Notificări" aria-expanded="false" aria-controls="nbBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5zM10 19.5a2.2 2.2 0 0 0 4 0"/></svg><span class="fbkn" id="nbDn" hidden></span></button>
+<div class="nbbox hidden" id="nbBox" role="dialog" aria-label="Notificări"><div class="nbh"><b>Notificări</b><button type="button" id="nbX" aria-label="Închide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><button type="button" class="nball" id="nbAllB" hidden>Marchează toate ca citite</button><div class="nbl" id="nbL"></div></div>
 <button class="hmenu" id="hMenu" aria-label="Deschide meniul cu taburi" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <button class="hout" id="hOut" hidden aria-label="Ieși din cont"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Ieși</span></button>
 <div class="rotoast" id="roToast" role="status" aria-live="polite"></div>
@@ -2445,7 +2478,7 @@ function renderAmb(){$('aAnul').innerHTML=anulBar();setTimeout(()=>{try{awbAuto(
     // comandă împărțită: câte un rând pe colet și produs (cu bucățile din colet), bifa coletului o singură dată pe colet
     const RW=sp?[...sp.flatMap((p,i)=>spPL(o,p,LL).map(([l,q],j,A)=>({l,q,pi:i,pp:p,f:j===0,ns:A.length}))),...LL.filter(l=>!spOf(o,l.sku).length).map(l=>({l,q:pq(o.nr,l),pi:-1,pp:null,f:true,ns:1}))]:LL.map(l=>({l,q:pq(o.nr,l),pi:-1,pp:null}));
     const nr=RW.length;
-    return RW.map(({l,q,pi,pp,f,ns},k)=>{const n=nr;return `<tr class="${k?'asub':'fo'}${k===nr-1?' lst':''}${cl}${pp&&spDone(o,pp)?' spok':''}">${sp?(f?`<td class="amid" rowspan="${ns}">${pp?ck('k',spKey(o,pp),(prog.k||{})[spKey(o,pp)],`Colet ${pi+1}/${sp.length} al comenzii ${o.nr} ambalat`):''}</td>`:''):''}${k?'':`${sp?'':`<td class="amid" rowspan="${n}">${ck('a',o.nr,prog.a[o.nr],'Comanda '+o.nr+' ambalată și trimisă')}</td>`}<td class="nr n amid" rowspan="${n}">${o.nr}</td><td class="amid" rowspan="${n}" style="white-space:nowrap">${esc(o.id)}${awbTag(o)}${rzChip(o)}</td><td class="amid" rowspan="${n}">${esc(o.client)}${o.tel?`<div class="a-tel">${esc(o.tel)}</div>`:''}</td>`}<td style="white-space:nowrap">${q>=2?`<span class="qb">${q}</span>`:`<b>${q}</b>`} × ${esc(l.sku)}${l.add?' <span class="rza">Adăugat</span>':''}${!pp&&q<l.qty?` <span class="qx">(din ${l.qty}${q===0?', lipsă':''})</span>`:''}${pp?spTag1(o,pi,pp,1,0):spTag(o,l.sku,1)}</td><td class="prod">${esc(l.prod)}</td></tr>`}).join('')}).join('')}</tbody></table></div><div class="hsb off"><div></div></div>`;hsbSync('aBody');
+    return RW.map(({l,q,pi,pp,f,ns},k)=>{const n=nr;return `<tr data-anr="${o.nr}" class="${k?'asub':'fo'}${k===nr-1?' lst':''}${cl}${pp&&spDone(o,pp)?' spok':''}">${sp?(f?`<td class="amid" rowspan="${ns}">${pp?ck('k',spKey(o,pp),(prog.k||{})[spKey(o,pp)],`Colet ${pi+1}/${sp.length} al comenzii ${o.nr} ambalat`):''}</td>`:''):''}${k?'':`${sp?'':`<td class="amid" rowspan="${n}">${ck('a',o.nr,prog.a[o.nr],'Comanda '+o.nr+' ambalată și trimisă')}</td>`}<td class="nr n amid" rowspan="${n}">${o.nr}</td><td class="amid" rowspan="${n}" style="white-space:nowrap">${esc(o.id)}${awbTag(o)}${rzChip(o)}</td><td class="amid" rowspan="${n}">${esc(o.client)}${o.tel?`<div class="a-tel">${esc(o.tel)}</div>`:''}</td>`}<td style="white-space:nowrap">${q>=2?`<span class="qb">${q}</span>`:`<b>${q}</b>`} × ${esc(l.sku)}${l.add?' <span class="rza">Adăugat</span>':''}${!pp&&q<l.qty?` <span class="qx">(din ${l.qty}${q===0?', lipsă':''})</span>`:''}${pp?spTag1(o,pi,pp,1,0):spTag(o,l.sku,1)}</td><td class="prod">${esc(l.prod)}</td></tr>`}).join('')}).join('')}</tbody></table></div><div class="hsb off"><div></div></div>`;hsbSync('aBody');
 }
 function sentList(){return Object.entries(prog.s).filter(([,v])=>v).map(([k,v])=>{const [from,to]=k.split('-').map(Number);return {k,from,to,...v,os:orders.filter(o=>o.nr>=from&&o.nr<=to)}}).filter(x=>x.os.length).sort((a,b)=>a.from-b.from)}
 let openF=null;
@@ -3000,7 +3033,7 @@ function fbkSync(){const ok=fbkOk();for(const id of ['fbkD','fbkM']){const b=$(i
   const n=fbkAdm()?fbkNew:0;for(const id of ['fbkDn','fbkMn']){const e=$(id);if(e){e.textContent=n>99?'99+':n;e.hidden=!n}}
   const sn=$('sdFbkN');if(sn){sn.textContent=n?n+' noi':'';sn.hidden=!n}const mn=$('smFbkN');if(mn){mn.textContent=n?n+' noi':'';mn.hidden=!n}
   if(fbkAdm()&&!fbkOff)fbkWatch()}
-function fbkWatch(){try{fbkOff=store.col('feedback').where('st','==','nou').onSnapshot(s=>{fbkNew=(s.docs||[]).filter(x=>{const d=x.data()||{};return d.tip==='fb'&&d.st==='nou'}).length;fbkSync();
+function fbkWatch(){try{fbkOff=store.col('feedback').where('st','==','nou').onSnapshot(s=>{const fN=(s.docs||[]).map(x=>x.data()||{}).filter(d=>d.tip==='fb'&&d.st==='nou');fbkNew=fN.length;nbFb=fN;nbDraw();fbkSync();
   if($('fbkCard')&&$('fbkCard').offsetParent&&Date.now()-fbkLoaded>3000)fbkLoad()},()=>{})}catch(e){fbkOff=()=>{}}}
 function fbkOpen(){if(!fbkOk())return;fbkK='bug';fbkPics=[];$('fbkTxt').value='';$('fbkMsg').textContent='';$('fbkMsg').className='fbkmsg';fbkDraw();
   $('fbkCtx').textContent=`Se trimit și: ${fbkSec()} · ziua ${dshort(curDay)} · ${fbkDev()}`;$('fbkDlg').classList.remove('hidden');setTimeout(()=>{try{$('fbkTxt').focus()}catch(e){}},60)}
@@ -3282,8 +3315,8 @@ $('replNo').onclick=()=>{const es=pending&&pending.src==='es';pending=null;$('re
 const tabs=['home','dash','verif','pick','fact','amb','fbe','inv','ret','gest','conv','dep','setari']; // „Locații produse” a fost mutat în Gestiune (decembrie 2026)
 // cu meniul deschis pe telefon, pagina din spate e blocată (altfel derularea trece în fundal, mai ales pe iPhone)
 /* bara de sus de pe telefon copiază titlul secțiunii deschise (și se actualizează când se schimbă data) */
-function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');const m=$('mTitle');m.classList.remove('two');m.innerHTML=t?t.innerHTML:'';
-  if(!m.querySelector('.msub')&&m.offsetHeight>parseFloat(getComputedStyle(m).fontSize)*1.6){m.classList.add('two');const d=m.querySelector('.pday');if(d)d.textContent=d.textContent.replace(/^\s*·\s*/,'')}setMbh()}
+function syncTitle(){const pg=tabs.map(x=>$('p-'+x)).find(p=>p&&!p.classList.contains('hidden')),t=pg&&pg.querySelector('.ptitle');const m=$('mTitle');m.classList.remove('two','wr');m.innerHTML=t?t.innerHTML:'';
+  if(!m.querySelector('.msub')&&m.offsetHeight>parseFloat(getComputedStyle(m).fontSize)*1.6){m.classList.add('two',...(m.querySelector('.pday')?[]:['wr']));const d=m.querySelector('.pday');if(d)d.textContent=d.textContent.replace(/^\s*·\s*/,'')}setMbh()}
 function setMbh(){try{document.documentElement.style.setProperty('--mbh',($('mbar').offsetHeight||61)+'px')}catch(e){}}window.addEventListener('resize',setMbh);
 /* mărimea textului și a imaginii: zoom CSS pe toată pagina (se reface aranjarea, nu se întinde imaginea), ținut per dispozitiv în localStorage ui_zoom */
 const zNow=()=>parseFloat(ls.get('ui_zoom'))||1;
@@ -3477,7 +3510,7 @@ if(ls.get('sectiune')==='echipa')ls.set('sectiune','setari');if(ls.get('sectiune
 // la deschiderea aplicației (sesiune nouă de browser / aplicație de pe ecranul telefonului) pornim de la Acasă; refresh-ul rămâne în tabul curent
 const firstOpen=(()=>{try{if(sessionStorage.getItem('deschis'))return false;sessionStorage.setItem('deschis','1');return true}catch(e){return false}})();
 if(location.hash==='#acasa'||location.hash==='#dashboard'){show('home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-else if(/^#n=\w+$/.test(location.hash)){const k=location.hash.slice(3);show(tabs.includes(k)?k:'home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}} // apăsarea pe o notificare, cu aplicația închisă
+else if(/^#n=\w+(&g=\w+)?$/.test(location.hash)){const [k,g]=location.hash.slice(3).split('&g=');if(g)window.__nbG=g;show(tabs.includes(k)?k:'home');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}} // apăsarea pe o notificare, cu aplicația închisă
 else if(!firstOpen&&tabs.includes(ls.get('sectiune')))show(ls.get('sectiune'));else show('home');
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('boot')));
 // click pe siglă = Acasă + reîncărcarea paginii (ca un refresh); Ctrl/rotița deschid în tab nou
@@ -4072,6 +4105,7 @@ var cvDSig='';
    Aplicația cere, scriptul apps-script/notificari.gs trimite prin Firebase Cloud Messaging; sw.js le afișează. Doar pe GitHub (Firebase).
    zi/notif {tip:'notif', url, all, t, n} = adresa scriptului și „pornite pentru toată echipa” (le scrie doar administratorul). localStorage: nt_tok (codul dispozitivului), nt_on='1', nt_u (contul înscris), nt_t, nt_off {<email>:[evenimente oprite]}, nt_nu {<email>:1} („Nu acum”).
    Primesc doar cei cu bifa pusă explicit în permisiuni (la cererea utilizatorului): contul fără listă de permisiuni nu primește nimic; administratorii pornesc cu toate oprite. */
+var nbFb=[]; // rapoartele noi (administratori), pentru clopoțel
 var ntUrl='',ntBusy=false,ntAll=false,ntSub=false,ntQ={},ntT={};
 const NT_EV=[['lista','Listă nouă de comenzi',['pick'],1],['adaug','Produs adăugat la o comandă, de cules',['pick'],5],['calup','Calup gata de facturat',['fact'],2],['lipsa','Comandă cu lipsă, de rezolvat',['fact'],20],['ambal','Calup gata de ambalat',['amb'],4],['scos','Comandă ambalată, anulată apoi',['pick','amb'],2],['fbe','Comandă FBE nouă',['fbe'],1],['fbeok','Comandă FBE culeasă',['fbec'],4],['conv','Conversie nouă sau anulată',['cvl'],3],['convok','Conversie terminată',['cvb'],2],['raport','Problemă sau sugestie nouă',['admin'],1]];
 const ntMail=()=>{try{return firebase.auth().currentUser.email.toLowerCase()}catch(e){return ''}};
@@ -4097,37 +4131,37 @@ async function ntOn(){ntBusy=true;ntSay('Pornesc notificările…','w');ntRender
 async function ntOff(){const tok=ls.get('nt_tok');ls.set('nt_on',null);ls.set('nt_tok',null);ls.set('nt_t',null);ntSay('Notificările sunt oprite pe acest dispozitiv.','w');ntRender();try{if(tok)await ntCall('unreg',{tok})}catch(e){}try{const r=await navigator.serviceWorker.getRegistration('./'),s=r&&await r.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}}
 // la ieșirea din cont dispozitivul nu mai primește nimic; la următoarea logare se înscrie singur (nt_on rămâne)
 window.__ntOut=async()=>{const tok=ls.get('nt_tok');if(!tok||!ntUrl||!ntFb())return;ls.set('nt_t',null);try{await Promise.race([ntCall('unreg',{tok}),new Promise(r=>setTimeout(r,2500))])}catch(e){}};
-function ntStart(){if(!ntFb()||ntSub)return;ntSub=true;let once=false;store.col('zi').doc('notif').onSnapshot(d=>{const x=(d.exists&&d.data())||{};ntUrl=NT_RE.test(x.url||'')?x.url:'';ntAll=x.all===true;ntRender();if(!once&&ntUrl){once=true;ntAgain()}},()=>{})}
+function ntStart(){if(!ntFb()||ntSub)return;ntSub=true;let once=false;store.col('zi').doc('notif').onSnapshot(d=>{const x=(d.exists&&d.data())||{};ntUrl=NT_RE.test(x.url||'')?x.url:'';ntAll=x.all===true;ntRender();if(!once&&ntUrl){once=true;ntAgain()}},()=>{});nbStart()}
 // la deschidere: dispozitivul pe care notificările erau pornite se înscrie din nou la alt cont, după „Ieși din cont” sau după 3 zile
 async function ntAgain(){if(!ntCan()||!ntVis())return;if(ls.get('nt_on')==='1'&&Notification.permission==='granted'&&(ls.get('nt_u')!==ntMail()||!(Date.now()-(+ls.get('nt_t')||0)<3*864e5)))try{await ntReg()}catch(e){console.warn('notificări',e)}ntRender()}
 function ntBanR(){const b=$('ntBan');if(!b)return;const work=openB||fOpen||ipOpen||cvOpen; // nu acoperă un calup / o comandă / o fișă deschisă
   b.classList.toggle('hidden',!(ntVis()&&!isAdmin&&!work&&ntCan()&&!ntBusy&&Notification.permission!=='denied'&&ls.get('nt_on')!=='1'&&!ntJ('nt_nu')[ntMail()]&&$('auth').classList.contains('hidden')))}
-setInterval(()=>{try{ntBanR()}catch(e){}},2000);
+setInterval(()=>{try{ntBanR();nbDraw()}catch(e){}},2000);
 $('ntBanNo').onclick=()=>{ls.set('nt_nu',JSON.stringify({...ntJ('nt_nu'),[ntMail()]:1}));ntBanR()};
 $('ntBanGo').onclick=async()=>{await ntOn();if(ls.get('nt_on')==='1'){const el=$('roToast');el.textContent='Notificările sunt pornite. Le poți alege în Setări → Pe acest dispozitiv.';el.classList.add('on');clearTimeout(roT);roT=setTimeout(()=>el.classList.remove('on'),4500)}else{show('setari');if(!matchMedia('(max-width:700px)').matches){sdSec='dev';ls.set('set_sec','dev');sdRender()}ntRender();$('ntCard').scrollIntoView({block:'center'})}ntBanR()};
 /* --- evenimentele: dispozitivul pe care se face acțiunea cere trimiterea; cele apropiate se adună într-o singură notificare --- */
-function ntEv(ev,it){if(!ntUrl||!ntFb())return;const e=NT_EV.find(x=>x[0]===(ev==='convx'?'conv':ev));if(!e)return;(ntQ[ev]=ntQ[ev]||[]).push(it);clearTimeout(ntT[ev]);ntT[ev]=setTimeout(()=>ntGo(ev),e[3]*1000)}
+function ntEv(ev,it){if(!ntFb())return;const e=NT_EV.find(x=>x[0]===(ev==='convx'?'conv':ev));if(!e)return;(ntQ[ev]=ntQ[ev]||[]).push(it);clearTimeout(ntT[ev]);ntT[ev]=setTimeout(()=>ntGo(ev),e[3]*1000)}
 const ntPl=(n,a,b)=>`${n} ${n===1?a:n%100>0&&n%100<20?b:'de '+b}`;
 function ntBt(){const n=bsize(),out=[];let i=0;tranches().forEach((tr,t)=>{const os=orders.filter(o=>(o.t||0)===t);for(let a=0;a<os.length;a+=n){const ch=os.slice(a,a+n);out.push({idx:++i,from:ch[0].nr,to:ch[ch.length-1].nr,os:ch})}});return out}
 function ntMsgOf(ev,Q){const by=me()?` · ${me()}`:'',one=Q.length===1,uq=[...new Set(Q)];
-  if(ev==='lista'){const x=Q[Q.length-1];return{t:x.add?'S-au adăugat comenzi de cules':'Listă nouă de cules',b:`${ntPl(x.n,'comandă','comenzi')}, ${ntPl(Math.ceil(x.n/bsize()),'calup','calupuri')}${x.day!==dkey(new Date())?` · pentru ${dshort(x.day)}`:''}${by}`,s:'pick'}}
-  if(ev==='calup'){const B=ntBt(),L=uq.filter(k=>prog.s[k]).map(k=>{const[a,b]=k.split('-').map(Number),x=B.find(z=>z.from===a);return{i:x?x.idx:'',a,b}});if(!L.length)return null;return{t:L.length===1?`Calupul ${L[0].i} e gata de facturat`:`${L.length} calupuri gata de facturat`,b:`Comenzile ${L.map(x=>`${x.a}–${x.b}`).join(', ')}${by}`,s:'fact'}}
-  if(ev==='lipsa'){const L=orders.filter(o=>uq.includes(String(o.nr))&&hasShort(o)&&!RZ(o));if(!L.length)return null;const o=L[0],l=o.lines.find(l=>isP(o.nr,l.sku)&&pq(o.nr,l)<l.qty);return L.length===1?{t:`Comanda ${o.nr} are lipsă`,b:`${pq(o.nr,l)} din ${l.qty} × ${l.sku} · de rezolvat${by}`,s:'fact'}:{t:`${ntPl(L.length,'comandă','comenzi')} cu lipsă`,b:`Comenzile ${L.map(o=>o.nr).join(', ')} · de rezolvat${by}`,s:'fact'}}
+  if(ev==='lista'){const x=Q[Q.length-1];return{t:x.add?'S-au adăugat comenzi de cules':'Listă nouă de cules',b:`${ntPl(x.n,'comandă','comenzi')}, ${ntPl(Math.ceil(x.n/bsize()),'calup','calupuri')}${x.day!==dkey(new Date())?` · pentru ${dshort(x.day)}`:''}${by}`,s:'pick',day:x.day}}
+  if(ev==='calup'){const B=ntBt(),L=uq.filter(k=>prog.s[k]).map(k=>{const[a,b]=k.split('-').map(Number),x=B.find(z=>z.from===a);return{i:x?x.idx:'',a,b}});if(!L.length)return null;return{t:L.length===1?`Calupul ${L[0].i} e gata de facturat`:`${L.length} calupuri gata de facturat`,b:`Comenzile ${L.map(x=>`${x.a}–${x.b}`).join(', ')}${by}`,s:'fact',r:L[0].a}}
+  if(ev==='lipsa'){const L=orders.filter(o=>uq.includes(String(o.nr))&&hasShort(o)&&!RZ(o));if(!L.length)return null;const o=L[0],l=o.lines.find(l=>isP(o.nr,l.sku)&&pq(o.nr,l)<l.qty);return L.length===1?{t:`Comanda ${o.nr} are lipsă`,b:`${pq(o.nr,l)} din ${l.qty} × ${l.sku} · de rezolvat${by}`,s:'fact',r:o.nr}:{t:`${ntPl(L.length,'comandă','comenzi')} cu lipsă`,b:`Comenzile ${L.map(o=>o.nr).join(', ')} · de rezolvat${by}`,s:'fact',r:o.nr}}
   if(ev==='adaug'){const L=uq.map(nr=>orders.find(o=>String(o.nr)===nr)).filter(o=>o&&addL(o).some(l=>!isP(o.nr,l.sku)));if(!L.length)return null;return{t:'De cules: produs adăugat',b:L.map(o=>`Comanda ${o.nr}: ${addL(o).map(l=>`${l.qty} × ${l.sku}`).join(', ')}`).join(' · '),s:'pick'}}
-  if(ev==='ambal'){const L=ntBt().filter(b=>uq.some(nr=>+nr>=b.from&&+nr<=b.to)&&b.os.some(isF)&&b.os.every(o=>isF(o)||isAnul(o))&&b.os.some(o=>isF(o)&&!isA(o)));if(!L.length)return null;return{t:L.length===1?`Calupul ${L[0].idx} e gata de ambalat`:`${L.length} calupuri gata de ambalat`,b:`Comenzile ${L.map(b=>`${b.from}–${b.to}`).join(', ')}, toate facturate`,s:'amb',id:`ambal:${meta&&meta.listId}:${L.map(b=>b.from).join(',')}`}}
-  if(ev==='scos')return{t:'Comandă anulată: scoateți coletul',b:`${one?`Comanda ${uq[0]} era deja ambalată`:`Comenzile ${uq.join(', ')} erau deja ambalate`}${by}`,s:'amb'};
-  if(ev==='fbe')return{t:one?'Comandă FBE nouă':`${Q.length} comenzi FBE noi`,b:Q.map(o=>`${o.nm}: ${ntPl(o.n,'produs','produse')}, ${ntPl(o.q,'bucată','bucăți')}`).join(' · ')+by,s:'fbe'};
-  if(ev==='fbeok'){const L=uq.map(id=>fbes[id]).filter(o=>o&&!o.del&&fStat(o).done);if(!L.length)return null;return{t:'Comandă FBE culeasă',b:L.map(o=>{const f=fStat(o);return `${o.nm}: ${f.cq} din ${f.q} bucăți`}).join(' · ')+by,s:'fbe'}}
-  if(ev==='conv')return{t:one?'Conversie nouă de lucrat':`${ntPl(Q.length,'conversie nouă','conversii noi')} de lucrat`,b:Q.map(cvTtl).join(' · ')+by,s:'conv'};
-  if(ev==='convx')return{t:'Conversie anulată',b:Q.map(x=>`${cvTtl(x.o)}${x.m?` · ${x.m}`:''}${cvSum(x.o)?' · opriți lucrul':''}`).join(' · ')+by,s:'conv'};
-  if(ev==='convok')return{t:Q.some(cvDif)?'Conversie terminată, cu diferențe':'Conversie terminată',b:Q.map(cvTtl).join(' · ')+by,s:'conv'};
+  if(ev==='ambal'){const L=ntBt().filter(b=>uq.some(nr=>+nr>=b.from&&+nr<=b.to)&&b.os.some(isF)&&b.os.every(o=>isF(o)||isAnul(o))&&b.os.some(o=>isF(o)&&!isA(o)));if(!L.length)return null;return{t:L.length===1?`Calupul ${L[0].idx} e gata de ambalat`:`${L.length} calupuri gata de ambalat`,b:`Comenzile ${L.map(b=>`${b.from}–${b.to}`).join(', ')}, toate facturate`,s:'amb',r:L[0].from,id:`ambal:${meta&&meta.listId}:${L.map(b=>b.from).join(',')}`}}
+  if(ev==='scos')return{t:'Comandă anulată: scoateți coletul',b:`${one?`Comanda ${uq[0]} era deja ambalată`:`Comenzile ${uq.join(', ')} erau deja ambalate`}${by}`,s:'amb',r:uq[0]};
+  if(ev==='fbe')return{t:one?'Comandă FBE nouă':`${Q.length} comenzi FBE noi`,b:Q.map(o=>`${o.nm}: ${ntPl(o.n,'produs','produse')}, ${ntPl(o.q,'bucată','bucăți')}`).join(' · ')+by,s:'fbe',r:one?Q[0].id:''};
+  if(ev==='fbeok'){const L=uq.map(id=>fbes[id]).filter(o=>o&&!o.del&&fStat(o).done);if(!L.length)return null;return{t:'Comandă FBE culeasă',b:L.map(o=>{const f=fStat(o);return `${o.nm}: ${f.cq} din ${f.q} bucăți`}).join(' · ')+by,s:'fbe',r:L.length===1?L[0].id:''}}
+  if(ev==='conv')return{t:one?'Conversie nouă de lucrat':`${ntPl(Q.length,'conversie nouă','conversii noi')} de lucrat`,b:Q.map(cvTtl).join(' · ')+by,s:'conv',r:one?Q[0].id:''};
+  if(ev==='convx')return{t:'Conversie anulată',b:Q.map(x=>`${cvTtl(x.o)}${x.m?` · ${x.m}`:''}${cvSum(x.o)?' · opriți lucrul':''}`).join(' · ')+by,s:'conv',r:one?Q[0].o.id:''};
+  if(ev==='convok')return{t:Q.some(cvDif)?'Conversie terminată, cu diferențe':'Conversie terminată',b:Q.map(cvTtl).join(' · ')+by,s:'conv',r:one?Q[0].id:''};
   if(ev==='raport'){const x=Q[0];return{t:x.k==='bug'?'Problemă nouă raportată':'Sugestie nouă',b:`${me()||'Un coleg'} · ${x.sec}`,s:'setari'}}
   return null}
 async function ntGo(ev){clearTimeout(ntT[ev]);const Q=ntQ[ev];delete ntQ[ev];if(!Q||!Q.length)return;const e=ev==='convx'?'conv':ev,k=NT_EV.find(x=>x[0]===e)[2];
-  let m=null;try{m=ntMsgOf(ev,Q)}catch(x){console.warn('notificări',x)}if(!m)return;const u=Date.now().toString(36)+Math.random().toString(36).slice(2,6),o={k,ev:e,t:m.t,b:m.b,s:m.s,g:ev+u,id:m.id||ev+u};
+  let m=null;try{m=ntMsgOf(ev,Q)}catch(x){console.warn('notificări',x)}if(!m)return;const u=Date.now().toString(36)+Math.random().toString(36).slice(2,6),o={k,ev:e,t:m.t,b:m.b,s:m.s,g:ev+u,id:m.id||ev+u};nbPut(o,m);if(!ntUrl)return;
   try{await ntCall('send',o,true)}catch(x){if(!document.hidden)setTimeout(()=>ntCall('send',o,true).catch(y=>console.warn('notificări',y)),8000)}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const ev of Object.keys(ntQ))ntGo(ev)}); // ecranul se blochează: ce e la rând pleacă imediat
-function ntBife(upd,P){if(!ntUrl||!upd)return;const on=g=>Object.keys(upd[g]||{}).filter(k=>upd[g][k]&&!((P&&P[g]||{})[k]));
+function ntBife(upd,P){if(!ntFb()||!upd)return;const on=g=>Object.keys(upd[g]||{}).filter(k=>upd[g][k]&&!((P&&P[g]||{})[k]));
   for(const k of on('s'))ntEv('calup',k);for(const k of Object.keys(upd.q||{}))if(upd.q[k])ntEv('lipsa',String(k).split('_')[0]);for(const k of on('f'))ntEv('ambal',String(k));
   for(const nr in (upd.r||{})){const v=upd.r[nr],pv=(P&&P.r||{})[nr];if(!v||v.ack)continue;if(v.k==='add'&&JSON.stringify(v.add||[])!==JSON.stringify((pv&&pv.add)||[]))ntEv('adaug',String(nr));if(v.k==='anul'&&!(pv&&pv.k==='anul')){if(v.st==='amb')ntEv('scos',String(nr));else ntEv('ambal',String(nr))}}}
 function ntRender(){const c=$('ntCard');if(!c)return;const ph=matchMedia('(max-width:700px)').matches,box=$(ph?'smNtBody':'sdNtBody');if(c.parentElement!==box)box.appendChild(c);
@@ -4137,6 +4171,56 @@ function ntRender(){const c=$('ntCard');if(!c)return;const ph=matchMedia('(max-w
   $('ntSt').textContent=!can?(ios?'Pe iPhone: pune întâi aplicația pe ecranul principal (Partajează → Adaugă la ecranul principal) și deschide-o de acolo.':'Browserul de aici nu poate primi notificări.'):!ntUrl?'Lipsește adresa scriptului de notificări.':Notification.permission==='denied'?'Blocate în browser: deblochează-le din setările site-ului.':on?'Pornite, ajung și cu ecranul blocat.':'Oprite. La pornire, browserul te întreabă dacă le permiți.';
   const off=ntOffL(),E=$('ntEvs');E.classList.toggle('hidden',!on);if(on)E.innerHTML='<p>Ce primești pe acest dispozitiv:</p>'+ntMine().map(e=>`<label>${e[1]}<input type="checkbox" class="sdsw" data-ntev="${e[0]}"${off.includes(e[0])?'':' checked'}></label>`).join('');
   $('ntAllSw').checked=ntAll;$('ntAllSw').disabled=!ntUrl;$('ntAdm').classList.toggle('hidden',!isAdmin);if(document.activeElement!==$('ntUrl')&&!$('ntUrl').dataset.ed)$('ntUrl').value=ntUrl}
+/* --- clopoțelul (30.12.2026, la cererea utilizatorului): notificările din ultimele 7 zile, cu număr, „citit” și deschidere ---
+   Date (în bife, ca să meargă cu regulile Firestore existente): bife/nt_<zi> {ntd:'<zi>', e:{<id>:{ev,t,b,s,g,r,day,u,n,at}}} = notificările zilei, scrise de dispozitivul care face acțiunea;
+   bife/ntr_<email> {r:{<id>:ora}} = ce a citit fiecare cont (la fel pe toate dispozitivele lui). Fiecare vede doar evenimentele drepturilor lui, fără acțiunile proprii;
+   nu ține cont de ce e oprit la notificările pe ecran. Rapoartele nu se scriu aici: administratorii le iau din colecția feedback (colegii nu le văd). */
+const NB_ZILE=7;
+let nbDays={},nbR={},nbROk=false,nbSig='';
+const nbMe=()=>store.col('bife').doc(docId('ntr_'+ntMail()));
+function nbCut(n){const a=new Date();a.setDate(a.getDate()-n);return dkey(a)}
+function nbStart(){try{
+  store.col('bife').where('ntd','>=',nbCut(NB_ZILE)).onSnapshot(s=>{nbDays={};for(const d of s.docs)nbDays[d.id]=(d.data()||{}).e||{};nbDraw()},e=>console.warn('clopoțel',e));
+  nbMe().onSnapshot(d=>{nbR=(d.exists&&(d.data()||{}).r)||{};nbROk=true;nbDraw()},()=>{});
+  if(isAdmin)store.col('bife').where('ntd','<',nbCut(30)).get().then(s=>{for(const d of s.docs)store.col('bife').doc(d.id).delete().catch(()=>{})}).catch(()=>{});
+ }catch(e){console.warn('clopoțel',e)}}
+function nbPut(o,m){if(o.ev==='raport')return;const d=dkey(new Date());
+  merge(store.col('bife').doc('nt_'+d),{ntd:d,e:{[docId(o.id)]:{ev:o.ev,t:o.t,b:o.b,s:o.s,g:o.g,r:m.r==null?'':String(m.r),day:m.day||curDay||'',u:ntMail(),n:me()||'',at:Date.now()}}}).catch(e=>console.warn('clopoțel',e))}
+function nbList(){const mine=new Set(ntMine().map(e=>e[0])),u=ntMail(),cut=Date.now()-NB_ZILE*864e5,L=[];
+  for(const d in nbDays)for(const id in nbDays[d]){const x=nbDays[d][id];if(x&&x.at>cut&&x.u!==u&&mine.has(x.ev))L.push({...x,id})}
+  if(isAdmin)for(const x of nbFb)if(x.at>cut&&String(x.u||'').toLowerCase()!==u)L.push({id:'fb_'+x.id,ev:'raport',t:x.k==='bug'?'Problemă nouă raportată':'Sugestie nouă',b:`${x.n||'Un coleg'} · ${x.sec||''}: ${String(x.txt||'').slice(0,140)}`,s:'setari',at:x.at});
+  return L.sort((a,b)=>b.at-a.at)}
+async function nbRead(ids){ids=ids.filter(i=>!nbR[i]);if(!ids.length||!ntFb())return;const t=Date.now(),a={};for(const i of ids)a[i]=t;nbR={...nbR,...a};nbDraw();
+  try{if(Object.keys(nbR).length>400){const k={};for(const i in nbR)if(nbR[i]>t-30*864e5)k[i]=nbR[i];nbR=k;await nbMe().set({r:k})}else await merge(nbMe(),{r:a})}catch(e){console.warn('clopoțel',e)}}
+function nbPush(g){window.__nbG=g;nbDraw()} // apăsată de pe ecranul telefonului / calculatorului: e citită și în clopoțel
+const nbOpend=()=>!$('nbBox').classList.contains('hidden');
+function nbWhen(t){const d=new Date(t),h=d.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}),k=dkey(d);return k===dkey(new Date())?`azi, ${h}`:k===nbCut(1)?`ieri, ${h}`:`${dshort(k).slice(0,5)}, ${h}`}
+function nbDraw(){const ok=ntVis();for(const id of ['nbD','nbM'])$(id).hidden=!ok;if(!ok){if(nbOpend())nbClose();return}
+  const L=nbList();if(window.__nbG&&nbROk){const x=L.find(x=>x.g===window.__nbG);if(x){window.__nbG=null;return nbRead([x.id])}}
+  const n=nbROk?L.filter(x=>!nbR[x.id]).length:0; // până nu știm ce e citit, fără cifră
+  for(const id of ['nbDn','nbMn']){const e=$(id);e.textContent=n>99?'99+':n;e.hidden=!n}for(const id of ['nbD','nbM'])$(id).setAttribute('aria-label',n?`Notificări, ${n} necitite`:'Notificări');
+  if(!nbOpend())return;const sig=JSON.stringify([dkey(new Date()),L.map(x=>[x.id,x.at,!!nbR[x.id]])]);if(sig===nbSig)return;nbSig=sig;$('nbAllB').hidden=!n;
+  $('nbL').innerHTML=L.map(x=>{const nou=!nbR[x.id];return `<div class="nbi${nou?' nou':''}"><button type="button" class="nbo" data-nbo="${esc(x.id)}"><b>${esc(x.t)}</b>${esc(x.b)}<small>${nbWhen(x.at)}</small></button>${nou?`<button type="button" class="nbok" data-nbr="${esc(x.id)}" title="Marchează ca citită" aria-label="Marchează ca citită: ${esc(x.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`:''}</div>`}).join('')||`<div class="nbe">Nicio notificare în ultimele ${NB_ZILE} zile.</div>`}
+function nbClose(){$('nbBox').classList.add('hidden');for(const id of ['nbD','nbM'])$(id).setAttribute('aria-expanded','false')}
+function nbToggle(){if(nbOpend())return nbClose();menu(false);setMbh();nbSig='';$('nbBox').classList.remove('hidden');for(const id of ['nbD','nbM'])$(id).setAttribute('aria-expanded','true');nbDraw();$('nbL').scrollTop=0}
+$('nbD').onclick=nbToggle;$('nbM').onclick=nbToggle;$('nbX').onclick=nbClose;$('nbAllB').onclick=()=>nbRead(nbList().map(x=>x.id));
+$('nbL').addEventListener('click',e=>{const b=e.target.closest('[data-nbr]');if(b){nbRead([b.dataset.nbr]);return}const o=e.target.closest('[data-nbo]');if(!o)return;const x=nbList().find(x=>x.id===o.dataset.nbo);if(!x)return;nbRead([x.id]);nbClose();nbGo(x)});
+document.addEventListener('pointerdown',e=>{if(nbOpend()&&!e.target.closest('#nbBox,#nbD,#nbM'))nbClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nbOpend())nbClose()});
+// deschide exact locul: ziua, secțiunea și comanda / comanda FBE / fișa / raportul
+function nbGo(x){const ord=['lista','adaug','calup','lipsa','ambal','scos'].includes(x.ev);if(ord&&/^\d{4}-\d\d-\d\d$/.test(x.day||'')&&x.day!==curDay)setDay(x.day);
+  if(x.ev==='raport'){show('setari');if(matchMedia('(max-width:700px)').matches)smGo('fbk');else{sdSec='fbk';ls.set('set_sec','fbk');sdRender();fbkCardOpen()}return}
+  const T=x.s==='fact'?'verif':x.s;if(!tabs.includes(T))return;
+  if(ord){$('part').value='all';if(T==='verif'){$('vFact').checked=false;$('vQ').value='';$('vCan').value='';ls.set('v_can',null)}if(T==='amb'){$('aHide').checked=false;$('aQ').value=''}}
+  $('t-'+T).click();if(!x.r)return;
+  if(ord){if(T==='verif'||T==='amb')nbFind(x,T,0);return}
+  if(x.ev==='convok'){ls.set('conv_sub','bir');cvFl='gata';cvEx=x.r;renderConv();if(Date.now()-cvOldT>15e3)cvOldLoad();return}
+  // tabul apăsat poate face un pas înapoi în istoric (comanda / fișa deschisă înainte): deschidem după el
+  setTimeout(()=>{if(T==='fbe'){const o=fbes[x.r];if(o&&!o.del)fOpenOrd(x.r)}
+    if(T==='conv'){ls.set('conv_sub','dep');const o=cvs[x.r];if(o&&cvCan(o)){cvSetOpen(x.r);try{history.pushState({conv:x.r},'')}catch(e){}}renderConv();scrollTo(0,0);setTimeout(cvFocus,60)}},150)}
+function nbFind(x,T,i){const E=T==='verif'?document.querySelectorAll(`#vBody [data-vnr="${CSS.escape(x.r)}"]`):document.querySelectorAll(`#aBody [data-anr="${CSS.escape(x.r)}"],#aBody [data-amb="${CSS.escape(x.r)}"]`);
+  if(!E.length){if(i<30&&!$('p-'+T).classList.contains('hidden'))setTimeout(()=>nbFind(x,T,i+1),200);return} // lista zilei încă se încarcă
+  setTimeout(()=>{const F=T==='verif'?document.querySelectorAll(`#vBody [data-vnr="${CSS.escape(x.r)}"]`):document.querySelectorAll(`#aBody [data-anr="${CSS.escape(x.r)}"],#aBody [data-amb="${CSS.escape(x.r)}"]`);if(!F.length)return;F[0].scrollIntoView({behavior:'smooth',block:'center'});for(const el of F){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}},i?100:700)}
 $('ntSw').addEventListener('change',e=>{if(ntBusy)return;e.target.checked?ntOn():ntOff()});
 var ntEvT=0;$('ntEvs').addEventListener('change',e=>{const i=e.target.closest('[data-ntev]');if(!i)return;const S=new Set(ntOffL());i.checked?S.delete(i.dataset.ntev):S.add(i.dataset.ntev);ls.set('nt_off',JSON.stringify({...ntJ('nt_off'),[ntMail()]:[...S]}));
   clearTimeout(ntEvT);ntEvT=setTimeout(async()=>{const tok=ls.get('nt_tok');if(!tok)return;try{await ntCall('reg',{tok,vechi:'',n:me()||'',dev:fbkDev(),off:ntOffL()});ntSay('Alegerea e salvată.')}catch(x){ntSay('Alegerea nu s-a salvat: '+ntErr(x),'err')}},900)});
@@ -4152,7 +4236,7 @@ $('ntSave').onclick=async()=>{if(!isAdmin||!ntFb())return roMsg();const v=$('ntU
   $('ntSave').disabled=true;ntSay('Verific scriptul…','w');ntUrl=v;try{const j=await ntCall('ping',{});await store.col('zi').doc('notif').set({tip:'notif',url:v,all:ntAll,t:Date.now(),n:me()||''});delete $('ntUrl').dataset.ed;ntSay(`Legătura merge. ${j.n?`${j.n} ${j.n===1?'dispozitiv are':'dispozitive au'} notificări.`:'Pornește acum notificările pe acest dispozitiv.'}`)}catch(e){ntUrl=old;ntSay(ntErr(e),'err')}$('ntSave').disabled=false;ntRender()};
 $('ntList').onclick=async()=>{if(!ntUrl)return ntSay('Pune întâi adresa scriptului.','err');$('ntDevs').innerHTML='<p class="ntmsg w">Citesc lista…</p>';try{const j=await ntCall('lista',{});$('ntDevs').innerHTML=(j.L||[]).sort((a,b)=>String(a.n).localeCompare(String(b.n),'ro')).map(d=>`<div class="ntdev"><b>${esc(d.n||d.u)}</b><small>${esc(d.dev)} · ${esc(d.u)} · ${fDate(d.t)}</small></div>`).join('')||'<p class="ntmsg w">Niciun dispozitiv încă.</p>'}catch(e){$('ntDevs').innerHTML='';ntSay(ntErr(e),'err')}};
 window.addEventListener('resize',()=>{try{ntRender()}catch(e){}});
-if(ntCan())navigator.serviceWorker.addEventListener('message',e=>{const k=e.data&&e.data.nt;if(k&&tabs.includes(k))$('t-'+k).click()}); // apăsarea pe o notificare, cu aplicația deschisă
+if(ntCan())navigator.serviceWorker.addEventListener('message',e=>{const k=e.data&&e.data.nt;if(e.data&&e.data.g)nbPush(e.data.g);if(k&&tabs.includes(k))$('t-'+k).click()}); // apăsarea pe o notificare, cu aplicația deschisă
 
 /* ---------- FBE (decembrie 2026): comandă FBE (import din Excel / manual) → listă de picking → cules în timp real ---------- */
 // date: zi/fbe_<id> {tip:'fbe', id, nm, at, by, L:[{s,e,d,q}], p:{<cheie SKU>:{q,n,t,sc}|null}, c:{n,t}|null (închisă), del}
@@ -4171,7 +4255,7 @@ function fLines(o){const lc=(x,y)=>String(y).localeCompare(String(x),'ro',{numer
   L.sort((a,b)=>cmp(tip(a),tip(b))||(a.loc?0:1)-(b.loc?0:1)||cmp(a.d,b.d)||(a.loc&&b.loc?lc(a.loc.c,b.loc.c)||lc(a.loc.a,b.loc.a):0)||String(a.s).localeCompare(String(b.s),'ro',{numeric:true}));
   return L}
 async function fPut(id,obj){
-  jrDocP('fbe','comanda FBE',fbes[id],obj,'a cules','a debifat');const ntO=fbes[id];try{if(obj.L&&obj.at&&!(ntO&&ntO.L))ntEv('fbe',{nm:obj.nm||'fără nume',n:obj.L.length,q:obj.L.reduce((s,l)=>s+(+l.q||0),0)});else if(obj.p&&ntO&&!fStat(ntO).done&&fStat({...ntO,p:{...(ntO.p||{}),...obj.p}}).done)ntEv('fbeok',id)}catch(e){}
+  jrDocP('fbe','comanda FBE',fbes[id],obj,'a cules','a debifat');const ntO=fbes[id];try{if(obj.L&&obj.at&&!(ntO&&ntO.L))ntEv('fbe',{id,nm:obj.nm||'fără nume',n:obj.L.length,q:obj.L.reduce((s,l)=>s+(+l.q||0),0)});else if(obj.p&&ntO&&!fStat(ntO).done&&fStat({...ntO,p:{...(ntO.p||{}),...obj.p}}).done)ntEv('fbeok',id)}catch(e){}
   const o=fbes[id]||{},n={...o,...obj};if(obj.p)n.p={...(o.p||{}),...obj.p};fbes[id]=n;renderFbe();
   if(!store){try{ls.set('fbe_db',JSON.stringify(fbes))}catch(e){}return}
   try{await merge(store.col('zi').doc('fbe_'+id),{tip:'fbe',...obj})}catch(e){fSay('Nu s-a salvat: '+(e.message||e.code),'err')}

@@ -6,15 +6,15 @@ self.addEventListener('push', e => {
   try { const j = e.data.json(); d = j.data || {}; if (!d.t && j.notification) d = { t: j.notification.title, b: j.notification.body }; } catch (x) {}
   e.waitUntil(self.registration.showNotification(d.t || 'EcomFlow', {
     body: d.b || '', tag: d.g || 'ecomflow', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-96.png',
-    vibrate: [250, 120, 250], lang: 'ro', data: { s: d.s || '' }
+    vibrate: [250, 120, 250], lang: 'ro', data: { s: d.s || '', g: d.g || '' }
   }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const s = (e.notification.data && e.notification.data.s) || '';
+  const D = e.notification.data || {}, s = D.s || '', g = /^\w+$/.test(D.g || '') ? D.g : '';
   e.waitUntil((async () => {
     const L = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of L) if (c.url.startsWith(self.registration.scope)) { try { await c.focus(); c.postMessage({ nt: s }); return; } catch (x) {} }
-    await self.clients.openWindow(self.registration.scope + (s ? '#n=' + s : ''));
+    for (const c of L) if (c.url.startsWith(self.registration.scope)) { try { await c.focus(); c.postMessage({ nt: s, g }); return; } catch (x) {} }
+    await self.clients.openWindow(self.registration.scope + (s ? '#n=' + s + (g ? '&g=' + g : '') : ''));
   })());
 });
