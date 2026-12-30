@@ -382,7 +382,7 @@ html.boot.homed main section:not(#p-home){display:none!important}html.boot.homed
 tr.flash,.pcard.flash{outline:3px solid transparent;outline-offset:-3px;animation:flashOrd 3s ease-out}
 /* cantitate culeasă mai mică: aceeași etichetă ca turcoazul de la 2+, dar roșie, cu cifra neagră */
 .qx.qbox{display:inline-block;min-width:2.2ch;text-align:center;font-weight:800;border-radius:6px;padding:1px 7px;background:#ff5a4f;color:#eef1ff;white-space:nowrap}
-.kpis .kpi.ret b{color:#E5A400}.kpis .kpi.fbek b{color:#22d3ee}.kpis .kpi.fbek.zero b{color:#8d96c7}
+.kpis .kpi.ret b{color:#E5A400}.kpis .kpi.fbek b{color:#22d3ee}.kpis .kpi.fbek.zero b{color:#8d96c7}.kpis .kpi.cvkpi b{color:#fb923c}.kpis .kpi.cvkpi.zero b{color:#8d96c7}
 .kpis .kpi .k{font-size:17px;font-weight:600}
 .rcards{display:grid;gap:12px}.rcard{background:#111836;color:#eef1ff;border-radius:14px;padding:16px 14px;text-align:center;font-size:18px;line-height:1.35}
 .rcard.redit{outline:3px solid #00D8F2;outline-offset:-3px}.rc-p{font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8d96c7}
@@ -728,7 +728,7 @@ body.rzopen{overflow:hidden}
 #dBody .kpi b{order:1;font:800 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;color:#4fc6dc}
 #dBody .kpi .k{order:2;font-size:14px;font-weight:500;color:#8d96c7;line-height:1.2;overflow-wrap:break-word}
 #dBody .kpi small,#dBody .kpi .meter,#dBody .kpi .warn-tri{display:none}
-#dBody .kpi.kc-tq b{color:#4fc6dc}#dBody .kpi.kc-ye b{color:#f2c14e}#dBody .kpi.kc-gr b{color:#6fd49a}#dBody .kpi.kc-rd b{color:#ff7a66}
+#dBody .kpi.kc-tq b{color:#4fc6dc}#dBody .kpi.kc-ye b{color:#f2c14e}#dBody .kpi.kc-or b{color:#fb923c}#dBody .kpi.kc-gr b{color:#6fd49a}#dBody .kpi.kc-rd b{color:#ff7a66}
 #dBody .kpi.old::after{content:'';position:absolute;top:8px;right:9px;width:16px;height:14px;background:#FFC21A;-webkit-clip-path:polygon(50% 0,100% 100%,0 100%);clip-path:polygon(50% 0,100% 100%,0 100%)}
 }
 @media(max-width:380px){#dBody .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2332,7 +2332,10 @@ function renderDash(){
   let fbCard='';try{const FO=Object.values((typeof fbes!=='undefined'&&fbes)||{}).filter(o=>o&&o.id&&!o.del&&!o.c);let fd=0,fp=0,fn=0;for(const o of FO){const st=fStat(o);if(st.done)fd++;else if(st.c)fp++;else fn++}
     const parts=[fn?`${fn} de pickuit`:'',fp?`${fp} în picking`:'',fd?`${fd} ${fd===1?'pickuită':'pickuite'}`:''].filter(Boolean).join(' · ');
     fbCard=`<div class="kpi kc-tq go fbek${FO.length?'':' zero'}" role="button" tabindex="0" data-go="fbe" title="Deschide FBE"><span class="k">Comenzi FBE</span><b>${FO.length}</b><small>${FO.length?parts+' · neînchise':'nicio comandă FBE în lucru'}</small></div>`}catch(e){}
-  missCard+=retCard+fbCard;
+  // Conversii: fișele trimise la depozit și încă neterminate (aceeași cifră ca eticheta din meniu), la fel în fiecare zi
+  let cvCard='';try{const n=cvN(),nv=cvAll().filter(o=>o.st==='nou').length;
+    cvCard=`<div class="kpi kc-or go cvkpi${n?'':' zero'}" role="button" tabindex="0" data-go="conv" title="Deschide Conversii"><span class="k">Conversii</span><b>${n}</b><small>${n?'de făcut la depozit':'nicio conversie de făcut'}${nv?` · ${nv} de verificat`:''}</small></div>`}catch(e){}
+  missCard+=retCard+fbCard+cvCard;
   if(!orders.length){$('dBody').innerHTML=`<div class="kpis">${missCard}</div><div class="empty">Ziua asta nu are comenzi. Alege altă zi din bara de sus sau din calendar.</div>`;$('c-dash').textContent='';return}
   const S={...dayStats(orders),miss:missing().length},pc=x=>S.n?Math.round(x/S.n*100):0;
   $('c-dash').textContent=`${S.am}/${S.n} trimise`;
@@ -3943,7 +3946,9 @@ function renderConv(){if(!$('cvTabs'))return;const s=cvSub(),vis=!$('p-conv').cl
   if(cvD){const w=cvs[cvD.id||cvOpen];if(!w||w.st!=='trim')cvDClose()}
   $('cvTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.cvsub===s));$('cvTabs').classList.toggle('hidden',!!ok);$('cvBir').classList.toggle('hidden',s!=='bir');$('cvDep').classList.toggle('hidden',s!=='dep');
   const tt=!ok?'Conversii':o.st==='trim'?CVV[o.k]:cvIsX(o)?'Anulată':'Terminată';if($('cvTitle').textContent!==tt){$('cvTitle').textContent=tt;if(!$('p-conv').classList.contains('hidden'))syncTitle()}
-  s==='bir'?cvOffice():cvDepot();const n=cvN();$('c-conv').textContent=n?`${n} de lucrat`:''}
+  s==='bir'?cvOffice():cvDepot();const n=cvN();$('c-conv').textContent=n?`${n} de lucrat`:'';
+  const sg=n+'|'+cvAll().filter(o=>o.st==='nou').length;if(sg!==cvDSig){cvDSig=sg;renderDash()}} // cardul din Dashboard
+var cvDSig='';
 
 /* ---------- Notificări (decembrie 2026, la cererea utilizatorului): și cu aplicația închisă sau ecranul blocat ----------
    Aplicația cere, scriptul apps-script/notificari.gs trimite prin Firebase Cloud Messaging; sw.js le afișează. Doar pe GitHub (Firebase).

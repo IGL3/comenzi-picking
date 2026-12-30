@@ -143,4 +143,7 @@ EXTRA = '''/* siglele: bleumarin pe fundal deschis; pe Acasă discul siglei e al
 html.lt .logo{background:#141a3c}
 html.lt .hlogo .hring{fill:#ffffff}
 html.lt #hlogo feFlood:first-child{flood-color:#141a3c}
+/* cifra de la Conversii din Dashboard: portocaliu curat (inversarea automată dădea maro) */
+html.lt #dBody .kpi.cvkpi:not(.zero) b{color:#d9570b}
+@media(max-width:699px){html.lt #dBody .kpi.cvkpi b{color:#d9570b}}
 '''
