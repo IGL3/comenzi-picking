@@ -125,6 +125,7 @@ Sigla din centrul desenului (`.hlogo`, și pe telefon) = refresh: rămâne pe Ac
 **Doar cifre reale**: `panSum` calculează fiecare zi cu aceleași reguli ca Dashboardul (pune o clipă lista și bifele zilei în `orders`/`meta`/`prog`); zilele care nu sunt deschise se citesc o dată (listă + bife ≈ 4 citiri pe zi, câte 4 zile deodată, `panLoad`) și rezumatul rămâne în localStorage `pan_d` (ultimele 7 zile se recitesc după 3 ore, cele mai vechi după 30 de zile sau dacă numărul de comenzi diferă); cât se citesc apare „…”. Greutatea medie apare doar din comenzile cu toate produsele cu greutate în Gestiune.
 Scoase la cererea utilizatorului (30.12.2026): sigla și data din bara de sus, câmpul de căutare, eticheta „Conectat · baza de date activă” (fără conexiune apare tot bara roșie `#offBar`) și textul „N acțiuni înregistrate · perioada · liste din …” de lângă „Activitate pe secțiuni”.
 Tot panoul încape pe un ecran, fără derulare (la cererea utilizatorului): înălțimile și spațiile urmează înălțimea ferestrei (`--h` = `--vh100`, `clamp`), cardurile de jos iau spațiul rămas; „Intră în secțiune ›” stă în capul cardului; verificat de la 640px înălțime; mai jos se derulează.
+Titlul „QUASAR & CO. · EcomFlow” din bara panoului (`.pn-ttl`) = refresh, ca sigla: rămâne pe Acasă și reîncarcă pagina (la cererea utilizatorului; Ctrl/rotița = tab nou).
 Clopoțelul din bara panoului (`#pnBell`, `panBell`) e același ca `#nbD` (ascuns pe Acasă): deschide lista `#nbBox`.
 
 ## Scanare la Picking (terminalele Zebra TC25)
